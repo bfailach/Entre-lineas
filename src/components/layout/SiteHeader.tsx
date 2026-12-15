@@ -1,0 +1,94 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { Link } from "@/i18n/navigation";
+import { getActivePromotions } from "@/lib/catalog/queries";
+import { AccountLink } from "./AccountLink";
+import { Countdown } from "./Countdown";
+import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
+import { LogoMark } from "./Logo";
+
+export async function SiteHeader() {
+  const t = await getTranslations("Header");
+  const tc = await getTranslations("Common");
+  const locale = await getLocale();
+  const [promo] = await getActivePromotions();
+  const navLink = "text-paper no-underline hover:text-sky hover:underline";
+
+  return (
+    <>
+      {promo && (
+        <aside
+          aria-label={t("promoBanner")}
+          className="on-dark flex flex-wrap items-center justify-center gap-x-6 gap-y-2 bg-stamp px-6 py-2 text-xs uppercase tracking-[0.12em] text-paper"
+        >
+          <span>{(locale === "es" ? promo.bannerEs : promo.bannerEn) ?? (locale === "es" ? promo.nameEs : promo.nameEn)}</span>
+          <Countdown endsAt={promo.endsAt.toISOString()} />
+        </aside>
+      )}
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-hairline px-4 py-4 md:px-8">
+        <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label={`Entre líneas, ${tc("home")}`}>
+          <LogoMark />
+          <span className="text-lg font-semibold tracking-[0.06em]">ENTRE LÍNEAS</span>
+        </Link>
+        <p className="hidden text-[0.6875rem] uppercase leading-snug tracking-[0.1em] lg:block">
+          <span className="text-ink">{t("deliverTo")}</span>
+          <br />
+          Bogotá 110111
+        </p>
+        <form role="search" action={`/${locale}/books`} method="get" className="order-last flex min-w-0 flex-[1_1_100%] border border-ink-blue bg-paper md:order-none md:flex-[1_1_360px]">
+          <label htmlFor="hdr-type" className="sr-only">
+            {t("searchIn")}
+          </label>
+          <select id="hdr-type" name="type" className="border-r border-ink-blue bg-transparent px-2.5 text-xs text-ink-blue" defaultValue="">
+            <option value="">{t("all")}</option>
+            <option value="new">{t("new")}</option>
+            <option value="used">{t("used")}</option>
+          </select>
+          <label htmlFor="hdr-q" className="sr-only">
+            {t("search")}
+          </label>
+          <input
+            id="hdr-q"
+            name="q"
+            type="search"
+            enterKeyHint="search"
+            placeholder={t("searchPlaceholder")}
+            className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder:text-ink/60"
+          />
+          <button type="submit" className="flex min-w-11 items-center justify-center bg-ink-blue px-4 text-paper" aria-label={t("search")}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="7.5" cy="7.5" r="5.5" />
+              <path d="M12 12l5 5" />
+            </svg>
+          </button>
+        </form>
+        <nav aria-label={t("account")} className="ml-auto flex items-center gap-4 text-xs uppercase tracking-[0.1em] md:ml-0">
+          <Suspense fallback={<LocaleSwitcherPlain />}>
+            <LocaleSwitcherWithQuery />
+          </Suspense>
+          <AccountLink className="hidden no-underline md:inline" />
+          <span className="hidden border border-dashed border-ink-blue px-3 py-2 text-ink-blue md:inline" title={t("cart")}>
+            {t("cart")} · 0
+          </span>
+        </nav>
+      </header>
+      <nav aria-label={t("categories")} className="on-dark flex flex-wrap gap-x-5 gap-y-1.5 bg-deep px-4 py-2.5 text-xs uppercase tracking-[0.1em] md:px-8">
+        <Link href="/books" className={navLink}>
+          ☰ {t("allBooks")}
+        </Link>
+        <Link href={{ pathname: "/books", query: { type: "new" } }} className={navLink}>
+          {t("new")}
+        </Link>
+        <Link href={{ pathname: "/books", query: { type: "used" } }} className={navLink}>
+          {t("used")}
+        </Link>
+        <Link href={{ pathname: "/books", query: { notes: "1" } }} className={navLink}>
+          {t("withNotes")}
+        </Link>
+        <span className="ml-auto hidden bg-sky px-2 py-0.5 text-deep md:inline" title={t("sell")}>
+          {t("sell")} →
+        </span>
+      </nav>
+    </>
+  );
+}
