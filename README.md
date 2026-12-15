@@ -2,7 +2,7 @@
 
 An online book marketplace for Colombia: new and used books from bookshops, publishers and readers, in English and Spanish. Used copies can carry **marginalia**, the notes earlier readers left, which travel with the copy.
 
-Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order.
+Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order; and the admin panel (phase 4): an overview, a promotions builder with a calendar of special days, a moderation queue, seller payouts and seller verification.
 
 ## Stack
 
@@ -39,6 +39,14 @@ To see the seller panel, create an account at `/sign-in`, then add it to a seede
 npm run seller:grant -- you@example.com libreria-la-lengua owner
 ```
 
+To open the admin panel at `/admin`, make your account an admin (and `--revoke` to undo):
+
+```bash
+npm run admin:grant -- you@example.com
+```
+
+Payouts are recorded by hand for now: make the bank transfer, then mark the payouts paid in `/admin/payouts` with the transfer reference. That books the ledger and emails the seller.
+
 Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` are set.
 
 ### Going live with payments
@@ -63,12 +71,13 @@ Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` 
 ## Where things live
 
 ```
-src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account (card, copies, orders, receipt), saved, lists, receipts, cart, checkout, sell (seller panel)
+src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account (card, copies, orders, receipt), saved, lists, receipts, cart, checkout, sell (seller panel), admin
 src/app/api/auth/          Better Auth endpoints
 src/app/api/webhooks/      Wompi and Mercado Pago notifications (signature-checked)
 src/app/api/cron/          stock-hold expiry, email retries, price alerts
 src/lib/commerce/          cart, quote (pricing, shipping, arrival per package), orders (place, settle, ship), seller queries
 src/lib/reader/            saved lists, alerts, reviews, marginalia, stamps, receipts, recommendations
+src/lib/admin/             admin guard, dashboard, promotions, special days, moderation, payouts, sellers
 src/lib/payments/          provider adapters: test, Wompi, Mercado Pago
 src/lib/email/             outbox and EN/ES templates
 src/components/ui/         Button, Tag, Stamp, fields (design system primitives)

@@ -22,7 +22,7 @@ export default function ListingsPage({ searchParams }: PageProps<"/[locale]/sell
   );
 }
 
-const ERRORS = ["invalid", "isbn", "unknownIsbn", "usedStock"] as const;
+const ERRORS = ["invalid", "isbn", "unknownIsbn", "usedStock", "notVerified"] as const;
 
 async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/sell/listings">["searchParams"] }) {
   const session = await getSession();

@@ -22,6 +22,8 @@ async function seller(form: FormData, needsEdit = false) {
   if (!session) redirect({ href: { pathname: "/sign-in", query: { next: "/sell" } }, locale });
   const ctx = await sellerContext(session!.user.id, String(form.get("sellerId") ?? "") || undefined);
   if (!ctx || (needsEdit && !canEditListings(ctx.role))) redirect({ href: "/sell", locale });
+  // Unverified, rejected and suspended sellers can't publish or change listings.
+  if (needsEdit && !ctx!.verified) redirect({ href: { pathname: "/sell/listings", query: { error: "notVerified" } }, locale });
   return { user: session!.user, ctx: ctx!, locale };
 }
 
