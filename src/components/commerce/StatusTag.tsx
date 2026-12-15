@@ -4,7 +4,7 @@ import { cx } from "@/components/ui/cx";
 /** Order and package status as text plus a border style, never color alone. */
 export async function StatusTag({ status }: { status: string }) {
   const t = await getTranslations("Status");
-  const bad = ["cancelled", "refunded", "returned"].includes(status);
+  const bad = ["cancelled", "refunded", "returned", "payout_failed", "payout_reversed"].includes(status);
   const good = ["paid", "delivered", "shipped", "in_transit", "preparing", "partially_shipped"].includes(status);
   return (
     <span

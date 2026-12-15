@@ -6,15 +6,15 @@ import { db } from "@/db";
 export const CARRIERS = ["Servientrega", "Coordinadora", "Interrapidísimo", "Envía", "4-72", "TCC", "Deprisa"] as const;
 
 export type SellerRole = "owner" | "manager" | "staff";
-export type SellerContext = { id: string; name: string; slug: string; city: string; role: SellerRole; commissionBps: number; payoutHoldDays: number };
+export type SellerContext = { id: string; name: string; slug: string; city: string; role: SellerRole; commissionBps: number; payoutHoldDays: number; verified: boolean };
 
 /** The shops a user belongs to. A user can help run more than one. */
 export async function sellerMemberships(userId: string): Promise<SellerContext[]> {
-  const rows = await db.execute<{ id: string; name: string; slug: string; city: string; role: SellerRole; commission_bps: number; payout_hold_days: number }>(sql`
-    SELECT s.id, s.display_name AS name, s.slug, s.city, sm.role::text AS role, s.commission_bps, s.payout_hold_days
+  const rows = await db.execute<{ id: string; name: string; slug: string; city: string; role: SellerRole; commission_bps: number; payout_hold_days: number; verified: boolean }>(sql`
+    SELECT s.id, s.display_name AS name, s.slug, s.city, sm.role::text AS role, s.commission_bps, s.payout_hold_days, s.verification_status = 'verified' AS verified
     FROM seller_members sm JOIN sellers s ON s.id = sm.seller_id
     WHERE sm.user_id = ${userId} ORDER BY s.display_name`);
-  return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, city: r.city, role: r.role, commissionBps: r.commission_bps, payoutHoldDays: r.payout_hold_days }));
+  return rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, city: r.city, role: r.role, commissionBps: r.commission_bps, payoutHoldDays: r.payout_hold_days, verified: r.verified }));
 }
 
 export async function sellerContext(userId: string, sellerId?: string): Promise<SellerContext | null> {

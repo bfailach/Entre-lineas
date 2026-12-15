@@ -2,12 +2,13 @@
 import { cx } from "@/components/ui/cx";
 import { Link, usePathname } from "@/i18n/navigation";
 
-export function SellTabs({ label, tabs }: { label: string; tabs: { href: string; label: string }[] }) {
+/** Section tabs for a panel; `root` is the overview tab, current only on its own path. */
+export function SellTabs({ label, tabs, root = "/sell" }: { label: string; tabs: { href: string; label: string }[]; root?: string }) {
   const path = usePathname();
   return (
     <nav aria-label={label} className="mt-3 flex flex-wrap gap-6 border-b border-ink-blue text-xs uppercase tracking-[0.12em]">
       {tabs.map((t) => {
-        const current = t.href === "/sell" ? path === "/sell" : path.startsWith(t.href);
+        const current = t.href === root ? path === root : path.startsWith(t.href);
         return (
           <Link
             key={t.href}
