@@ -14,6 +14,7 @@ const pages = [
   ["author", "/en/authors/ines-marulanda"],
   ["publisher", "/es/publishers/ed-mare"],
   ["sign in", "/en/sign-in"],
+  ["cart empty", "/es/cart"],
 ];
 
 for (const [name, url] of pages) {

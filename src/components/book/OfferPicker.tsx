@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
+import { addToCart, type AddState } from "@/app/[locale]/cart/actions";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
@@ -22,11 +23,12 @@ export type OfferView = {
   extras: string[];
 };
 
-/** Copy chooser + buy box. Cart and checkout arrive in phase 2. */
+/** Copy chooser + buy box. Works without JavaScript: the buttons post a form. */
 export function OfferPicker({ offers, header, footer }: { offers: OfferView[]; header: ReactNode; footer: ReactNode }) {
   const t = useTranslations("Book");
   const tc = useTranslations("Common");
   const [selected, setSelected] = useState(0);
+  const [state, action, pending] = useActionState<AddState, FormData>(addToCart, { status: "idle" });
   const sel = offers[selected];
 
   return (
@@ -52,6 +54,7 @@ export function OfferPicker({ offers, header, footer }: { offers: OfferView[]; h
                   <span className="block uppercase tracking-[0.1em] text-ink-blue">{o.kindLabel}</span>
                   <b className="text-base">{o.price}</b>
                   <span className="block">{o.conditionLabel}</span>
+                  <span className="block truncate text-[0.6875rem]">{o.sellerName}</span>
                 </button>
               ))}
             </div>
@@ -89,12 +92,24 @@ export function OfferPicker({ offers, header, footer }: { offers: OfferView[]; h
                 {t("notesInCopy", { count: sel.readers })} <Link href="#marginalia">{t("previewNotes")}</Link>
               </p>
             )}
-            <div className="mt-4 grid gap-2">
-              <Button disabled aria-describedby="buy-soon" className="w-full">{t("addToCart")}</Button>
-              <Button disabled aria-describedby="buy-soon" className="w-full">{t("buyNow")}</Button>
-              <Button variant="ghost" disabled aria-describedby="buy-soon" className="w-full">{t("save")}</Button>
-              <p id="buy-soon" className="text-[0.6875rem] uppercase tracking-[0.1em] text-ink-blue">{tc("comingSoon")}</p>
-            </div>
+            <form action={action} className="mt-4 grid gap-2">
+              <input type="hidden" name="listingId" value={sel.id} />
+              <Button type="submit" name="intent" value="cart" disabled={pending} className="w-full">
+                {t("addToCart")}
+              </Button>
+              <Button type="submit" name="intent" value="buy" variant="buy" disabled={pending} className="w-full">
+                {t("buyNow")}
+              </Button>
+              <p aria-live="polite" className="min-h-4 text-xs text-ink-blue">
+                {state.status === "added" && (
+                  <>
+                    {t("addedToCart")} <Link href="/cart">{t("viewCart")}</Link>
+                  </>
+                )}
+              </p>
+            </form>
+            <Button variant="ghost" disabled aria-describedby="save-soon" className="w-full">{t("save")}</Button>
+            <p id="save-soon" className="mt-1 text-[0.6875rem] uppercase tracking-[0.1em] text-ink-blue">{tc("comingSoon")}</p>
             <p className="mt-3.5 text-[0.6875rem] leading-normal">{t("protection")}</p>
           </>
         ) : (

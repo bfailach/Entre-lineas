@@ -29,6 +29,9 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
       PASSKEY_RP_ID: localhost
       FIELD_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      CRON_SECRET: ci-only-cron-secret
+      # Checkout runs against the practice payment provider in CI.
+      ALLOW_TEST_PAYMENTS: "true"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
