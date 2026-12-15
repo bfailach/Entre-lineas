@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 test("redirects to a locale and switches language keeping the query", async ({ page }) => {
   await page.goto("/books?type=used");
   await expect(page).toHaveURL(/\/en\/books\?type=used/);
-  await page.getByRole("group", { name: /Language/ }).getByRole("link", { name: "es" }).click();
+  const es = page.getByRole("group", { name: /Language/ }).getByRole("link", { name: "es" });
+  await expect(es).toHaveAttribute("href", /type=used/); // the static shell links home until the query streams in
+  await es.click();
   await expect(page).toHaveURL(/\/es\/books\?type=used/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Catálogo");
 });

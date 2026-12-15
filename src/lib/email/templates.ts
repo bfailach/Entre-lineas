@@ -17,6 +17,7 @@ export type EmailPayloads = {
   order_cancelled: { name: string; orderNumber: string; reason: "expired" | "declined"; shopUrl: string };
   seller_new_order: { sellerName: string; orderNumber: string; itemCount: number; panelUrl: string };
   price_alert: { name: string; title: string; priceMinor: number; currency: string; condition: string; sellerName: string; bookUrl: string };
+  seller_payout: { sellerName: string; netMinor: number; currency: string; orders: string[]; reference: string; panelUrl: string };
 };
 export type EmailTemplate = keyof EmailPayloads;
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -87,6 +88,17 @@ export function renderEmail<T extends EmailTemplate>(template: T, locale: string
         subject: t("sellerSubject", { number: p.orderNumber }),
         html: layout(loc, t("sellerHeading"), `<p>${esc(lead)}</p>`, { href: p.panelUrl, label: t("openPanel") }),
         text: `${lead}\n\n${p.panelUrl}`,
+      };
+    }
+    case "seller_payout": {
+      const p = payload as EmailPayloads["seller_payout"];
+      const amount = formatMoney(p.netMinor, p.currency, loc);
+      const lead = t("payoutLead", { seller: p.sellerName, amount, count: p.orders.length, reference: p.reference });
+      const list = p.orders.map((n) => `<li>${esc(n)}</li>`).join("");
+      return {
+        subject: t("payoutSubject", { amount }),
+        html: layout(loc, t("payoutHeading"), `<p>${esc(lead)}</p><ul>${list}</ul>`, { href: p.panelUrl, label: t("openPanel") }),
+        text: `${lead}\n\n${p.orders.join("\n")}\n\n${p.panelUrl}`,
       };
     }
     case "price_alert": {
