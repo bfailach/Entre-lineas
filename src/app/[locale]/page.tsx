@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
+import { coverFor } from "@/lib/catalog/covers";
 import { PicksShelf } from "@/components/reader/PicksShelf";
 import { ButtonLink } from "@/components/ui/Button";
 import { Stamp } from "@/components/ui/Stamp";
@@ -31,9 +32,9 @@ function Home() {
           </div>
         </div>
         <div aria-hidden="true" className="relative mx-auto flex w-full max-w-sm items-end gap-3">
-          <div className="w-1/3 -rotate-3"><Cover title="La casa de arena" publisher="Ed. Maré" author="Inés Marulanda" style="blue" /></div>
-          <div className="w-1/3"><Cover title="El año del cometa" publisher="Ed. Maré" author="Lucía Prado" style="red" /></div>
-          <div className="w-1/3 rotate-2"><Cover title="Mapas del sur" publisher="La Otra" author="Tomás Echeverri" style="sky" /></div>
+          <div className="w-1/3 -rotate-3"><Cover title="The Republic" publisher="Ed. Maré" author="Plato" style="blue" imageUrl={coverFor("the-republic")} /></div>
+          <div className="w-1/3"><Cover title="Frankenstein" publisher="Ed. Maré" author="Mary Shelley" style="red" imageUrl={coverFor("frankenstein")} /></div>
+          <div className="w-1/3 rotate-2"><Cover title="Don Quijote de la Mancha" publisher="La Otra" author="Miguel de Cervantes" style="sky" imageUrl={coverFor("don-quijote-de-la-mancha")} /></div>
           <Stamp tone="red" rotate={-10} size={72} className="absolute -bottom-10 -left-8 bg-ground">
             ✎
           </Stamp>

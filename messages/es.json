@@ -167,6 +167,8 @@
     "didYouMean": "¿Quisiste decir <link>{q}</link>?"
   },
   "Book": {
+    "coverArt": "Arte de cubierta: {title}, de {artist} ({license}).",
+    "coverArtSource": "Fuente",
     "cover": "Cubierta",
     "coverSide": "Lado de la cubierta",
     "front": "Portada",
