@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { getActivePromotions } from "@/lib/catalog/queries";
 import { AccountLink } from "./AccountLink";
+import { CartLink, CartLinkFallback } from "./CartLink";
 import { Countdown } from "./Countdown";
 import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
 import { LogoMark } from "./Logo";
@@ -13,6 +14,7 @@ export async function SiteHeader() {
   const locale = await getLocale();
   const [promo] = await getActivePromotions();
   const navLink = "text-paper no-underline hover:text-sky hover:underline";
+  const cartClass = "border border-ink-blue bg-ink-blue px-3 py-2 text-paper no-underline hover:bg-deep hover:text-paper";
 
   return (
     <>
@@ -66,10 +68,11 @@ export async function SiteHeader() {
           <Suspense fallback={<LocaleSwitcherPlain />}>
             <LocaleSwitcherWithQuery />
           </Suspense>
+          <Link href="/saved" className="hidden no-underline md:inline">{t("saved")}</Link>
           <AccountLink className="hidden no-underline md:inline" />
-          <span className="hidden border border-dashed border-ink-blue px-3 py-2 text-ink-blue md:inline" title={t("cart")}>
-            {t("cart")} · 0
-          </span>
+          <Suspense fallback={<CartLinkFallback className={cartClass} />}>
+            <CartLink className={cartClass} />
+          </Suspense>
         </nav>
       </header>
       <nav aria-label={t("categories")} className="on-dark flex flex-wrap gap-x-5 gap-y-1.5 bg-deep px-4 py-2.5 text-xs uppercase tracking-[0.1em] md:px-8">
@@ -85,9 +88,9 @@ export async function SiteHeader() {
         <Link href={{ pathname: "/books", query: { notes: "1" } }} className={navLink}>
           {t("withNotes")}
         </Link>
-        <span className="ml-auto hidden bg-sky px-2 py-0.5 text-deep md:inline" title={t("sell")}>
+        <Link href="/sell" className="ml-auto hidden bg-sky px-2 py-0.5 text-deep no-underline hover:text-deep hover:underline md:inline">
           {t("sell")} →
-        </span>
+        </Link>
       </nav>
     </>
   );

@@ -2,7 +2,7 @@
 
 An online book marketplace for Colombia: new and used books from bookshops, publishers and readers, in English and Spanish. Used copies can carry **marginalia**, the notes earlier readers left, which travel with the copy.
 
-This is the **phase 1 foundation**: data model, sign-in, design system, catalog and book page.
+Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order.
 
 ## Stack
 
@@ -29,6 +29,24 @@ npm run dev                       # http://localhost:3000
 
 `npm run db:seed -- --bulk=50000` adds 50,000 synthetic editions (about 125,000 listings) to check query speed.
 
+### Buying and selling locally
+
+Checkout works with no payment keys: `PAYMENTS_PROVIDER=test` (the default) sends you to a practice page where you approve or decline. Production refuses it unless `ALLOW_TEST_PAYMENTS=true`, which also has to be set to run the e2e tests against `npm run start`.
+
+To see the seller panel, create an account at `/sign-in`, then add it to a seeded shop:
+
+```bash
+npm run seller:grant -- you@example.com libreria-la-lengua owner
+```
+
+Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` are set.
+
+### Going live with payments
+
+1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
+2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
+3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails and checks price alerts (new listings also check them right away).
+
 ## Scripts
 
 | Script | What it does |
@@ -37,6 +55,7 @@ npm run dev                       # http://localhost:3000
 | `npm run db:generate` | New migration from schema changes in `src/db/schema` |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Reset and load demo data (refuses to run with `NODE_ENV=production`) |
+| `npm run seller:grant -- <email> <shop-slug> [role]` | Add an account to a shop's team |
 | `npm test` | Unit tests, plus database integrity tests when `DATABASE_URL` is set |
 | `npm run test:e2e` | Playwright against a production build (`npm run build` first) |
 | `npm run typecheck` / `lint` | TypeScript and ESLint |
@@ -44,10 +63,17 @@ npm run dev                       # http://localhost:3000
 ## Where things live
 
 ```
-src/app/[locale]/          pages: home, books (catalog), books/[slug], authors, publishers, sign-in, account
+src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account (card, copies, orders, receipt), saved, lists, receipts, cart, checkout, sell (seller panel)
 src/app/api/auth/          Better Auth endpoints
+src/app/api/webhooks/      Wompi and Mercado Pago notifications (signature-checked)
+src/app/api/cron/          stock-hold expiry, email retries, price alerts
+src/lib/commerce/          cart, quote (pricing, shipping, arrival per package), orders (place, settle, ship), seller queries
+src/lib/reader/            saved lists, alerts, reviews, marginalia, stamps, receipts, recommendations
+src/lib/payments/          provider adapters: test, Wompi, Mercado Pago
+src/lib/email/             outbox and EN/ES templates
 src/components/ui/         Button, Tag, Stamp, fields (design system primitives)
 src/components/book/       Cover, FlipCover, BackCover, OfferPicker (buy box)
+src/components/reader/     save and alert tools, review form, note form, picks shelf, receipt slip
 src/components/catalog/    filters form, stack + covers views, chips, pagination
 src/db/schema/             data model (auth, catalog, marketplace, commerce)
 src/lib/                   money, pricing (promotions), ETA, crypto, catalog queries
@@ -63,7 +89,9 @@ A **work** is the abstract book; an **edition** is one ISBN with its covers and 
 ## Security notes
 
 - Passkeys and TOTP 2-step; passwords 12+ characters; sign-in and 2-step endpoints rate-limited in the database.
-- Strict security headers and a CSP (`next.config.ts`). Card data never touches our servers (hosted payment fields in phase 2).
+- Strict security headers and a CSP (`next.config.ts`). Card data never touches our servers: buyers pay on the provider's hosted page.
 - Field-level AES-256-GCM encryption helper for addresses, phones and tax IDs (`src/lib/crypto.ts`).
 - Ledger and audit log are append-only at the database level.
+- Checkout re-prices inside one transaction with the listings locked, so a changed price or sold-out copy stops the order instead of overselling.
+- Webhooks verify the provider's signature, check the amount to the centavo, and are de-duplicated, so a replayed notification changes nothing.
 - All catalog filters are parsed and whitelisted (`src/lib/catalog/params.ts`) before reaching SQL, and SQL is parameterized.

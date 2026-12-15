@@ -263,9 +263,16 @@ async function main() {
 
   /* Promotions, special days, stamps */
   const [fair] = await db.insert(s.stamps).values([
-    { code: "WINTER-FAIR-26", kind: "event", labelEn: "Winter Reading Fair 2026", labelEs: "Feria de Lectura de Invierno 2026" },
-    { code: "WELCOME-26", kind: "behavior", labelEn: "Welcome 26", labelEs: "Bienvenida 26" },
-    { code: "FILBO-2027", kind: "event", labelEn: "FILBo 2027", labelEs: "FILBo 2027" },
+    { code: "WINTER-FAIR-26", kind: "event", labelEn: "Winter Reading Fair 2026", labelEs: "Feria de Lectura de Invierno 2026", rule: { type: "promotion" } },
+    { code: "WELCOME-26", kind: "behavior", labelEn: "First book", labelEs: "Primer libro", rule: { type: "first_order" } },
+    { code: "FILBO-2027", kind: "event", labelEn: "FILBo 2027", labelEs: "FILBo 2027", rule: { type: "promotion" } },
+    { code: "SECOND-LIFE", kind: "behavior", labelEn: "Second life ×3", labelEs: "Segunda vida ×3", rule: { type: "used_count", count: 3 } },
+    { code: "BETWEEN-LINES", kind: "behavior", labelEn: "Read between the lines", labelEs: "Leyó entre líneas", rule: { type: "marginalia" } },
+    { code: "MARGIN-WRITER", kind: "behavior", labelEn: "Left a note", labelEs: "Dejó una nota", rule: { type: "note" } },
+    { code: "CRITIC", kind: "behavior", labelEn: "First review", labelEs: "Primera reseña", rule: { type: "review" } },
+    { code: "POET", kind: "genre", labelEn: "Poetry reader", labelEs: "Lector de poesía", rule: { type: "category", slug: "poetry", count: 2 } },
+    { code: "COMPLETIST", kind: "author", labelEn: "Three by one author", labelEs: "Tres de un autor", rule: { type: "author_count", count: 3 } },
+    { code: "THREE-CITIES", kind: "behavior", labelEn: "Books from 3 cities", labelEs: "Libros de 3 ciudades", rule: { type: "cities", count: 3 } },
   ]).returning();
   const [bookDay] = await db.insert(s.specialDays).values([
     { slug: "world-book-day", nameEn: "World Book Day", nameEs: "Día del Idioma y del Libro", month: 4, day: 23 },

@@ -289,6 +289,7 @@ export async function getPublisherPage(slug: string) {
 }
 
 export type EditionCard = {
+  workId?: string;
   slug: string;
   title: string;
   authors: string | null;
@@ -304,6 +305,7 @@ export type EditionCard = {
 /** Small edition cards for shelves (home, author, publisher pages). */
 export async function editionCards(where: ReturnType<typeof sql>, limit = 24, orderBy = sql`e.rating_count DESC`): Promise<EditionCard[]> {
   const rows = await db.execute<{
+    work_id: string;
     slug: string;
     title: string;
     authors: string | null;
@@ -315,7 +317,7 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
     has_used: boolean | null;
     readers: number;
   }>(sql`
-    SELECT e.slug, e.title, e.cover_style, e.cover_front_url, e.rating_avg::float8 AS rating_avg, p.name AS publisher,
+    SELECT e.work_id, e.slug, e.title, e.cover_style, e.cover_front_url, e.rating_avg::float8 AS rating_avg, p.name AS publisher,
       (SELECT string_agg(a.name, ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
         WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
       o.min_price, o.has_used, COALESCE(o.readers, 0)::int AS readers
@@ -333,6 +335,7 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
     ORDER BY ${orderBy}
     LIMIT ${limit}`);
   return rows.map((r) => ({
+    workId: r.work_id,
     slug: r.slug,
     title: r.title,
     authors: r.authors,

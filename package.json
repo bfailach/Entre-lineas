@@ -13,7 +13,8 @@
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "seller:grant": "tsx --env-file-if-exists=.env.local scripts/grant-seller.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.30",

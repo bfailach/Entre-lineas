@@ -9,6 +9,13 @@ import { authClient } from "@/lib/auth/client";
 
 type Step = "form" | "totp" | "backup";
 
+/** Where to go after signing in: ?next=/checkout, same-site paths only. */
+function nextPath(): string {
+  if (typeof window === "undefined") return "/account";
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && /^\/(?!\/)[\w\-/?=&.%]*$/.test(next) ? next : "/account";
+}
+
 export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
   const t = useTranslations("Auth");
   const router = useRouter();
@@ -19,7 +26,7 @@ export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
   const isIn = tab === "in";
 
   const done = () => {
-    router.push("/account");
+    router.push(nextPath());
     router.refresh();
   };
 
@@ -136,7 +143,7 @@ export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
         </Button>
       )}
       {googleEnabled && (
-        <Button variant="ghost" className="mt-2 w-full" disabled={busy} onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/account" })}>
+        <Button variant="ghost" className="mt-2 w-full" disabled={busy} onClick={() => authClient.signIn.social({ provider: "google", callbackURL: nextPath() })}>
           {t("google")}
         </Button>
       )}
