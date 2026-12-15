@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db";
 import { cartItems, carts } from "@/db/schema";
-import { getActivePromotions } from "@/lib/catalog/queries";
+import { getActivePromotions, loadActivePromotions } from "@/lib/catalog/queries";
 import { buildQuote, type Quote, type QuoteLine } from "./quote";
 
 /**
@@ -177,8 +177,8 @@ export async function getCartLines(userId: string | null, exec: Executor = db): 
   return rows.map((r) => toLine({ ...r, qty: qty.get(r.listing_id) ?? 1 }));
 }
 
-export async function promotionsForQuote() {
-  const promos = await getActivePromotions();
+export async function promotionsForQuote({ fresh = false } = {}) {
+  const promos = await (fresh ? loadActivePromotions() : getActivePromotions());
   return promos.map((p) => ({ ...p, startsAt: new Date(p.startsAt), endsAt: new Date(p.endsAt) }));
 }
 

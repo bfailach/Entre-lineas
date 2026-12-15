@@ -16,6 +16,7 @@ export type EmailPayloads = {
   package_shipped: { name: string; orderNumber: string; sellerName: string; carrier: string; trackingNumber: string; orderUrl: string };
   order_cancelled: { name: string; orderNumber: string; reason: "expired" | "declined"; shopUrl: string };
   seller_new_order: { sellerName: string; orderNumber: string; itemCount: number; panelUrl: string };
+  price_alert: { name: string; title: string; priceMinor: number; currency: string; condition: string; sellerName: string; bookUrl: string };
 };
 export type EmailTemplate = keyof EmailPayloads;
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -86,6 +87,18 @@ export function renderEmail<T extends EmailTemplate>(template: T, locale: string
         subject: t("sellerSubject", { number: p.orderNumber }),
         html: layout(loc, t("sellerHeading"), `<p>${esc(lead)}</p>`, { href: p.panelUrl, label: t("openPanel") }),
         text: `${lead}\n\n${p.panelUrl}`,
+      };
+    }
+    case "price_alert": {
+      const p = payload as EmailPayloads["price_alert"];
+      const tc = createTranslator({ locale: loc, messages: loc === "es" ? es : en, namespace: "Condition" });
+      const price = formatMoney(p.priceMinor, p.currency, loc);
+      const condition = tc.has(p.condition as "new") ? tc(p.condition as "new") : p.condition;
+      const lead = t("alertLead", { name: p.name, title: p.title, price, condition, seller: p.sellerName });
+      return {
+        subject: t("alertSubject", { title: p.title, price }),
+        html: layout(loc, t("alertHeading"), `<p>${esc(lead)}</p><p style="font-size:12px">${esc(t("alertFooter"))}</p>`, { href: p.bookUrl, label: t("seeBook") }),
+        text: `${lead}\n\n${p.bookUrl}\n\n${t("alertFooter")}`,
       };
     }
   }

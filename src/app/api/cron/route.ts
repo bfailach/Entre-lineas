@@ -2,11 +2,13 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { expireStaleOrders } from "@/lib/commerce/orders";
 import { deliverQueuedEmails } from "@/lib/email/outbox";
+import { checkAlerts } from "@/lib/reader/alerts";
 
 /**
  * Housekeeping, run every few minutes by the host's scheduler with
  * "Authorization: Bearer $CRON_SECRET": cancels unpaid orders past their
- * stock hold and retries queued emails.
+ * stock hold (which can put books back in stock), sends price and stock
+ * alerts, and retries queued emails.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -17,6 +19,7 @@ export async function GET(req: Request) {
   }
   const expired = await expireStaleOrders();
   if (expired > 0) revalidateTag("catalog", "max");
+  const alerts = await checkAlerts();
   const emails = await deliverQueuedEmails(50);
-  return Response.json({ expired, emails });
+  return Response.json({ expired, alerts, emails });
 }

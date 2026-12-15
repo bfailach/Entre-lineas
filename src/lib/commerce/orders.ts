@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { auditLog, ledgerEntries, orderItems, orderPackages, orders, payments, payouts, trackingEvents, webhookEvents } from "@/db/schema";
 import { enqueueEmail } from "@/lib/email/outbox";
 import { appUrl, type PaymentOutcome, type ProviderId } from "@/lib/payments";
+import { createSlip } from "@/lib/reader/receipts";
+import { awardStamps } from "@/lib/reader/stamps";
 import { getCartLines, promotionsForQuote } from "./cart";
 import { buildQuote, commissionFor, orderNumber, type Quote } from "./quote";
 
@@ -34,7 +36,7 @@ export async function placeOrder(opts: {
   /** Total the reader saw on the checkout page. */
   expectedTotalMinor: number;
 }): Promise<{ orderId: string; orderNumber: string; paymentId: string; quote: Quote }> {
-  const promos = await promotionsForQuote();
+  const promos = await promotionsForQuote({ fresh: true }); // the cached banner may lag behind a changed promotion
   return db.transaction(async (tx) => {
     const [address] = await tx.execute<{ id: string; city: string }>(sql`
       SELECT id, city FROM addresses WHERE id = ${opts.addressId} AND user_id = ${opts.userId}`);
@@ -81,6 +83,8 @@ export async function placeOrder(opts: {
           unitPriceMinor: line.priceMinor,
           discountMinor: line.unitDiscountMinor * line.buyQty,
           promotionId: line.promotion?.id ?? null,
+          // A used listing is one physical copy; its notes travel with it.
+          copyId: line.condition === "new" ? null : ((await tx.execute<{ id: string }>(sql`SELECT id FROM copies WHERE listing_id = ${line.listingId} LIMIT 1`))[0]?.id ?? null),
         });
         await tx.execute(sql`
           UPDATE listings SET stock = stock - ${line.buyQty},
@@ -239,7 +243,21 @@ export async function settlePayment(outcome: PaymentOutcome, rawEvent: unknown =
       const p = pkgs.find((x) => x.seller_id === c.seller_id)!;
       await enqueueEmail(tx, c.email, "seller_new_order", c.locale ?? "en", { sellerName: p.seller_name, orderNumber: order.number, itemCount: p.items, panelUrl: `${appUrl()}/${c.locale ?? "en"}/sell` });
     }
-    await tx.insert(auditLog).values({ action: "order.paid", subjectType: "order", subjectId: order.id, metadata: { paymentId: pay.id, provider: outcome.provider } });
+    // Used copies change hands (a copy row is created for listings that had none),
+    // stamps are earned and the slip is printed.
+    await tx.execute(sql`
+      WITH need AS (
+        SELECT oi.id, oi.listing_id FROM order_items oi JOIN order_packages op ON op.id = oi.package_id JOIN listings l ON l.id = oi.listing_id
+        WHERE op.order_id = ${order.id} AND oi.copy_id IS NULL AND l.condition <> 'new'
+      ), ins AS (
+        INSERT INTO copies (listing_id, owner_user_id) SELECT listing_id, ${order.user_id} FROM need RETURNING id, listing_id
+      )
+      UPDATE order_items oi SET copy_id = ins.id FROM need JOIN ins ON ins.listing_id = need.listing_id WHERE oi.id = need.id`);
+    await tx.execute(sql`UPDATE copies c SET owner_user_id = ${order.user_id} FROM order_items oi JOIN order_packages op ON op.id = oi.package_id
+      WHERE op.order_id = ${order.id} AND oi.copy_id = c.id`);
+    const newStamps = await awardStamps(tx, order.user_id, order.id);
+    await createSlip(tx, order.id, order.user_id, newStamps);
+    await tx.insert(auditLog).values({ action: "order.paid", subjectType: "order", subjectId: order.id, metadata: { paymentId: pay.id, provider: outcome.provider, stamps: newStamps.length } });
     return "paid";
   });
 }

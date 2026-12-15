@@ -201,6 +201,11 @@ export async function getActivePromotions(): Promise<ActivePromotion[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("promotions");
+  return loadActivePromotions();
+}
+
+/** Uncached read, for decisions that move money (placing an order). */
+export async function loadActivePromotions(): Promise<ActivePromotion[]> {
   const rows = await db.query.promotions.findMany({
     where: (t, { and, eq, isNull, lte, gt }) =>
       and(eq(t.active, true), isNull(t.sellerId), lte(t.startsAt, sql`now()`), gt(t.endsAt, sql`now()`)),

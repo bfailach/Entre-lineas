@@ -38,6 +38,8 @@ export const users = pgTable(
     role: userRole("role").notNull().default("customer"),
     locale: text("locale").notNull().default("en"),
     currency: text("currency").notNull().default("COP"),
+    /** Number printed on the reader card, in sign-up order. */
+    cardNumber: integer("card_number").generatedByDefaultAsIdentity().notNull(),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_lower_uq").on(sql`lower(${t.email})`)],
