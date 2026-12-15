@@ -245,3 +245,24 @@ test("verify a new shop, then suspend it", async ({ page }) => {
   expect(log.map((l) => l.action)).toEqual(expect.arrayContaining(["seller.verify", "seller.terms", "seller.suspend"]));
   await sql.end();
 });
+
+test("answer a reader who asked the assistant for a person", async ({ page }) => {
+  const sql = db();
+  const [conv] = await sql<{ id: string }[]>`
+    INSERT INTO bot_conversations (locale, handed_off, messages)
+    VALUES ('en', true, ${sql.json([
+      { role: "user", text: "My copy of Salitre arrived with water damage", at: new Date().toISOString() },
+      { role: "assistant", text: "I've passed this conversation to our team.", handoff: true, at: new Date().toISOString() },
+    ])}) RETURNING id`;
+  await signUpAdmin(page);
+  await page.goto("/en/admin/support");
+  await expect(page.getByRole("heading", { name: "Readers waiting for a person" })).toBeVisible();
+  const item = page.getByRole("listitem").filter({ hasText: "My copy of Salitre arrived with water damage" });
+  await expect(item).toBeVisible();
+  await expectAccessible(page);
+  await item.getByRole("button", { name: "Mark answered" }).click();
+  await expect(item).toHaveCount(0);
+  const [row] = await sql<{ handed_off: boolean }[]>`SELECT handed_off FROM bot_conversations WHERE id = ${conv!.id}`;
+  expect(row!.handed_off).toBe(false);
+  await sql.end();
+});

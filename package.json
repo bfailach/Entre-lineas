@@ -18,6 +18,7 @@
     "admin:grant": "tsx --env-file-if-exists=.env.local scripts/grant-admin.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@better-auth/passkey": "^1.7.30",
     "@types/qrcode": "^1.5.6",
     "better-auth": "^1.7.30",

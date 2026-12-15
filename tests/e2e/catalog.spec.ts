@@ -12,8 +12,8 @@ test("redirects to a locale and switches language keeping the query", async ({ p
 
 test("search finds a book by author without accents and by ISBN", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("searchbox", { name: "Search" }).fill("ines marul");
-  await page.getByRole("searchbox", { name: "Search" }).press("Enter");
+  await page.getByRole("combobox", { name: "Search", exact: true }).fill("ines marul");
+  await page.getByRole("combobox", { name: "Search", exact: true }).press("Enter");
   await expect(page).toHaveURL(/q=ines\+marul/);
   await expect(page.getByRole("link", { name: /La casa de arena/ }).first()).toBeVisible();
   await page.goto("/en/books?q=978-958-10-0000-5&view=covers");

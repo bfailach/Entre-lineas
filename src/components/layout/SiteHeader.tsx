@@ -7,6 +7,7 @@ import { CartLink, CartLinkFallback } from "./CartLink";
 import { Countdown } from "./Countdown";
 import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
 import { LogoMark } from "./Logo";
+import { SearchBox } from "./SearchBox";
 
 export async function SiteHeader() {
   const t = await getTranslations("Header");
@@ -46,17 +47,7 @@ export async function SiteHeader() {
             <option value="new">{t("new")}</option>
             <option value="used">{t("used")}</option>
           </select>
-          <label htmlFor="hdr-q" className="sr-only">
-            {t("search")}
-          </label>
-          <input
-            id="hdr-q"
-            name="q"
-            type="search"
-            enterKeyHint="search"
-            placeholder={t("searchPlaceholder")}
-            className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-sm text-ink placeholder:text-ink/60"
-          />
+          <SearchBox label={t("search")} placeholder={t("searchPlaceholder")} />
           <button type="submit" className="flex min-w-11 items-center justify-center bg-ink-blue px-4 text-paper" aria-label={t("search")}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="7.5" cy="7.5" r="5.5" />

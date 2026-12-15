@@ -1,0 +1,1 @@
+CREATE INDEX "bot_conversations_handed_off_idx" ON "bot_conversations" USING btree ("updated_at") WHERE "bot_conversations"."handed_off";
