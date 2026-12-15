@@ -30,6 +30,7 @@ export type OrderDetail = {
   city: string | null;
   recipient: string | null;
   payment: { provider: string; method: string; status: string } | null;
+  hasReceipt: boolean;
   packages: {
     id: string;
     sellerName: string;
@@ -40,7 +41,7 @@ export type OrderDetail = {
     carrier: string | null;
     trackingNumber: string | null;
     events: { status: string; location: string | null; at: string }[];
-    items: { title: string; slug: string; qty: number; unitPriceMinor: number; discountMinor: number; condition: string; coverStyle: string }[];
+    items: { title: string; slug: string; qty: number; unitPriceMinor: number; discountMinor: number; condition: string; coverStyle: string; copyId: string | null }[];
   }[];
 };
 
@@ -51,13 +52,13 @@ export async function getOrder(userId: string, number: string): Promise<OrderDet
     FROM orders o LEFT JOIN addresses a ON a.id = o.shipping_address_id
     WHERE o.number = ${number} AND o.user_id = ${userId}`);
   if (!o) return null;
-  const [pkgs, items, events, pays] = await Promise.all([
+  const [pkgs, items, events, pays, slip] = await Promise.all([
     db.execute<{ id: string; seller_name: string; seller_city: string; status: string; eta_from: string | null; eta_to: string | null; carrier: string | null; tracking_number: string | null }>(sql`
       SELECT op.id, s.display_name AS seller_name, s.city AS seller_city, op.status::text AS status, op.eta_from::text AS eta_from,
         op.eta_to::text AS eta_to, op.carrier, op.tracking_number
       FROM order_packages op JOIN sellers s ON s.id = op.seller_id WHERE op.order_id = ${o.id} ORDER BY s.display_name`),
-    db.execute<{ package_id: string; title: string; slug: string; qty: number; unit: number; discount: number; condition: string; cover_style: string }>(sql`
-      SELECT oi.package_id, e.title, e.slug, oi.qty, oi.unit_price_minor::float8 AS unit, oi.discount_minor::float8 AS discount,
+    db.execute<{ package_id: string; title: string; slug: string; qty: number; unit: number; discount: number; condition: string; cover_style: string; copy_id: string | null }>(sql`
+      SELECT oi.package_id, oi.copy_id, e.title, e.slug, oi.qty, oi.unit_price_minor::float8 AS unit, oi.discount_minor::float8 AS discount,
         l.condition::text AS condition, e.cover_style::text AS cover_style
       FROM order_items oi JOIN order_packages op ON op.id = oi.package_id JOIN listings l ON l.id = oi.listing_id
       JOIN editions e ON e.id = l.edition_id WHERE op.order_id = ${o.id} ORDER BY e.title`),
@@ -66,6 +67,7 @@ export async function getOrder(userId: string, number: string): Promise<OrderDet
       JOIN order_packages op ON op.id = te.package_id WHERE op.order_id = ${o.id} ORDER BY te.occurred_at`),
     db.execute<{ provider: string; method: string; status: string }>(sql`
       SELECT provider::text AS provider, method, status::text AS status FROM payments WHERE order_id = ${o.id} ORDER BY created_at DESC LIMIT 1`),
+    db.execute<{ order_id: string }>(sql`SELECT order_id FROM order_slips WHERE order_id = ${o.id}`),
   ]);
   return {
     number: o.number,
@@ -79,6 +81,7 @@ export async function getOrder(userId: string, number: string): Promise<OrderDet
     city: o.city,
     recipient: o.recipient,
     payment: pays[0] ?? null,
+    hasReceipt: slip.length > 0,
     packages: pkgs.map((p) => ({
       id: p.id,
       sellerName: p.seller_name,
@@ -91,7 +94,7 @@ export async function getOrder(userId: string, number: string): Promise<OrderDet
       events: events.filter((e) => e.package_id === p.id).map((e) => ({ status: e.status, location: e.location, at: e.at })),
       items: items
         .filter((i) => i.package_id === p.id)
-        .map((i) => ({ title: i.title, slug: i.slug, qty: i.qty, unitPriceMinor: Number(i.unit), discountMinor: Number(i.discount), condition: i.condition, coverStyle: i.cover_style })),
+        .map((i) => ({ title: i.title, slug: i.slug, qty: i.qty, unitPriceMinor: Number(i.unit), discountMinor: Number(i.discount), condition: i.condition, coverStyle: i.cover_style, copyId: i.copy_id })),
     })),
   };
 }

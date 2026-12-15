@@ -22,6 +22,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./auth";
@@ -481,6 +482,9 @@ export const orderSlips = pgTable("order_slips", {
     .array()
     .notNull()
     .default(sql`'{}'::uuid[]`),
+  /** Unguessable id for the public receipt page; only used when shared. */
+  shareToken: text("share_token").notNull().unique(),
+  shared: boolean("shared").notNull().default(false),
   printedAt: createdAt,
 });
 
@@ -498,7 +502,11 @@ export const savedLists = pgTable(
     isPublic: boolean("is_public").notNull().default(false),
     createdAt,
   },
-  (t) => [index("saved_lists_user_idx").on(t.userId)],
+  (t) => [
+    index("saved_lists_user_idx").on(t.userId),
+    // One default list per reader, even when two requests create it at once.
+    uniqueIndex("saved_lists_one_default_uq").on(t.userId).where(sql`${t.isDefault}`),
+  ],
 );
 
 export const savedItems = pgTable(
@@ -532,7 +540,10 @@ export const priceAlerts = pgTable(
     lastTriggeredAt: timestamp("last_triggered_at", { withTimezone: true }),
     createdAt,
   },
-  (t) => [index("price_alerts_edition_active_idx").on(t.editionId).where(sql`${t.active}`)],
+  (t) => [
+    index("price_alerts_edition_active_idx").on(t.editionId).where(sql`${t.active}`),
+    unique("price_alerts_user_edition_uq").on(t.userId, t.editionId),
+  ],
 );
 
 export const followTarget = pgEnum("follow_target", ["author", "publisher", "seller"]);
@@ -580,6 +591,21 @@ export const reviews = pgTable(
     index("reviews_edition_idx").on(t.editionId, t.createdAt),
     check("reviews_rating_range", sql`${t.rating} BETWEEN 1 AND 5`),
   ],
+);
+
+/** One helpful vote per reader per review. */
+export const reviewVotes = pgTable(
+  "review_votes",
+  {
+    reviewId: uuid("review_id")
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.reviewId, t.userId] })],
 );
 
 export const recommendationReason = pgEnum("recommendation_reason", [

@@ -68,6 +68,7 @@ export async function SiteHeader() {
           <Suspense fallback={<LocaleSwitcherPlain />}>
             <LocaleSwitcherWithQuery />
           </Suspense>
+          <Link href="/saved" className="hidden no-underline md:inline">{t("saved")}</Link>
           <AccountLink className="hidden no-underline md:inline" />
           <Suspense fallback={<CartLinkFallback className={cartClass} />}>
             <CartLink className={cartClass} />

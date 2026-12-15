@@ -10,7 +10,10 @@ import { getSession } from "@/lib/auth/session";
 import { afterOrderChange } from "@/lib/commerce/after-commit";
 import { ShipError, shipPackage } from "@/lib/commerce/orders";
 import { CARRIERS, canEditListings, sellerContext } from "@/lib/commerce/seller";
+import { after } from "next/server";
+import { deliverQueuedEmails } from "@/lib/email/outbox";
 import { toMinor } from "@/lib/money";
+import { checkAlerts } from "@/lib/reader/alerts";
 import { isValidIsbn13 } from "@/lib/text";
 
 async function seller(form: FormData, needsEdit = false) {
@@ -63,6 +66,7 @@ export async function updateListingAction(form: FormData) {
     .update(listings)
     .set({ priceMinor: toMinor(price), stock, status: nextStatus, updatedAt: new Date() })
     .where(and(eq(listings.id, listingId), eq(listings.sellerId, ctx.id)));
+  after(() => checkAlerts([current.editionId]).then(() => deliverQueuedEmails()).catch((e) => console.error("[alerts]", e)));
   await db.insert(auditLog).values({ actorUserId: user.id, action: "listing.update", subjectType: "listing", subjectId: listingId, metadata: { price, stock, status: nextStatus, before: { price: current.priceMinor, stock: current.stock, status: current.status } } });
   revalidateTag("catalog", "max");
   refresh();
@@ -104,6 +108,7 @@ export async function createListingAction(form: FormData) {
       status: "active",
     })
     .returning({ id: listings.id });
+  after(() => checkAlerts([edition.id]).then(() => deliverQueuedEmails()).catch((e) => console.error("[alerts]", e)));
   await db.insert(auditLog).values({ actorUserId: user.id, action: "listing.create", subjectType: "listing", subjectId: row.id, metadata: { isbn: d.isbn, price: d.price } });
   revalidateTag("catalog", "max");
   redirect({ href: { pathname: "/sell/listings", query: { created: "1" } }, locale });

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
+import { PicksShelf } from "@/components/reader/PicksShelf";
 import { ButtonLink } from "@/components/ui/Button";
 import { Stamp } from "@/components/ui/Stamp";
 import { Link } from "@/i18n/navigation";
@@ -38,6 +39,10 @@ function Home() {
           </Stamp>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <PicksShelf className="mt-16" />
+      </Suspense>
 
       <Suspense fallback={<ShelfSkeleton />}>
         <Shelves />

@@ -10,6 +10,7 @@ export async function MobileTabBar() {
     <nav aria-label={t("label")} className="on-dark fixed inset-x-0 bottom-0 z-20 flex border-t border-paper/30 bg-deep md:hidden">
       <Link href="/" className={item}>{t("home")}</Link>
       <Link href="/books" className={item}>{t("browse")}</Link>
+      <Link href="/saved" className={item}>{t("saved")}</Link>
       <Link href="/cart" className={item}>{t("cart")}</Link>
       <AccountLink className={item} />
     </nav>

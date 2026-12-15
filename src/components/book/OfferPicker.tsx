@@ -24,9 +24,8 @@ export type OfferView = {
 };
 
 /** Copy chooser + buy box. Works without JavaScript: the buttons post a form. */
-export function OfferPicker({ offers, header, footer }: { offers: OfferView[]; header: ReactNode; footer: ReactNode }) {
+export function OfferPicker({ offers, header, footer, readerSlot }: { offers: OfferView[]; header: ReactNode; footer: ReactNode; readerSlot?: ReactNode }) {
   const t = useTranslations("Book");
-  const tc = useTranslations("Common");
   const [selected, setSelected] = useState(0);
   const [state, action, pending] = useActionState<AddState, FormData>(addToCart, { status: "idle" });
   const sel = offers[selected];
@@ -108,8 +107,7 @@ export function OfferPicker({ offers, header, footer }: { offers: OfferView[]; h
                 )}
               </p>
             </form>
-            <Button variant="ghost" disabled aria-describedby="save-soon" className="w-full">{t("save")}</Button>
-            <p id="save-soon" className="mt-1 text-[0.6875rem] uppercase tracking-[0.1em] text-ink-blue">{tc("comingSoon")}</p>
+            {readerSlot}
             <p className="mt-3.5 text-[0.6875rem] leading-normal">{t("protection")}</p>
           </>
         ) : (

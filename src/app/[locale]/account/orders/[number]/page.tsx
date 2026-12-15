@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Cover } from "@/components/book/Cover";
 import type { CoverStyle } from "@/components/book/palette";
 import { StatusTag } from "@/components/commerce/StatusTag";
+import { ButtonLink } from "@/components/ui/Button";
 import { Link, redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { getOrder } from "@/lib/commerce/history";
@@ -52,6 +53,11 @@ async function Order({ params }: { params: PageProps<"/[locale]/account/orders/[
         <h1 className="text-[2rem] font-medium">{t("orderTitle", { number: order.number })}</h1>
         <StatusTag status={order.status} />
       </div>
+      {order.hasReceipt && (
+        <p className="mt-3">
+          <ButtonLink href={`/account/orders/${order.number}/receipt`} variant="ghost">{t("receipt")}</ButtonLink>
+        </p>
+      )}
       <p className="mt-3 text-sm">
         {t("placed", { date: fmtAt.format(new Date(order.createdAt)) })}
         {order.city && ` · ${t("shipTo", { name: order.recipient ?? "", city: order.city })}`}
@@ -76,6 +82,9 @@ async function Order({ params }: { params: PageProps<"/[locale]/account/orders/[
                       <span>
                         <Link href={`/books/${it.slug}`}>{it.title}</Link>
                         <span className="block text-xs">{tc(it.condition as "new")} · × {it.qty}</span>
+                        {it.copyId && ["paid", "partially_shipped", "shipped", "delivered"].includes(order.status) && (
+                          <Link href={`/account/copies/${it.copyId}`} className="block text-xs">{t("readNotes")}</Link>
+                        )}
                       </span>
                       <span>{m(it.unitPriceMinor * it.qty - it.discountMinor)}</span>
                     </li>

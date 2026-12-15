@@ -49,6 +49,9 @@ async function Account() {
       </div>
       <nav aria-label={t("shortcuts")} className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href="/account/orders" variant="ghost">{t("yourOrders")}</ButtonLink>
+        <ButtonLink href="/account/card" variant="ghost">{t("readerCard")}</ButtonLink>
+        <ButtonLink href="/saved" variant="ghost">{t("saved")}</ButtonLink>
+        <ButtonLink href="/account/copies" variant="ghost">{t("copies")}</ButtonLink>
         <ButtonLink href="/cart" variant="ghost">{t("yourCart")}</ButtonLink>
         <ButtonLink href="/sell" variant="ghost">{t("sellerPanel")}</ButtonLink>
       </nav>

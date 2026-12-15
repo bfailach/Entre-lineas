@@ -2,7 +2,7 @@
 
 An online book marketplace for Colombia: new and used books from bookshops, publishers and readers, in English and Spanish. Used copies can carry **marginalia**, the notes earlier readers left, which travel with the copy.
 
-This is the **phase 1 foundation**: data model, sign-in, design system, catalog and book page.
+Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order.
 
 ## Stack
 
@@ -45,7 +45,7 @@ Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` 
 
 1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
-3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold and retries emails.
+3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails and checks price alerts (new listings also check them right away).
 
 ## Scripts
 
@@ -63,15 +63,17 @@ Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` 
 ## Where things live
 
 ```
-src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account, cart, checkout, sell (seller panel)
+src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account (card, copies, orders, receipt), saved, lists, receipts, cart, checkout, sell (seller panel)
 src/app/api/auth/          Better Auth endpoints
 src/app/api/webhooks/      Wompi and Mercado Pago notifications (signature-checked)
-src/app/api/cron/          stock-hold expiry and email retries
+src/app/api/cron/          stock-hold expiry, email retries, price alerts
 src/lib/commerce/          cart, quote (pricing, shipping, arrival per package), orders (place, settle, ship), seller queries
+src/lib/reader/            saved lists, alerts, reviews, marginalia, stamps, receipts, recommendations
 src/lib/payments/          provider adapters: test, Wompi, Mercado Pago
 src/lib/email/             outbox and EN/ES templates
 src/components/ui/         Button, Tag, Stamp, fields (design system primitives)
 src/components/book/       Cover, FlipCover, BackCover, OfferPicker (buy box)
+src/components/reader/     save and alert tools, review form, note form, picks shelf, receipt slip
 src/components/catalog/    filters form, stack + covers views, chips, pagination
 src/db/schema/             data model (auth, catalog, marketplace, commerce)
 src/lib/                   money, pricing (promotions), ETA, crypto, catalog queries
