@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { foldText } from "@/lib/text";
-import { fuzzy } from "./fuzzy";
+import { foldSql, fuzzy } from "./fuzzy";
 import { searchTokens, toPrefixTsQuery } from "./search";
 
 export type Suggestions = {
@@ -34,13 +34,13 @@ export async function suggest(q: string): Promise<Suggestions> {
         LIMIT 5`),
       tx.execute<{ slug: string; name: string }>(sql`
         SELECT slug, name FROM authors
-        WHERE lower(unaccent(name)) LIKE ${like} OR word_similarity(${folded}, lower(unaccent(name))) >= 0.5
-        ORDER BY word_similarity(${folded}, lower(unaccent(name))) DESC, name
+        WHERE ${foldSql(sql`name`)} LIKE ${like} OR word_similarity(${folded}, ${foldSql(sql`name`)}) >= 0.5
+        ORDER BY word_similarity(${folded}, ${foldSql(sql`name`)}) DESC, name
         LIMIT 3`),
       tx.execute<{ slug: string; name: string }>(sql`
         SELECT slug, name FROM publishers
-        WHERE lower(unaccent(name)) LIKE ${like} OR word_similarity(${folded}, lower(unaccent(name))) >= 0.5
-        ORDER BY word_similarity(${folded}, lower(unaccent(name))) DESC, name
+        WHERE ${foldSql(sql`name`)} LIKE ${like} OR word_similarity(${folded}, ${foldSql(sql`name`)}) >= 0.5
+        ORDER BY word_similarity(${folded}, ${foldSql(sql`name`)}) DESC, name
         LIMIT 2`),
     ]);
     return { books: [...books], authors: [...authors], publishers: [...publishers] };
