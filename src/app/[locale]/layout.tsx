@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Atkinson_Hyperlegible, IBM_Plex_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible, DM_Sans, DM_Serif_Display, Inter, Newsreader } from "next/font/google";
 import { notFound } from "next/navigation";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { ReaderSettingsScript } from "@/components/layout/ReaderSettingsScript";
@@ -10,12 +10,16 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const plexMono = IBM_Plex_Mono({
+const newsreader = Newsreader({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
   display: "swap",
 });
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+const dmSerif = DM_Serif_Display({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-dm-serif", display: "swap" });
+const dmSans = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-dm-sans", display: "swap" });
 const atkinson = Atkinson_Hyperlegible({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "700"],
@@ -46,7 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("Common");
 
   return (
-    <html lang={locale} className={`${plexMono.variable} ${atkinson.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${newsreader.variable} ${inter.variable} ${dmSerif.variable} ${dmSans.variable} ${atkinson.variable}`} suppressHydrationWarning>
       <head>
         <ReaderSettingsScript />
       </head>
