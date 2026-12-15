@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "seller:grant": "tsx --env-file-if-exists=.env.local scripts/grant-seller.ts"
+    "seller:grant": "tsx --env-file-if-exists=.env.local scripts/grant-seller.ts",
+    "admin:grant": "tsx --env-file-if-exists=.env.local scripts/grant-admin.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.30",

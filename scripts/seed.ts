@@ -102,6 +102,8 @@ async function main() {
     mareDirect: await seller("Ed. Maré (direct)", "publisher", "Bogotá", 4.8, 310, 1),
     pacho: await seller("pacho.reads", "reader", "Leticia", 4.5, 12, 3),
   };
+  // A new shop that signed up and waits for an admin to verify it.
+  await db.insert(s.sellers).values({ displayName: "Librería El Faro", slug: "libreria-el-faro", kind: "bookshop", city: "Cartagena", verificationStatus: "pending" });
   await db.update(s.publishers).set({ sellerId: S.mareDirect.id }).where(eq(s.publishers.id, mare.id));
 
   /* Users for reviews and marginalia (no credentials: they cannot sign in). */
@@ -278,6 +280,14 @@ async function main() {
     { slug: "world-book-day", nameEn: "World Book Day", nameEs: "Día del Idioma y del Libro", month: 4, day: 23 },
     { slug: "filbo-2027", nameEn: "Bogotá Book Fair (FILBo)", nameEs: "Feria del Libro de Bogotá (FILBo)", onDate: "2027-04-21" },
     { slug: "christmas", nameEn: "Christmas", nameEs: "Navidad", month: 12, day: 25 },
+    // Colombian dates that move each year are stored per year.
+    { slug: "back-to-school-2027", nameEn: "Back to school", nameEs: "Regreso a clases", onDate: "2027-01-25" },
+    { slug: "childrens-day-2027", nameEn: "Children's Day", nameEs: "Día del Niño", onDate: "2027-04-24" },
+    { slug: "mothers-day-2027", nameEn: "Mother's Day", nameEs: "Día de la Madre", onDate: "2027-05-09" },
+    { slug: "fathers-day-2027", nameEn: "Father's Day", nameEs: "Día del Padre", onDate: "2027-06-20" },
+    { slug: "love-and-friendship-2027", nameEn: "Love and Friendship Day", nameEs: "Amor y Amistad", onDate: "2027-09-18" },
+    { slug: "halloween", nameEn: "Halloween", nameEs: "Halloween", month: 10, day: 31 },
+    { slug: "black-friday-2027", nameEn: "Black Friday", nameEs: "Black Friday", onDate: "2027-11-26" },
   ]).returning();
   const now = new Date();
   await db.insert(s.promotions).values([
