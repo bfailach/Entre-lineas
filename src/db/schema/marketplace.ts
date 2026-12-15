@@ -108,6 +108,8 @@ export const sellers = pgTable(
     defaultHandlingDays: smallint("default_handling_days").notNull().default(2),
     /** New sellers have payouts held longer (fraud control). */
     payoutHoldDays: smallint("payout_hold_days").notNull().default(14),
+    /** Platform commission in basis points (1200 = 12%). */
+    commissionBps: smallint("commission_bps").notNull().default(1200),
     ratingAvg: real("rating_avg").notNull().default(0),
     ratingCount: integer("rating_count").notNull().default(0),
     createdAt,

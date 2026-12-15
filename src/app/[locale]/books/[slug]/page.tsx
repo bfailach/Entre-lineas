@@ -9,6 +9,8 @@ import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
 import { FlipCover } from "@/components/book/FlipCover";
 import { OfferPicker, type OfferView } from "@/components/book/OfferPicker";
+import { ReaderTools, ReviewComposer } from "@/components/reader/ReaderTools";
+import { ReviewActions } from "@/components/reader/ReviewActions";
 import { Link } from "@/i18n/navigation";
 import { getBook, type BookDetail } from "@/lib/catalog/book";
 import { getActivePromotions, type ActivePromotion } from "@/lib/catalog/queries";
@@ -184,7 +186,16 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
             back={<BackCover text={book.backCoverText} quote={book.backCoverQuote} isbn13={book.isbn13} publisher={book.publisher} imageUrl={book.coverBackUrl} />}
           />
         </section>
-        <OfferPicker offers={offers} header={header} footer={footer} />
+        <OfferPicker
+          offers={offers}
+          header={header}
+          footer={footer}
+          readerSlot={
+            <Suspense fallback={<div aria-hidden="true" className="mt-2 h-11 border border-dashed border-ink-blue" />}>
+              <ReaderTools editionId={book.id} slug={book.slug} />
+            </Suspense>
+          }
+        />
       </div>
 
       {book.offers.length > 0 && (
@@ -292,8 +303,14 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
               </div>
               {r.title && <h3 className="mt-1.5 font-semibold">{r.title}</h3>}
               <p>{r.body}</p>
+              <ReviewActions reviewId={r.id} slug={book.slug} helpful={r.helpfulCount} />
             </li>
           ))}
+          <li>
+            <Suspense fallback={<div aria-hidden="true" className="h-11" />}>
+              <ReviewComposer editionId={book.id} slug={book.slug} />
+            </Suspense>
+          </li>
         </ol>
       </section>
 
