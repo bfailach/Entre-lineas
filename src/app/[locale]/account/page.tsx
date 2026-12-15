@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { eq } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { ButtonLink } from "@/components/ui/Button";
 import { ReaderSettingsForm } from "@/components/account/ReaderSettingsForm";
 import { PasskeysSection, SignOutButton, TwoFactorSection } from "@/components/account/SecurityPanel";
 import { db } from "@/db";
@@ -46,6 +47,11 @@ async function Account() {
         </div>
         <SignOutButton />
       </div>
+      <nav aria-label={t("shortcuts")} className="mt-6 flex flex-wrap gap-3">
+        <ButtonLink href="/account/orders" variant="ghost">{t("yourOrders")}</ButtonLink>
+        <ButtonLink href="/cart" variant="ghost">{t("yourCart")}</ButtonLink>
+        <ButtonLink href="/sell" variant="ghost">{t("sellerPanel")}</ButtonLink>
+      </nav>
       <section aria-labelledby="sec" className={`mt-8 grid gap-8 ${box}`}>
         <h2 id="sec" className="text-xl font-medium">{t("security")}</h2>
         <PasskeysSection />

@@ -195,6 +195,10 @@ export const orders = pgTable(
     totalMinor: money("total_minor").notNull(),
     status: orderStatus("status").notNull().default("pending_payment"),
     isGift: boolean("is_gift").notNull().default(false),
+    /** Language for receipts and emails. */
+    locale: text("locale").notNull().default("en"),
+    /** Stock is held until this moment; unpaid orders past it are cancelled and restocked. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     placedAt: timestamp("placed_at", { withTimezone: true }),
     createdAt,
     updatedAt,
@@ -202,6 +206,7 @@ export const orders = pgTable(
   (t) => [
     index("orders_user_created_idx").on(t.userId, t.createdAt),
     index("orders_status_idx").on(t.status),
+    index("orders_pending_expiry_idx").on(t.expiresAt).where(sql`${t.status} = 'pending_payment'`),
     check(
       "orders_total_consistent",
       sql`${t.totalMinor} = ${t.subtotalMinor} + ${t.shippingMinor} - ${t.discountMinor} AND ${t.totalMinor} >= 0`,
@@ -264,6 +269,8 @@ export const paymentProvider = pgEnum("payment_provider", [
   "wompi",
   "paypal",
   "store_credit",
+  /** Local stand-in used in development and tests; refused in production. */
+  "test",
 ]);
 export const paymentStatus = pgEnum("payment_status", [
   "pending",
@@ -389,6 +396,45 @@ export const giftCards = pgTable("gift_cards", {
   expiresAt: timestamp("expires_at", { withTimezone: true }),
   createdAt,
 });
+
+/** Provider notifications already processed, so a retried webhook is applied once. */
+export const webhookEvents = pgTable(
+  "webhook_events",
+  {
+    provider: paymentProvider("provider").notNull(),
+    eventId: text("event_id").notNull(),
+    payload: jsonb("payload").notNull(),
+    receivedAt: createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.eventId] })],
+);
+
+/* ───────────────────────── Email ───────────────────────── */
+
+export const emailStatus = pgEnum("email_status", ["queued", "sent", "failed"]);
+
+/**
+ * Transactional email outbox. Rows are written in the same transaction as
+ * the change they announce, then delivered after commit, so an email is
+ * never sent for a change that rolled back.
+ */
+export const emailOutbox = pgTable(
+  "email_outbox",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    toEmail: text("to_email").notNull(),
+    template: text("template").notNull(),
+    locale: text("locale").notNull().default("en"),
+    payload: jsonb("payload").notNull(),
+    status: emailStatus("status").notNull().default("queued"),
+    attempts: smallint("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    providerRef: text("provider_ref"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [index("email_outbox_queued_idx").on(t.createdAt).where(sql`${t.status} = 'queued'`)],
+);
 
 /* ───────────────────────── Shipping ───────────────────────── */
 
