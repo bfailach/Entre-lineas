@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "seller:grant": "tsx --env-file-if-exists=.env.local scripts/grant-seller.ts",
-    "admin:grant": "tsx --env-file-if-exists=.env.local scripts/grant-admin.ts"
+    "admin:grant": "tsx --env-file-if-exists=.env.local scripts/grant-admin.ts",
+    "demo:static": "tsx scripts/static-demo.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

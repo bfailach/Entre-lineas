@@ -1,0 +1,75 @@
+name: Static demo
+
+# A browse-only copy of the shop on GitHub Pages, built from the seeded sample
+# books. Rebuilt on every push to main and weekly, so dates and promotions stay current.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 11 * * 1" # Mondays, 6 am Bogotá
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: entre
+          POSTGRES_PASSWORD: entre
+          POSTGRES_DB: entre_lineas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U entre" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway values: this database only holds the sample books.
+      DATABASE_URL: postgres://entre:entre@localhost:5432/entre_lineas
+      BETTER_AUTH_SECRET: demo-only-secret-not-used-anywhere-else-000
+      BETTER_AUTH_URL: http://localhost:3000
+      PASSKEY_RP_ID: localhost
+      FIELD_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      CRON_SECRET: demo-only-cron-secret
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start the shop
+        run: |
+          nohup npm run start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/en > /dev/null && exit 0; sleep 2; done
+          cat server.log; exit 1
+      - name: Save the pages
+        run: npm run demo:static -- --base=/${{ github.event.repository.name }} --out=demo-out
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo-out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}en/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
