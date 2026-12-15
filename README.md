@@ -2,7 +2,7 @@
 
 An online book marketplace for Colombia: new and used books from bookshops, publishers and readers, in English and Spanish. Used copies can carry **marginalia**, the notes earlier readers left, which travel with the copy.
 
-Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order; and the admin panel (phase 4): an overview, a promotions builder with a calendar of special days, a moderation queue, seller payouts and seller verification.
+Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order; and the admin panel (phase 4): an overview, a promotions builder with a calendar of special days, a moderation queue, seller payouts and seller verification; and search and help (phase 5): suggestions as you type, search that forgives typos with “Did you mean”, a help center, and a reader assistant that checks orders, finds and recommends books, and hands off to the team.
 
 ## Stack
 
@@ -49,11 +49,15 @@ Payouts are recorded by hand for now: make the bank transfer, then mark the payo
 
 Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` are set.
 
+### The reader assistant
+
+The assistant at `/help` works with no AI key: it recognizes order, shipping, returns, payment and recommendation questions in English and Spanish and answers from the help topics (`src/lib/support/policies.ts`), the catalog and the signed-in reader's own orders. Set `ANTHROPIC_API_KEY` to have Claude answer instead, with the same data as tools; if Claude fails or declines, the rule-based answer is used. Readers who ask for a person show up in `/admin/support`. Conversations are kept in `bot_conversations`.
+
 ### Going live with payments
 
 1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
-3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails and checks price alerts (new listings also check them right away).
+3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
 
 ## Scripts
 

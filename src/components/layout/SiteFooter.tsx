@@ -25,10 +25,12 @@ export async function SiteFooter() {
         <div>
           <h2 className="text-xs uppercase tracking-[0.14em] text-sky">{t("help")}</h2>
           <ul className="mt-3 space-y-2 text-sm">
-            <li>{t("buyerProtection")}</li>
-            <li>{t("shipping")}</li>
+            <li><Link className="text-paper hover:text-sky" href="/help">{t("helpCenter")}</Link></li>
+            <li><Link className="text-paper hover:text-sky" href={{ pathname: "/help", hash: "protection" }}>{t("buyerProtection")}</Link></li>
+            <li><Link className="text-paper hover:text-sky" href={{ pathname: "/help", hash: "shipping" }}>{t("shipping")}</Link></li>
+            <li><Link className="text-paper hover:text-sky" href={{ pathname: "/help", hash: "returns" }}>{t("returns")}</Link></li>
+            <li><Link className="text-paper hover:text-sky" href={{ pathname: "/help", hash: "privacy" }}>{t("privacy")}</Link></li>
             <li>{t("accessibility")}</li>
-            <li>{t("privacy")}</li>
           </ul>
         </div>
       </div>

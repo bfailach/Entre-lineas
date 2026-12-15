@@ -9,6 +9,7 @@ import { markFailed, markPaid, PayoutError, retryPayout } from "@/lib/admin/payo
 import { PromotionError, promotionInput, savePromotion, setPromotionActive } from "@/lib/admin/promotions";
 import { sellerTermsInput, setSellerStatus, setSellerTerms } from "@/lib/admin/sellers";
 import { getSession } from "@/lib/auth/session";
+import { markAnswered } from "@/lib/support/bot";
 import { deliverQueuedEmails } from "@/lib/email/outbox";
 import { after } from "next/server";
 
@@ -124,5 +125,15 @@ export async function sellerTermsAction(form: FormData) {
   const parsed = sellerTermsInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect({ href: { pathname: "/admin/sellers", query: { error: "terms" } }, locale });
   await setSellerTerms(adminId, parsed.data!);
+  refresh();
+}
+
+/* ── Support ── */
+
+export async function markAnsweredAction(form: FormData) {
+  const { id: adminId } = await admin();
+  const id = String(form.get("conversationId") ?? "");
+  if (!z.uuid().safeParse(id).success) return;
+  await markAnswered(adminId, id);
   refresh();
 }

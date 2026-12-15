@@ -319,6 +319,7 @@ async function main() {
 
   if (bulk > 0) await bulkLoad(bulk, [mare.id, otra.id, vertice.id], Object.values(A).map((a) => a.id), Object.values(S).map((x) => x.id), [colFiction.id, latamFiction.id, poetry.id, essays.id, children.id]);
 
+  await client.unsafe("REFRESH MATERIALIZED VIEW search_lexicon");
   await client.unsafe("ANALYZE");
   console.log(`Seeded ${books.length} books${bulk ? ` + ${bulk} synthetic editions` : ""}.`);
   await client.end();
