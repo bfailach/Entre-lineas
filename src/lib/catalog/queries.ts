@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import type { CoverStyle } from "@/components/book/palette";
 import { foldText } from "@/lib/text";
+import { fuzzy } from "./fuzzy";
 import { toPrefixTsQuery } from "./search";
 import { PAGE_SIZE, type CatalogParams } from "./params";
 
@@ -67,7 +68,7 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
     const folded = foldText(p.q);
     editionWhere.push(
       sql`(${tsq ? sql`e.search_vector @@ to_tsquery('simple', ${tsq})` : sql`FALSE`}
-        OR e.search_text % ${folded}
+        OR ${folded} <% e.search_text
         ${isbn && isbn.length >= 10 ? sql`OR e.isbn13 = ${isbn}` : sql``})`,
     );
   }
@@ -81,7 +82,7 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
   }
 
   const rank = p.q
-    ? sql`(${tsq ? sql`ts_rank(e.search_vector, to_tsquery('simple', ${tsq}))` : sql`0`} + similarity(e.search_text, ${foldText(p.q)}))`
+    ? sql`(${tsq ? sql`ts_rank(e.search_vector, to_tsquery('simple', ${tsq}))` : sql`0`} + word_similarity(${foldText(p.q)}, e.search_text))`
     : sql`(e.rating_count)`;
   const orderBy = {
     relevance: sql`${rank} DESC, o.offer_count DESC`,
@@ -93,7 +94,7 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
   }[p.sort ?? "relevance"];
 
   const offset = (p.page - 1) * PAGE_SIZE;
-  const rows = await db.execute<{
+  const rows = await fuzzy((tx) => tx.execute<{
     id: string;
     slug: string;
     title: string;
@@ -146,7 +147,7 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
     WHERE ${sql.join(editionWhere, sql` AND `)}
     ORDER BY ${orderBy}, e.id
     LIMIT ${PAGE_SIZE} OFFSET ${offset}
-  `);
+  `));
 
   const total = rows[0]?.total ?? 0;
   return {

@@ -63,7 +63,12 @@
     "language": "Language / Idioma",
     "endsIn": "Ends in {days}d {hours}h",
     "promoBanner": "Current promotion",
-    "cartCount": "{count, plural, one {item} other {items}}"
+    "cartCount": "{count, plural, one {item} other {items}}",
+    "suggestions": "Suggestions",
+    "suggestBooks": "Books",
+    "suggestAuthors": "Authors",
+    "suggestPublishers": "Publishers",
+    "suggestionCount": "{count, plural, one {# suggestion} other {# suggestions}}, use the arrow keys to choose"
   },
   "TabBar": {
     "label": "Main",
@@ -85,7 +90,8 @@
     "privacy": "Privacy (Ley 1581 de 2012)",
     "terms": "Terms",
     "sell": "Sell with us",
-    "rights": "Prices in Colombian pesos (COP), taxes included."
+    "rights": "Prices in Colombian pesos (COP), taxes included.",
+    "helpCenter": "Help and contact"
   },
   "Home": {
     "eyebrow": "A marketplace of bookshops and readers",
@@ -157,7 +163,8 @@
     "currentPage": "Page {page}, current page",
     "notesMark": "✎{count}",
     "arrivesSoon": "Arrives in {days, plural, one {# day} other {# days}}",
-    "sale": "−{percent}%"
+    "sale": "−{percent}%",
+    "didYouMean": "Did you mean <link>{q}</link>?"
   },
   "Book": {
     "cover": "Cover",
@@ -426,7 +433,8 @@
     "shipping": "Shipping",
     "total": "Total",
     "readNotes": "Read the notes in your copy",
-    "receipt": "Receipt"
+    "receipt": "Receipt",
+    "needHelp": "Need help with this order?"
   },
   "Status": {
     "pending_payment": "Awaiting payment",
@@ -898,6 +906,80 @@
       "reject": "Reject {seller}",
       "suspend": "Suspend {seller}",
       "reinstate": "Reinstate {seller}"
+    },
+    "supportTab": "Support",
+    "supportTitle": "Readers waiting for a person",
+    "supportNone": "No one is waiting. Conversations appear here when a reader asks for a person.",
+    "supportReader": "Reader",
+    "supportLast": "Last question",
+    "supportWhen": "Updated",
+    "supportTurns": "Messages",
+    "supportResolve": "Mark answered",
+    "supportAnonymous": "Not signed in",
+    "supportView": "Read the conversation"
+  },
+  "Help": {
+    "title": "Help",
+    "lead": "Ask the assistant about an order, a book or what to read next, or read about shipping, returns and payments below.",
+    "topics": "Help topics",
+    "assistantLink": "Ask the assistant"
+  },
+  "Bot": {
+    "title": "Reader assistant",
+    "sources": "Answers come from our help pages, the catalog and your own orders.",
+    "conversation": "Conversation with the assistant",
+    "you": "You said:",
+    "assistantSays": "The assistant said:",
+    "welcome": "Hi! I can check your orders, find a book, suggest what to read, or answer questions about shipping, returns and payments. What can I do for you?",
+    "quickLabel": "Common questions",
+    "quick": {
+      "order": "Where is my order?",
+      "recommend": "Recommend me a book",
+      "returns": "How do returns work?",
+      "shipping": "How much is shipping?"
+    },
+    "inputLabel": "Your message",
+    "placeholder": "Ask about an order, a book, shipping…",
+    "send": "Send",
+    "thinking": "The assistant is writing…",
+    "error": "The message didn't go through. Check your connection and try again.",
+    "orderCard": "Order {number}",
+    "arrives": "arrives {range}",
+    "tracking": "{carrier} tracking {number}",
+    "from": "From {price}",
+    "usedAvailable": "used copies too",
+    "handedOff": "Flagged for our team. They'll reply by email.",
+    "askOrder": "Where is my order {number}?",
+    "greeting": "Hello! Ask me about an order, a book, or shipping and returns.",
+    "thanks": "You're welcome. Anything else?",
+    "handoff": "I've passed this conversation to our team. They'll reply by email to the address on your account, usually within one business day.",
+    "handoffSignIn": "To reach our team, sign in first so they can reply by email, then ask me again.",
+    "signIn": "Sign in",
+    "moreOn": "More on {topic}",
+    "orderSignIn": "Sign in and I'll look up your orders. Shipping usually takes 1 to 4 business days after the seller ships.",
+    "orderNotFound": "I couldn't find order {number} on your account. Check the number in your confirmation email.",
+    "allOrders": "All your orders",
+    "orderDetails": "Order details",
+    "orderIs": "Order {number} is {status}.",
+    "otherOrders": "{count, plural, one {You have # other recent order.} other {You have # other recent orders.}}",
+    "noOrders": "You don't have any orders yet.",
+    "browse": "Browse books",
+    "nothingFound": "I couldn't find books for that right now.",
+    "picksForYou": "Based on what you've read, you might like these:",
+    "picks": "Here are some readers love:",
+    "notFound": "I couldn't find “{q}” for sale right now. Try the full catalog search, or save a search alert from the book's page.",
+    "searchCatalog": "Search the catalog",
+    "found": "Here's what I found for “{q}”:",
+    "seeAll": "See all results",
+    "fallback": "I'm not sure I understood. I can check an order (give me the number, like EL-261215-K7Q2MX), find a book by title or author, recommend something, or explain shipping, returns and payments. You can also ask for a person.",
+    "status": {
+      "pending_payment": "awaiting payment",
+      "paid": "paid and being prepared",
+      "partially_shipped": "partly shipped",
+      "shipped": "on its way",
+      "delivered": "delivered",
+      "cancelled": "cancelled",
+      "refunded": "refunded"
     }
   }
 }

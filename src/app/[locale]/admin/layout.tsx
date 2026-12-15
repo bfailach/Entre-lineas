@@ -23,6 +23,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
             { href: "/admin/moderation", label: t("moderationTab") },
             { href: "/admin/payouts", label: t("payoutsTab") },
             { href: "/admin/sellers", label: t("sellersTab") },
+            { href: "/admin/support", label: t("supportTab") },
           ]}
         />
       </Suspense>

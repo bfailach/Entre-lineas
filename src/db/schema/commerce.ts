@@ -647,7 +647,10 @@ export const botConversations = pgTable(
     createdAt,
     updatedAt,
   },
-  (t) => [index("bot_conversations_user_idx").on(t.userId)],
+  (t) => [
+    index("bot_conversations_user_idx").on(t.userId),
+    index("bot_conversations_handed_off_idx").on(t.updatedAt).where(sql`${t.handedOff}`),
+  ],
 );
 
 export const caseStatus = pgEnum("case_status", ["open", "in_review", "resolved", "dismissed"]);

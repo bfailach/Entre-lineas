@@ -63,7 +63,12 @@
     "language": "Idioma / Language",
     "endsIn": "Termina en {days}d {hours}h",
     "promoBanner": "Promoción actual",
-    "cartCount": "{count, plural, one {libro} other {libros}}"
+    "cartCount": "{count, plural, one {libro} other {libros}}",
+    "suggestions": "Sugerencias",
+    "suggestBooks": "Libros",
+    "suggestAuthors": "Autores",
+    "suggestPublishers": "Editoriales",
+    "suggestionCount": "{count, plural, one {# sugerencia} other {# sugerencias}}, usa las flechas para elegir"
   },
   "TabBar": {
     "label": "Principal",
@@ -85,7 +90,8 @@
     "privacy": "Privacidad (Ley 1581 de 2012)",
     "terms": "Términos",
     "sell": "Vende con nosotros",
-    "rights": "Precios en pesos colombianos (COP), impuestos incluidos."
+    "rights": "Precios en pesos colombianos (COP), impuestos incluidos.",
+    "helpCenter": "Ayuda y contacto"
   },
   "Home": {
     "eyebrow": "Un mercado de librerías y lectores",
@@ -157,7 +163,8 @@
     "currentPage": "Página {page}, página actual",
     "notesMark": "✎{count}",
     "arrivesSoon": "Llega en {days, plural, one {# día} other {# días}}",
-    "sale": "−{percent}%"
+    "sale": "−{percent}%",
+    "didYouMean": "¿Quisiste decir <link>{q}</link>?"
   },
   "Book": {
     "cover": "Cubierta",
@@ -426,7 +433,8 @@
     "shipping": "Envío",
     "total": "Total",
     "readNotes": "Lee las notas de tu ejemplar",
-    "receipt": "Recibo"
+    "receipt": "Recibo",
+    "needHelp": "¿Necesitas ayuda con este pedido?"
   },
   "Status": {
     "pending_payment": "Esperando pago",
@@ -898,6 +906,80 @@
       "reject": "Rechazar a {seller}",
       "suspend": "Suspender a {seller}",
       "reinstate": "Restablecer a {seller}"
+    },
+    "supportTab": "Soporte",
+    "supportTitle": "Lectores esperando a una persona",
+    "supportNone": "Nadie está esperando. Las conversaciones aparecen aquí cuando un lector pide hablar con una persona.",
+    "supportReader": "Lector",
+    "supportLast": "Última pregunta",
+    "supportWhen": "Actualizada",
+    "supportTurns": "Mensajes",
+    "supportResolve": "Marcar como respondida",
+    "supportAnonymous": "Sin sesión",
+    "supportView": "Leer la conversación"
+  },
+  "Help": {
+    "title": "Ayuda",
+    "lead": "Pregúntale al asistente por un pedido, un libro o qué leer después, o lee abajo sobre envíos, devoluciones y pagos.",
+    "topics": "Temas de ayuda",
+    "assistantLink": "Pregúntale al asistente"
+  },
+  "Bot": {
+    "title": "Asistente de lectores",
+    "sources": "Las respuestas salen de nuestras páginas de ayuda, el catálogo y tus propios pedidos.",
+    "conversation": "Conversación con el asistente",
+    "you": "Dijiste:",
+    "assistantSays": "El asistente dijo:",
+    "welcome": "¡Hola! Puedo revisar tus pedidos, encontrar un libro, recomendarte qué leer o responder sobre envíos, devoluciones y pagos. ¿En qué te ayudo?",
+    "quickLabel": "Preguntas frecuentes",
+    "quick": {
+      "order": "¿Dónde está mi pedido?",
+      "recommend": "Recomiéndame un libro",
+      "returns": "¿Cómo funcionan las devoluciones?",
+      "shipping": "¿Cuánto cuesta el envío?"
+    },
+    "inputLabel": "Tu mensaje",
+    "placeholder": "Pregunta por un pedido, un libro, envíos…",
+    "send": "Enviar",
+    "thinking": "El asistente está escribiendo…",
+    "error": "El mensaje no se envió. Revisa tu conexión e inténtalo de nuevo.",
+    "orderCard": "Pedido {number}",
+    "arrives": "llega {range}",
+    "tracking": "guía {carrier} {number}",
+    "from": "Desde {price}",
+    "usedAvailable": "también usados",
+    "handedOff": "Se lo pasamos a nuestro equipo. Te responderán por correo.",
+    "askOrder": "¿Dónde está mi pedido {number}?",
+    "greeting": "¡Hola! Pregúntame por un pedido, un libro, o por envíos y devoluciones.",
+    "thanks": "Con gusto. ¿Algo más?",
+    "handoff": "Le pasé esta conversación a nuestro equipo. Te responderán al correo de tu cuenta, por lo general en un día hábil.",
+    "handoffSignIn": "Para hablar con nuestro equipo, primero inicia sesión para que puedan responderte por correo, y vuelve a pedírmelo.",
+    "signIn": "Iniciar sesión",
+    "moreOn": "Más sobre {topic}",
+    "orderSignIn": "Inicia sesión y busco tus pedidos. El envío suele tardar de 1 a 4 días hábiles después de que el vendedor despacha.",
+    "orderNotFound": "No encontré el pedido {number} en tu cuenta. Revisa el número en tu correo de confirmación.",
+    "allOrders": "Todos tus pedidos",
+    "orderDetails": "Detalle del pedido",
+    "orderIs": "El pedido {number} está {status}.",
+    "otherOrders": "{count, plural, one {Tienes # pedido reciente más.} other {Tienes # pedidos recientes más.}}",
+    "noOrders": "Todavía no tienes pedidos.",
+    "browse": "Ver libros",
+    "nothingFound": "No encontré libros para eso en este momento.",
+    "picksForYou": "Por lo que has leído, te pueden gustar estos:",
+    "picks": "Estos les encantan a los lectores:",
+    "notFound": "No encontré “{q}” a la venta en este momento. Prueba la búsqueda del catálogo, o crea una alerta desde la página del libro.",
+    "searchCatalog": "Buscar en el catálogo",
+    "found": "Esto encontré para “{q}”:",
+    "seeAll": "Ver todos los resultados",
+    "fallback": "No estoy seguro de haber entendido. Puedo revisar un pedido (dame el número, como EL-261215-K7Q2MX), buscar un libro por título o autor, recomendarte algo, o explicarte envíos, devoluciones y pagos. También puedes pedir hablar con una persona.",
+    "status": {
+      "pending_payment": "esperando el pago",
+      "paid": "pagado y en preparación",
+      "partially_shipped": "enviado en parte",
+      "shipped": "en camino",
+      "delivered": "entregado",
+      "cancelled": "cancelado",
+      "refunded": "reembolsado"
     }
   }
 }
