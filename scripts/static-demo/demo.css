@@ -1,0 +1,8 @@
+/* Static demo only: banner, notice and search results. */
+.demo-banner { margin: 0; padding: 0.5rem 1rem; background: #142c78; color: #f7f6f2; font-size: 0.8125rem; text-align: center; }
+.demo-notice { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 100; max-width: min(36rem, calc(100% - 2rem)); padding: 0.875rem 1rem; background: #f7f6f2; color: #2b2724; border: 1px solid #1f3fa8; box-shadow: 4px 4px 0 #1f3fa8; font-size: 0.9375rem; }
+.demo-notice[hidden] { display: none; }
+.demo-results { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; margin: 1px 0 0; padding: 0; list-style: none; background: #f7f6f2; border: 1px solid #1f3fa8; box-shadow: 4px 4px 0 #1f3fa8; }
+.demo-results a, .demo-results p { display: block; margin: 0; padding: 0.5rem 0.75rem; color: #2b2724; font-size: 0.875rem; text-decoration: none; }
+.demo-results a:hover, .demo-results a:focus { background: #1f3fa8; color: #f7f6f2; }
+.demo-results span { margin-left: 0.5rem; font-size: 0.75rem; opacity: 0.8; }
