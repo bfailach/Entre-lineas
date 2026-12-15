@@ -59,6 +59,10 @@ The assistant at `/help` works with no AI key: it recognizes order, shipping, re
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
 3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
 
+### Static demo on GitHub Pages
+
+`.github/workflows/pages.yml` publishes a browse-only copy of the shop to GitHub Pages on every push to `main` (and weekly). It seeds a throwaway database with the sample books, runs the app, and saves the public pages in both languages as plain HTML (`scripts/static-demo.ts`). Sign-in, the cart, checkout, filters and the assistant need the server, so the demo explains that instead; the header search works on the saved books. To try it locally against a running app: `npm run demo:static -- --base=/Entre-lineas`, then serve `demo-out/` under that path.
+
 ## Scripts
 
 | Script | What it does |
