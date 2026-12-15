@@ -59,6 +59,9 @@ async function Order({ params }: { params: PageProps<"/[locale]/account/orders/[
         </p>
       )}
       <p className="mt-3 text-sm">
+        <Link href={{ pathname: "/help", query: { order: order.number } }}>{t("needHelp")}</Link>
+      </p>
+      <p className="mt-3 text-sm">
         {t("placed", { date: fmtAt.format(new Date(order.createdAt)) })}
         {order.city && ` · ${t("shipTo", { name: order.recipient ?? "", city: order.city })}`}
       </p>

@@ -14,6 +14,9 @@ const pages = [
   ["author", "/en/authors/ines-marulanda"],
   ["publisher", "/es/publishers/ed-mare"],
   ["sign in", "/en/sign-in"],
+  ["help", "/en/help"],
+  ["help es", "/es/help"],
+  ["catalog with a correction", "/en/books?q=cartografo+siego"],
   ["cart empty", "/es/cart"],
 ];
 

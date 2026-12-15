@@ -10,6 +10,7 @@ import { cx } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 import { parseCatalogParams, toQuery, type CatalogParams } from "@/lib/catalog/params";
 import { getActivePromotions, getCategories, searchCatalog, type ActivePromotion, type CatalogItem, type CatalogResult } from "@/lib/catalog/queries";
+import { didYouMean } from "@/lib/catalog/suggest";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Catalog");
@@ -28,8 +29,13 @@ export default function CatalogPage({ searchParams }: PageProps<"/[locale]/books
 
 async function Catalog({ searchParams }: { searchParams: PageProps<"/[locale]/books">["searchParams"] }) {
   const params = parseCatalogParams(await searchParams);
-  const [result, categories, promotions] = await Promise.all([searchCatalog(params), getCategories(), getActivePromotions()]);
-  return <CatalogView params={params} result={result} categories={categories} promotions={promotions} />;
+  const [result, categories, promotions, suggestion] = await Promise.all([
+    searchCatalog(params),
+    getCategories(),
+    getActivePromotions(),
+    params.q ? didYouMean(params.q) : null,
+  ]);
+  return <CatalogView params={params} result={result} categories={categories} promotions={promotions} suggestion={suggestion} />;
 }
 
 function saleFor(promotions: ActivePromotion[]) {
@@ -47,11 +53,13 @@ function CatalogView({
   result,
   categories,
   promotions,
+  suggestion,
 }: {
   params: CatalogParams;
   result: CatalogResult;
   categories: Awaited<ReturnType<typeof getCategories>>;
   promotions: ActivePromotion[];
+  suggestion: string | null;
 }) {
   const t = useTranslations("Catalog");
   const tc = useTranslations("Common");
@@ -85,6 +93,18 @@ function CatalogView({
           <p className="mt-1.5 text-[0.8125rem] text-ink" role="status">
             {t("results", { count: result.total })}
           </p>
+          {suggestion && (
+            <p className="mt-1.5 text-[0.9375rem]">
+              {t.rich("didYouMean", {
+                q: suggestion,
+                link: (chunks) => (
+                  <Link href={`/books${toQuery({ ...params, q: suggestion, page: 1 })}`} className="font-semibold">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SortSelect params={params} />
