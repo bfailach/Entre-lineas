@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { editionCards, type EditionCard } from "@/lib/catalog/book";
+import { foldSql } from "@/lib/catalog/fuzzy";
 import { searchCatalog } from "@/lib/catalog/queries";
 import { parseCatalogParams } from "@/lib/catalog/params";
 import { getOrder, listOrders, type OrderDetail, type OrderListItem } from "@/lib/commerce/history";
@@ -28,7 +29,7 @@ export async function recommendBooks(userId: string | null, about: string | null
     const like = `%${about.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
     const byCategory = await editionCards(
       sql`EXISTS (SELECT 1 FROM work_categories wc JOIN categories c ON c.id = wc.category_id
-        WHERE wc.work_id = e.work_id AND (lower(unaccent(c.name_en)) LIKE ${like} OR lower(unaccent(c.name_es)) LIKE ${like}))
+        WHERE wc.work_id = e.work_id AND (${foldSql(sql`c.name_en`)} LIKE ${like} OR ${foldSql(sql`c.name_es`)} LIKE ${like}))
         AND EXISTS (SELECT 1 FROM listings l WHERE l.edition_id = e.id AND l.status = 'active' AND l.stock > 0)`,
       limit,
       sql`e.rating_avg DESC, e.rating_count DESC`,

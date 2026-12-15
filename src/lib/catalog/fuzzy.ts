@@ -1,5 +1,5 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -18,3 +18,9 @@ export function fuzzy<T>(run: (tx: Tx) => Promise<T>): Promise<T> {
     return run(tx);
   });
 }
+
+/**
+ * Lower-case, accent-free text in SQL, matching foldText. Plain translate()
+ * rather than the unaccent extension, which not every database has.
+ */
+export const foldSql = (col: SQL) => sql`lower(translate(${col}, 'áàäâãéèëêíìïîóòöôõúùüûñçÁÀÄÂÃÉÈËÊÍÌÏÎÓÒÖÔÕÚÙÜÛÑÇ', 'aaaaaeeeeiiiiooooouuuuncAAAAAEEEEIIIIOOOOOUUUUNC'))`;
