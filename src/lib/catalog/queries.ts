@@ -1,0 +1,223 @@
+import "server-only";
+import { sql, type SQL } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/db";
+import type { CoverStyle } from "@/components/book/palette";
+import { foldText } from "@/lib/text";
+import { toPrefixTsQuery } from "./search";
+import { PAGE_SIZE, type CatalogParams } from "./params";
+
+/* Shipping days to Bogotá, mirrored from src/lib/eta.ts (transitDays). */
+const BUYER_CITY = "bogota";
+const cityKey = (col: SQL) => sql`lower(translate(${col}, 'áéíóúÁÉÍÓÚñÑ', 'aeiouAEIOUnN'))`;
+const MAIN = sql`('bogota','medellin','cali','barranquilla','bucaramanga','cartagena','pereira','manizales')`;
+const transitSql = sql`(CASE WHEN ${cityKey(sql`s.city`)} = ${BUYER_CITY} THEN 1
+  WHEN ${cityKey(sql`s.city`)} IN ${MAIN} THEN 2 ELSE 4 END)`;
+const daysSql = sql`(l.handling_days - 1 + ${transitSql})`;
+
+const inList = (values: readonly string[]) => sql`(${sql.join(values.map((v) => sql`${v}`), sql`, `)})`;
+
+export type CatalogItem = {
+  id: string;
+  slug: string;
+  title: string;
+  authors: string | null;
+  publisher: string | null;
+  pages: number | null;
+  coverStyle: CoverStyle;
+  coverFrontUrl: string | null;
+  ratingAvg: number;
+  ratingCount: number;
+  minPriceMinor: number;
+  offerCount: number;
+  hasNew: boolean;
+  hasUsed: boolean;
+  maxReaders: number;
+  minDays: number;
+};
+
+export type CatalogResult = { items: CatalogItem[]; total: number; page: number; pageCount: number };
+
+export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const listingWhere: SQL[] = [
+    sql`l.status = 'active'`,
+    sql`l.stock > 0`,
+    sql`s.verification_status = 'verified'`,
+  ];
+  const wantNew = p.type.includes("new");
+  const wantUsed = p.type.includes("used");
+  if (wantNew && !wantUsed) listingWhere.push(sql`l.condition = 'new'`);
+  if (wantUsed && !wantNew) listingWhere.push(sql`l.condition <> 'new'`);
+  if (p.cond.length) listingWhere.push(sql`(l.condition = 'new' OR l.condition::text IN ${inList(p.cond)})`);
+  if (p.notes) listingWhere.push(sql`COALESCE(n.readers, 0) > 0`);
+  if (p.signed) listingWhere.push(sql`(l.signed OR l.first_edition)`);
+  if (p.arrives) listingWhere.push(sql`${daysSql} <= ${p.arrives === "tomorrow" ? 1 : 3}`);
+  if (p.min) listingWhere.push(sql`l.price_minor >= ${p.min * 100}`);
+  if (p.max) listingWhere.push(sql`l.price_minor <= ${p.max * 100}`);
+  if (p.seller.length) listingWhere.push(sql`s.kind::text IN ${inList(p.seller)}`);
+
+  const editionWhere: SQL[] = [sql`TRUE`];
+  const tsq = p.q ? toPrefixTsQuery(p.q) : null;
+  const isbn = p.q?.replace(/[^0-9]/g, "");
+  if (p.q) {
+    const folded = foldText(p.q);
+    editionWhere.push(
+      sql`(${tsq ? sql`e.search_vector @@ to_tsquery('simple', ${tsq})` : sql`FALSE`}
+        OR e.search_text % ${folded}
+        ${isbn && isbn.length >= 10 ? sql`OR e.isbn13 = ${isbn}` : sql``})`,
+    );
+  }
+  if (p.lang.length) editionWhere.push(sql`e.language IN ${inList(p.lang)}`);
+  if (p.rating) editionWhere.push(sql`e.rating_avg >= ${Number(p.rating)}`);
+  if (p.cat) {
+    editionWhere.push(sql`EXISTS (
+      SELECT 1 FROM work_categories wc JOIN categories c ON c.id = wc.category_id
+      LEFT JOIN categories pc ON pc.id = c.parent_id
+      WHERE wc.work_id = e.work_id AND (c.slug = ${p.cat} OR pc.slug = ${p.cat}))`);
+  }
+
+  const rank = p.q
+    ? sql`(${tsq ? sql`ts_rank(e.search_vector, to_tsquery('simple', ${tsq}))` : sql`0`} + similarity(e.search_text, ${foldText(p.q)}))`
+    : sql`(e.rating_count)`;
+  const orderBy = {
+    relevance: sql`${rank} DESC, o.offer_count DESC`,
+    price_asc: sql`o.min_price ASC`,
+    price_desc: sql`o.min_price DESC`,
+    newest: sql`e.published_on DESC NULLS LAST`,
+    rating: sql`e.rating_avg DESC, e.rating_count DESC`,
+    notes: sql`o.max_readers DESC, o.min_price ASC`,
+  }[p.sort ?? "relevance"];
+
+  const offset = (p.page - 1) * PAGE_SIZE;
+  const rows = await db.execute<{
+    id: string;
+    slug: string;
+    title: string;
+    authors: string | null;
+    publisher: string | null;
+    pages: number | null;
+    cover_style: CoverStyle;
+    cover_front_url: string | null;
+    rating_avg: number;
+    rating_count: number;
+    min_price: number;
+    offer_count: number;
+    has_new: boolean;
+    has_used: boolean;
+    max_readers: number;
+    min_days: number;
+    total: number;
+  }>(sql`
+    WITH notes AS (
+      SELECT c.listing_id, count(DISTINCT mn.reader_seq)::int AS readers
+      FROM copies c JOIN margin_notes mn ON mn.copy_id = c.id
+      WHERE mn.visibility = 'public' AND mn.moderation_status = 'approved'
+      GROUP BY c.listing_id
+    ),
+    offers AS (
+      SELECT l.edition_id,
+        min(l.price_minor)::float8 AS min_price,
+        count(*)::int AS offer_count,
+        bool_or(l.condition = 'new') AS has_new,
+        bool_or(l.condition <> 'new') AS has_used,
+        max(COALESCE(n.readers, 0))::int AS max_readers,
+        min(${daysSql})::int AS min_days
+      FROM listings l
+      JOIN sellers s ON s.id = l.seller_id
+      LEFT JOIN notes n ON n.listing_id = l.id
+      WHERE ${sql.join(listingWhere, sql` AND `)}
+      GROUP BY l.edition_id
+    )
+    SELECT e.id, e.slug, e.title, e.pages, e.cover_style, e.cover_front_url,
+      e.rating_avg::float8 AS rating_avg, e.rating_count,
+      p.name AS publisher,
+      (SELECT string_agg(a.name, ', ' ORDER BY wa.position)
+         FROM work_authors wa JOIN authors a ON a.id = wa.author_id
+        WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
+      o.min_price, o.offer_count, o.has_new, o.has_used, o.max_readers, o.min_days,
+      count(*) OVER ()::int AS total
+    FROM editions e
+    JOIN offers o ON o.edition_id = e.id
+    LEFT JOIN publishers p ON p.id = e.publisher_id
+    WHERE ${sql.join(editionWhere, sql` AND `)}
+    ORDER BY ${orderBy}, e.id
+    LIMIT ${PAGE_SIZE} OFFSET ${offset}
+  `);
+
+  const total = rows[0]?.total ?? 0;
+  return {
+    total,
+    page: p.page,
+    pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    items: rows.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      title: r.title,
+      authors: r.authors,
+      publisher: r.publisher,
+      pages: r.pages,
+      coverStyle: r.cover_style,
+      coverFrontUrl: r.cover_front_url,
+      ratingAvg: r.rating_avg,
+      ratingCount: r.rating_count,
+      minPriceMinor: r.min_price,
+      offerCount: r.offer_count,
+      hasNew: r.has_new,
+      hasUsed: r.has_used,
+      maxReaders: r.max_readers,
+      minDays: r.min_days,
+    })),
+  };
+}
+
+export async function getCategories() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("categories");
+  return db.query.categories.findMany({ orderBy: (c, { asc }) => [asc(c.position), asc(c.nameEn)] });
+}
+
+export type ActivePromotion = {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameEs: string;
+  bannerEn: string | null;
+  bannerEs: string | null;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  scope: "all" | "new" | "used" | "category" | "seller" | "edition";
+  scopeRef: string | null;
+  startsAt: Date;
+  endsAt: Date;
+};
+
+/** Platform-wide promotions running now (seller promotions come with the seller panel). */
+export async function getActivePromotions(): Promise<ActivePromotion[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("promotions");
+  const rows = await db.query.promotions.findMany({
+    where: (t, { and, eq, isNull, lte, gt }) =>
+      and(eq(t.active, true), isNull(t.sellerId), lte(t.startsAt, sql`now()`), gt(t.endsAt, sql`now()`)),
+    orderBy: (t, { asc }) => [asc(t.endsAt)],
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    nameEn: r.nameEn,
+    nameEs: r.nameEs,
+    bannerEn: r.bannerEn,
+    bannerEs: r.bannerEs,
+    discountType: r.discountType,
+    discountValue: r.discountValue,
+    scope: r.scope,
+    scopeRef: r.scopeRef,
+    startsAt: r.startsAt,
+    endsAt: r.endsAt,
+  }));
+}
