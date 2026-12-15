@@ -2,7 +2,8 @@ import { cx } from "@/components/ui/cx";
 import { coverColors, type CoverStyle } from "./palette";
 
 /**
- * Covers are drawn from the palette until a publisher uploads art.
+ * Covers show public-domain art with a title band when we have it, and are
+ * drawn from the palette otherwise.
  * Decorative by default: the title is always in text next to it.
  */
 export function Cover({
@@ -31,10 +32,44 @@ export function Cover({
     className,
   );
   if (imageUrl) {
+    // Public-domain art with the title set on a band, like a classics series.
     return (
-      // Publisher art comes from our image CDN in phase 2; plain img keeps CSP simple meanwhile.
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={imageUrl} alt={decorative ? "" : title} className={cx(common, "object-cover")} loading="lazy" />
+      <span
+        role={decorative ? undefined : "img"}
+        aria-label={decorative ? undefined : title}
+        aria-hidden={decorative || undefined}
+        className={cx(common, "flex flex-col bg-deep")}
+      >
+        {/* Local files in public/covers; a plain img keeps CSP simple. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        <span
+          className={cx(
+            "relative mt-auto block border-t-4",
+            size === "lg" ? "px-7 pb-7 pt-5" : "px-2.5 pb-2.5 pt-2",
+          )}
+          style={{ backgroundColor: c.bg, color: c.fg, borderColor: c.fg }}
+        >
+          <span
+            className={cx(
+              "block font-display font-semibold leading-[1.05]",
+              size === "lg" ? "text-[2.1rem] tracking-[-0.01em]" : "line-clamp-2 text-[0.9375rem]",
+            )}
+          >
+            {title}
+          </span>
+          {author && (
+            <span
+              className={cx(
+                "block truncate uppercase",
+                size === "lg" ? "mt-3 text-[0.75rem] tracking-[0.14em]" : "mt-1 text-[0.5rem] tracking-[0.1em]",
+              )}
+            >
+              {author}
+            </span>
+          )}
+        </span>
+      </span>
     );
   }
   return (

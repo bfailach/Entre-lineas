@@ -10,13 +10,13 @@ const pages = [
   ["catalog stack", "/en/books"],
   ["catalog covers", "/es/books?view=covers&type=used"],
   ["catalog empty", "/en/books?q=zzzzzzzz"],
-  ["book", "/en/books/la-casa-de-arena"],
-  ["author", "/en/authors/ines-marulanda"],
+  ["book", "/en/books/the-republic"],
+  ["author", "/en/authors/plato"],
   ["publisher", "/es/publishers/ed-mare"],
   ["sign in", "/en/sign-in"],
   ["help", "/en/help"],
   ["help es", "/es/help"],
-  ["catalog with a correction", "/en/books?q=cartografo+siego"],
+  ["catalog with a correction", "/en/books?q=wutherng+heights"],
   ["cart empty", "/es/cart"],
 ];
 
@@ -30,9 +30,9 @@ for (const [name, url] of pages) {
 }
 
 test("book back cover passes contrast and is readable when flipped", async ({ page }) => {
-  await page.goto("/en/books/la-casa-de-arena");
+  await page.goto("/en/books/the-republic");
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.getByRole("region", { name: /Back cover of La casa de arena/ })).toContainText("Una familia construye");
+  await expect(page.getByRole("region", { name: /Back cover of The Republic/ })).toContainText("Socrates and his friends");
   const results = await axe(page).include("main").withTags(["wcag2aa"]).analyze();
   expect(results.violations).toEqual([]);
 });

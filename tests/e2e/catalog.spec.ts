@@ -12,12 +12,12 @@ test("redirects to a locale and switches language keeping the query", async ({ p
 
 test("search finds a book by author without accents and by ISBN", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("combobox", { name: "Search", exact: true }).fill("ines marul");
+  await page.getByRole("combobox", { name: "Search", exact: true }).fill("emily bront");
   await page.getByRole("combobox", { name: "Search", exact: true }).press("Enter");
-  await expect(page).toHaveURL(/q=ines\+marul/);
-  await expect(page.getByRole("link", { name: /La casa de arena/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/q=emily\+bront/);
+  await expect(page.getByRole("link", { name: /Wuthering Heights/ }).first()).toBeVisible();
   await page.goto("/en/books?q=978-958-10-0000-5&view=covers");
-  await expect(page.getByRole("heading", { level: 2, name: "La casa de arena" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "The Republic" })).toBeVisible();
 });
 
 test("filters narrow results and chips remove them", async ({ page }) => {
@@ -35,8 +35,8 @@ test("filters narrow results and chips remove them", async ({ page }) => {
 });
 
 test("book page flips the cover and switches the buy box", async ({ page }) => {
-  await page.goto("/en/books/la-casa-de-arena");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La casa de arena");
+  await page.goto("/en/books/the-republic");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Republic");
   const back = page.getByRole("button", { name: "Back", exact: true });
   await back.click();
   await expect(back).toHaveAttribute("aria-pressed", "true");
@@ -49,6 +49,6 @@ test("book page flips the cover and switches the buy box", async ({ page }) => {
 });
 
 test("phone layout shows the bottom tab bar @mobile", async ({ page }) => {
-  await page.goto("/en/books/la-casa-de-arena");
+  await page.goto("/en/books/the-republic");
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
 });

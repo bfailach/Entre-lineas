@@ -167,6 +167,8 @@
     "didYouMean": "Did you mean <link>{q}</link>?"
   },
   "Book": {
+    "coverArt": "Cover art: {title}, by {artist} ({license}).",
+    "coverArtSource": "Source",
     "cover": "Cover",
     "coverSide": "Cover side",
     "front": "Front",

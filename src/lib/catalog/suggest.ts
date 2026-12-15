@@ -49,7 +49,7 @@ export async function suggest(q: string): Promise<Suggestions> {
 
 /**
  * A corrected query when some typed words are not in the catalog but close to
- * words that are ("cartografo siego" -> "cartografo ciego"), else null. Words
+ * words that are ("wutherng heights" -> "wuthering heights"), else null. Words
  * are corrected from the book the whole query matches best, so the other words
  * decide between near spellings (ciego, not Diego), then from all catalog words.
  */
