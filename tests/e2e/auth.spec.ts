@@ -92,3 +92,49 @@ test("account page sends signed-out visitors to sign in", async ({ page }) => {
   await page.goto("/en/account");
   await expect(page).toHaveURL(/\/en\/sign-in/);
 });
+
+test("forgot password: ask for a link, choose a new password, sign in with it", async ({ page }) => {
+  const email = `reset-${Date.now()}@example.test`;
+  await page.goto("/en/sign-in");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Name on your reader card").fill("Reset Reader");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("first password that is long");
+  await page.getByRole("checkbox", { name: /I accept/ }).check();
+  await page.getByRole("button", { name: "Create account" }).last().click();
+  await expect(page.getByRole("heading", { name: "Hello, Reset Reader" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+
+  await page.goto("/en/sign-in");
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
+  // The sign-in page stays in the DOM, hidden, after a client-side navigation: ask by role.
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "Send the link" }).click();
+  await expect(page.getByText(/a link is on its way/)).toBeVisible();
+
+  // The email isn't sent in CI; read the token Better Auth stored.
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const [row] = await sql<{ identifier: string }[]>`
+    SELECT v.identifier FROM verifications v JOIN users u ON u.id = v.value
+    WHERE u.email = ${email} AND v.identifier LIKE 'reset-password:%' ORDER BY v.created_at DESC LIMIT 1`;
+  await sql.end();
+  const token = row!.identifier.slice("reset-password:".length);
+
+  await page.goto(`/en/sign-in/reset?token=${token}`);
+  await page.getByLabel("New password", { exact: true }).filter({ visible: true }).fill("second password that is long");
+  await page.getByRole("button", { name: "Save the new password" }).click();
+  await expect(page.getByText(/Your password is changed/)).toBeVisible();
+
+  // The link works once.
+  await page.goto(`/en/sign-in/reset?token=${token}`);
+  await page.getByLabel("New password", { exact: true }).filter({ visible: true }).fill("third password that is long");
+  await page.getByRole("button", { name: "Save the new password" }).click();
+  await expect(page.getByText(/expired or was already used/)).toBeVisible();
+
+  await page.goto("/en/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("second password that is long");
+  await page.getByRole("button", { name: "Sign in" }).last().click();
+  await expect(page.getByRole("heading", { name: "Hello, Reset Reader" })).toBeVisible();
+});

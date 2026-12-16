@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { Assistant } from "@/components/support/Assistant";
 import { Link } from "@/i18n/navigation";
 import { policies, type Locale } from "@/lib/support/policies";
+import { localeAlternates } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/help">): Promise<Metadata> {
   const t = await getTranslations("Help");
-  return { title: t("title") };
+  return { title: t("title"), alternates: localeAlternates((await params).locale, "/help") };
 }
 
 const ORDER = /^EL-\d{6}-[A-Z0-9]{4,8}$/i;

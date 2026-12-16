@@ -3,10 +3,13 @@ import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { after } from "next/server";
 import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { trustedIpHeaders } from "@/lib/client-ip";
+import { sendEmailNow } from "@/lib/email/outbox";
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 const google =
@@ -43,6 +46,15 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     // Email verification is switched on once the email provider (Resend) is connected.
     requireEmailVerification: false,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    // Not awaited, so the answer takes as long whether or not the address has
+    // an account (no account means no email is sent). after() keeps the send
+    // alive past the response on serverless hosts.
+    sendResetPassword: async ({ user, url }) => {
+      const locale = (user as { locale?: string }).locale === "es" ? "es" : "en";
+      after(() => sendEmailNow(user.email, "password_reset", locale, { name: user.name, url }).catch((e) => console.error("[password reset email]", e)));
+    },
   },
   socialProviders: google ? { google } : {},
   session: {
@@ -56,8 +68,14 @@ export const auth = betterAuth({
     window: 60,
     max: 100,
     customRules: {
+      // Every page asks for the session. Many readers in Colombia share one
+      // public address (mobile carriers use CGNAT), so counting these against
+      // the 100-a-minute limit locked whole networks out after a few clicks.
+      "/get-session": false,
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 60, max: 3 },
+      "/request-password-reset": { window: 15 * 60, max: 3 },
+      "/reset-password": { window: 60, max: 5 },
       "/two-factor/verify-totp": { window: 60, max: 5 },
       "/two-factor/verify-backup-code": { window: 60, max: 5 },
     },
@@ -65,7 +83,10 @@ export const auth = betterAuth({
   advanced: {
     useSecureCookies: process.env.NODE_ENV === "production",
     cookiePrefix: "el",
-    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
+    // Rate limits key on the client's address. Only trust a header the host
+    // itself sets: a client can send cf-connecting-ip to any site that is not
+    // behind Cloudflare and dodge the sign-in limits with a new "address" each try.
+    ipAddress: { ipAddressHeaders: trustedIpHeaders() },
   },
   plugins: [
     passkey({

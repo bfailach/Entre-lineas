@@ -75,3 +75,22 @@ test("sample reviews and margin notes read in Spanish on /es, with the original 
   await page.goto("/en/books/the-republic");
   await expect(page.getByRole("heading", { name: "My favorite of the year" })).toBeVisible();
 });
+
+test("search engines get a sitemap, robots rules and per-page language links", async ({ page, request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /en/checkout");
+  expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/es/books/the-great-gatsby</loc>");
+
+  await page.goto("/es/books/the-great-gatsby");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/es\/books\/the-great-gatsby$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en\/books\/the-great-gatsby$/);
+});
+
+test("an unknown address shows the shop's own 404, in the reader's language", async ({ page }) => {
+  const res = await page.goto("/es/no-existe");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Esta página no está en nuestros estantes" })).toBeVisible();
+  await expect(page).toHaveTitle(/Esta página no está/);
+});

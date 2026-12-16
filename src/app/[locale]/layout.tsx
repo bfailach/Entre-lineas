@@ -7,6 +7,7 @@ import { ReaderSettingsScript } from "@/components/layout/ReaderSettingsScript";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { routing } from "@/i18n/routing";
+import { siteUrl } from "@/lib/seo";
 import "../globals.css";
 
 const newsreader = Newsreader({
@@ -34,8 +35,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     title: { default: t("title"), template: "%s · Entre líneas" },
     description: t("description"),
-    metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000"),
-    alternates: { languages: { en: "/en", es: "/es" } },
+    metadataBase: new URL(siteUrl()),
+    // No alternates here: a shared value would make every page's canonical the
+    // home page. Public pages set their own with localeAlternates().
+    openGraph: { siteName: "Entre líneas", type: "website", locale: locale === "es" ? "es_CO" : "en_US" },
   };
 }
 
