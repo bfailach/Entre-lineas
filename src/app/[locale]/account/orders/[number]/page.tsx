@@ -142,8 +142,8 @@ async function Order({ params }: { params: PageProps<"/[locale]/account/orders/[
           <dd className="text-right">{m(order.subtotalMinor)}</dd>
           {order.discountMinor > 0 && (
             <>
-              <dt className="text-stamp">{t("savings")}</dt>
-              <dd className="text-right text-stamp">−{m(order.discountMinor)}</dd>
+              <dt className="text-sale">{t("savings")}</dt>
+              <dd className="text-right text-sale">−{m(order.discountMinor)}</dd>
             </>
           )}
           <dt>{t("shipping")}</dt>

@@ -53,7 +53,7 @@ function Fields({ initial, days, categories, sellers, state, action, pending }: 
         <TextField label={t("bannerEs")} name="bannerEs" maxLength={120} defaultValue={v("bannerEs")} />
         <div className="sm:col-span-2">
           <p className={labelClass}>{t("preview")}</p>
-          <p aria-hidden="true" className="mt-1.5 bg-stamp px-3 py-2 text-center text-xs uppercase tracking-[0.14em] text-paper">
+          <p aria-hidden="true" className="mt-1.5 bg-sale px-3 py-2 text-center text-xs uppercase tracking-[0.14em] text-paper">
             {bannerEn || t("noBanner")}
           </p>
         </div>
