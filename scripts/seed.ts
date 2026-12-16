@@ -15,6 +15,7 @@ import postgres from "postgres";
 import * as s from "../src/db/schema";
 import { coverFor } from "../src/lib/catalog/covers";
 import { authorNamesEs, editionsEs } from "../src/lib/catalog/classics-es";
+import { conditionTranslations, noteTranslations, placeholderNote, reviewTranslations } from "../src/lib/catalog/sample-translations";
 import { foldText, isbn13CheckDigit, slugify } from "../src/lib/text";
 
 if (process.env.NODE_ENV === "production") {
@@ -247,7 +248,7 @@ async function main() {
   await L(republic.id, S.lengua.id, "new", 58000, { handlingDays: 1 });
   await L(republic.id, S.tinta.id, "new", 84000, { signed: true, handlingDays: 2 });
   const valenRepublic = await L(republic.id, S.valen.id, "very_good", 39000, { hasMarginalia: true, handlingDays: 2 });
-  await L(republic.id, S.relibros.id, "good", 31000, { handlingDays: 3, conditionNotes: "Light pencil marks" });
+  await L(republic.id, S.relibros.id, "good", 31000, { handlingDays: 3, conditionNotes: "Light pencil marks", conditionNotesLanguage: "en", conditionNotesTranslated: conditionTranslations["Light pencil marks"] });
 
   const notedListings: string[] = [valenRepublic.id];
   for (const [slug, ed] of Object.entries(editionsBySlug)) {
@@ -276,7 +277,9 @@ async function main() {
         writerUserId: users[n % 2 === 0 ? 2 : 3]!.id,
         readerSeq: (n % 2) + 1,
         page: n < 2 ? 37 : 40 + n * 17,
-        body: n < 2 ? pair[n]! : `Note ${n + 1}`,
+        body: n < 2 ? pair[n]! : placeholderNote(n + 1).en,
+        language: "en",
+        bodyTranslated: n < 2 ? noteTranslations[pair[n]!]! : placeholderNote(n + 1).es,
         writtenYear: n % 2 === 0 ? 2019 : 2024,
         visibility: "public" as const,
         moderationStatus: "approved" as const,
@@ -285,11 +288,17 @@ async function main() {
   }
 
   /* Reviews for The Republic */
-  await db.insert(s.reviews).values([
-    { userId: users[0]!.id, editionId: republic.id, rating: 5, title: "The notes made it better", body: "My copy came with two readers' notes. Reading their reactions next to mine felt like a book club across years.", verifiedPurchase: true, boughtCondition: "used", helpfulCount: 41 },
-    { userId: users[1]!.id, editionId: republic.id, rating: 4, title: "Slow start, huge ending", body: "Book I takes patience. By the allegory of the cave I could not put it down.", verifiedPurchase: true, boughtCondition: "new", helpfulCount: 18 },
-    { userId: users[2]!.id, editionId: republic.id, rating: 5, title: "Mi favorito del año", body: "Lo leí en el colegio y ahora lo entiendo. La caverna sigue ahí.", verifiedPurchase: false, helpfulCount: 3 },
-  ]);
+  const reviewers = [
+    { user: users[0]!, rating: 5, verifiedPurchase: true, boughtCondition: "used", helpfulCount: 41 },
+    { user: users[1]!, rating: 4, verifiedPurchase: true, boughtCondition: "new", helpfulCount: 18 },
+    { user: users[2]!, rating: 5, verifiedPurchase: false, boughtCondition: null, helpfulCount: 3 },
+  ];
+  await db.insert(s.reviews).values(
+    reviewTranslations.map((r, i) => {
+      const { user, ...rest } = reviewers[i]!;
+      return { userId: user.id, editionId: republic.id, title: r.title, body: r.body, language: r.lang, titleTranslated: r.titleTo, bodyTranslated: r.bodyTo, ...rest };
+    }),
+  );
 
   /* Promotions, special days, stamps */
   const [fair] = await db.insert(s.stamps).values([

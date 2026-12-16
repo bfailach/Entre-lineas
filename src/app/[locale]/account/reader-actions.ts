@@ -27,7 +27,7 @@ export async function addNoteAction(_prev: NoteState, form: FormData): Promise<N
   const parsed = noteSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { status: "error" };
   const u = await user(`/account/copies/${parsed.data.copyId}`);
-  const result = await addNote(u.id, parsed.data.copyId, { page: parsed.data.page ? Number(parsed.data.page) : null, body: parsed.data.body });
+  const result = await addNote(u.id, parsed.data.copyId, { page: parsed.data.page ? Number(parsed.data.page) : null, body: parsed.data.body, language: await actionLocale() });
   if (result === "denied" || result === "limit") return { status: "error" };
   await awardStamps(db, u.id);
   refresh();

@@ -28,16 +28,17 @@ export function needsModeration(text: string): boolean {
   return /(https?:\/\/|www\.|\b[\w.+-]+@[\w-]+\.\w{2,}|\+?\d[\d\s-]{8,}\d)/i.test(text);
 }
 
-export async function saveReview(userId: string, editionId: string, input: { rating: number; title: string; body: string }): Promise<"published" | "pending"> {
+export async function saveReview(userId: string, editionId: string, input: { rating: number; title: string; body: string; language: "en" | "es" }): Promise<"published" | "pending"> {
   return db.transaction(async (tx) => {
     const bought = await purchaseOf(userId, editionId, tx);
     const [prev] = await tx.execute<{ rating: number; status: string }>(sql`
       SELECT rating, status::text AS status FROM reviews WHERE user_id = ${userId} AND edition_id = ${editionId} FOR UPDATE`);
     const status = needsModeration(`${input.title} ${input.body}`) ? "pending" : "published";
     const [row] = await tx.execute<{ id: string }>(sql`
-      INSERT INTO reviews (user_id, edition_id, rating, title, body, verified_purchase, bought_condition, status)
-      VALUES (${userId}, ${editionId}, ${input.rating}, ${input.title || null}, ${input.body || null}, ${Boolean(bought)}, ${bought?.condition ?? null}, ${status})
+      INSERT INTO reviews (user_id, edition_id, rating, title, body, language, verified_purchase, bought_condition, status)
+      VALUES (${userId}, ${editionId}, ${input.rating}, ${input.title || null}, ${input.body || null}, ${input.language}, ${Boolean(bought)}, ${bought?.condition ?? null}, ${status})
       ON CONFLICT (user_id, edition_id) DO UPDATE SET rating = EXCLUDED.rating, title = EXCLUDED.title, body = EXCLUDED.body,
+        language = EXCLUDED.language, title_translated = NULL, body_translated = NULL,
         verified_purchase = EXCLUDED.verified_purchase, bought_condition = EXCLUDED.bought_condition, status = EXCLUDED.status, updated_at = now()
       RETURNING id`);
     if (status === "pending") {

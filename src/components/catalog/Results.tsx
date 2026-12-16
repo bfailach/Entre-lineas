@@ -2,12 +2,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { Book3D } from "@/components/book/Book3D";
 import { Rating } from "@/components/book/Rating";
 import { inLocale } from "@/lib/catalog/localize";
+import { bookHref, type OfferPick } from "@/lib/catalog/offer-pick";
 import { Tag } from "@/components/ui/Tag";
 import { Link } from "@/i18n/navigation";
 import type { CatalogItem } from "@/lib/catalog/queries";
 import { formatMoney } from "@/lib/money";
 
-export function CoverGrid({ items, saleFor }: { items: CatalogItem[]; saleFor: (i: CatalogItem) => number | null }) {
+export function CoverGrid({ items, saleFor, pick }: { items: CatalogItem[]; saleFor: (i: CatalogItem) => number | null; pick?: OfferPick }) {
   const t = useTranslations();
   const locale = useLocale();
   return (
@@ -24,7 +25,7 @@ export function CoverGrid({ items, saleFor }: { items: CatalogItem[]; saleFor: (
                 {sale && <Tag tone="sale" className="absolute left-1 top-3 z-10">{t("Catalog.sale", { percent: sale })}</Tag>}
               </div>
               <h2 className="mt-2.5 text-sm font-semibold">
-                <Link href={`/books/${b.slug}`} className="text-ink no-underline after:absolute after:inset-0 hover:underline">
+                <Link href={bookHref(b.slug, pick)} className="text-ink no-underline after:absolute after:inset-0 hover:underline">
                   {title}
                 </Link>
               </h2>

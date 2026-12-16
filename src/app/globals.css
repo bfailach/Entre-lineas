@@ -79,7 +79,7 @@ html[data-motion="reduce"] *::after {
 @layer base {
 body {
   /* Nothing may widen the page sideways on phones: a page that is a few
-     pixels too wide wobbles under the finger and drags the tab bar with it. */
+     pixels too wide wobbles under the finger. */
   overflow-x: clip;
   background: var(--color-ground);
   color: var(--color-ink-blue);
@@ -150,8 +150,7 @@ a:hover {
 /* A book in 3D for the catalog grid: front cover out, page edges right and top. */
 .book3d {
   perspective: 1800px;
-  /* Keep each book's 3D layers to itself, so scrolling past them never
-     repaints the fixed tab bar on phones. */
+  /* Keep each book's 3D layers to itself. */
   contain: layout paint;
   isolation: isolate;
   padding: calc(var(--book-depth) + 4px) calc(var(--book-depth) + 6px) 12px 4px;
@@ -232,12 +231,14 @@ article:focus-within .book3d-body {
   }
 }
 
-/* The phone tab bar gets its own layer so it does not flicker while the page
-   scrolls under it. */
-.tab-bar {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform;
+/* The phone menu slides in from the left. */
+.phone-menu[open] {
+  animation: phone-menu-in 200ms ease-out;
+}
+@keyframes phone-menu-in {
+  from {
+    transform: translateX(-100%);
+  }
 }
 
 /* Rubber stamps: worn ink (speckled gaps from a noise mask) pressed into the paper. */

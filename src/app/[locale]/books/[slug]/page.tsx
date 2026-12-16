@@ -8,9 +8,11 @@ import { BackCover } from "@/components/book/BackCover";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
 import { coverCredit } from "@/lib/catalog/covers";
-import { inLocale } from "@/lib/catalog/localize";
+import { inLocale, inReadersLanguage } from "@/lib/catalog/localize";
+import { initialOffer } from "@/lib/catalog/offer-pick";
 import { Rating } from "@/components/book/Rating";
 import { FlipCover } from "@/components/book/FlipCover";
+import { TranslatedFrom } from "@/components/book/TranslatedFrom";
 import { OfferPicker, type OfferView } from "@/components/book/OfferPicker";
 import { ReaderTools, ReviewComposer } from "@/components/reader/ReaderTools";
 import { ReviewActions } from "@/components/reader/ReviewActions";
@@ -35,18 +37,19 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/books/[s
   };
 }
 
-export default function BookPage({ params }: PageProps<"/[locale]/books/[slug]">) {
+export default function BookPage({ params, searchParams }: PageProps<"/[locale]/books/[slug]">) {
   return (
     <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-5 md:px-8">
       <Suspense fallback={<BookFallback />}>
-        <BookLoader params={params} />
+        <BookLoader params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function BookLoader({ params }: { params: PageProps<"/[locale]/books/[slug]">["params"] }) {
+async function BookLoader({ params, searchParams }: { params: PageProps<"/[locale]/books/[slug]">["params"]; searchParams: PageProps<"/[locale]/books/[slug]">["searchParams"] }) {
   const { slug } = await params;
+  const search = await searchParams;
   const [book, promotions] = await Promise.all([getBook(slug), getActivePromotions()]);
   if (!book) notFound();
   await connection(); // arrival estimates depend on the current time
@@ -59,7 +62,7 @@ async function BookLoader({ params }: { params: PageProps<"/[locale]/books/[slug
     const price = bestPrice({ priceMinor: o.priceMinor, condition: o.condition, sellerId: o.sellerId, editionId: book.id, categorySlugs: book.categories.map((c) => c.slug) }, promotions, now);
     const eta = estimateArrival({ handlingDays: o.handlingDays, sellerCity: o.sellerCity, buyerCity: BUYER_CITY, now });
     const promo = price.promotion as ActivePromotion | null;
-    const extras = [o.signed && t("Book.signedCopy"), o.firstEdition && t("Book.firstEdition"), o.conditionNotes].filter(Boolean) as string[];
+    const extras = [o.signed && t("Book.signedCopy"), o.firstEdition && t("Book.firstEdition"), o.conditionNotes && inReadersLanguage(locale, o.conditionNotesLanguage, o.conditionNotes, o.conditionNotesTranslated).text].filter(Boolean) as string[];
     return {
       id: o.id,
       kindLabel: o.condition === "new" ? t("Condition.new") : t("Condition.used"),
@@ -78,10 +81,10 @@ async function BookLoader({ params }: { params: PageProps<"/[locale]/books/[slug
     };
   });
 
-  return <BookView book={book} offers={offers} />;
+  return <BookView book={book} offers={offers} initial={initialOffer(offers, search)} />;
 }
 
-function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
+function BookView({ book, offers, initial }: { book: BookDetail; offers: OfferView[]; initial: number }) {
   const t = useTranslations("Book");
   const tc = useTranslations("Common");
   const locale = useLocale();
@@ -196,7 +199,9 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
           )}
         </section>
         <OfferPicker
+          key={initial}
           offers={offers}
+          initial={initial}
           header={header}
           footer={footer}
           readerSlot={
@@ -269,14 +274,18 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
             <p className="mt-2.5 text-sm leading-relaxed text-ink">{t("marginaliaLead", { count: book.marginalia.total })}</p>
           </div>
           <ol className="grid flex-[1_1_480px] gap-3">
-            {book.marginalia.preview.map((n, i) => (
-              <li key={i} className="border border-ink-blue bg-paper px-4 py-3.5 text-[0.8125rem] leading-relaxed text-ink">
-                <span className="text-[0.6875rem] uppercase tracking-[0.1em] text-ink-blue">
-                  {t("noteMeta", { page: n.page ?? "—", reader: n.readerSeq, year: n.writtenYear ?? "" })}
-                </span>
-                <br />“{n.body}”
-              </li>
-            ))}
+            {book.marginalia.preview.map((n, i) => {
+              const note = inReadersLanguage(locale, n.language, n.body, n.bodyTranslated);
+              return (
+                <li key={i} className="border border-ink-blue bg-paper px-4 py-3.5 text-[0.8125rem] leading-relaxed text-ink">
+                  <span className="text-[0.6875rem] uppercase tracking-[0.1em] text-ink-blue">
+                    {t("noteMeta", { page: n.page ?? "—", reader: n.readerSeq, year: n.writtenYear ?? "" })}
+                  </span>
+                  <br />“{note.text}”
+                  {note.from && <TranslatedFrom from={note.from}>“{note.original}”</TranslatedFrom>}
+                </li>
+              );
+            })}
             {book.marginalia.total > book.marginalia.preview.length && (
               <li className="border border-dashed border-ink-blue bg-paper px-4 py-3.5 text-[0.8125rem] text-ink-blue">
                 {t("moreNotes", { count: book.marginalia.total - book.marginalia.preview.length })}
@@ -328,8 +337,7 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
                   </span>
                 )}
               </div>
-              {r.title && <h3 className="mt-1.5 font-semibold">{r.title}</h3>}
-              <p>{r.body}</p>
+              <ReviewText locale={locale} review={r} />
               <ReviewActions reviewId={r.id} slug={book.slug} helpful={r.helpfulCount} />
             </li>
           ))}
@@ -367,5 +375,24 @@ function BookFallback() {
       <div aria-hidden="true" className="aspect-[2/3] w-full max-w-[340px] animate-pulse bg-sky/60" />
       <div aria-hidden="true" className="h-96 flex-1 animate-pulse border border-ink-blue bg-paper" />
     </div>
+  );
+}
+
+/** A review's title and body in the visitor's language when there is a translation, with the original one tap away. */
+function ReviewText({ locale, review: r }: { locale: string; review: BookDetail["reviews"]["latest"][number] }) {
+  const title = r.title ? inReadersLanguage(locale, r.language, r.title, r.titleTranslated) : null;
+  const body = r.body ? inReadersLanguage(locale, r.language, r.body, r.bodyTranslated) : null;
+  const from = title?.from ?? body?.from;
+  return (
+    <>
+      {title && <h3 className="mt-1.5 font-semibold">{title.text}</h3>}
+      {body && <p>{body.text}</p>}
+      {from && (
+        <TranslatedFrom from={from}>
+          {r.title && <p className="font-semibold">{r.title}</p>}
+          {r.body && <p>{r.body}</p>}
+        </TranslatedFrom>
+      )}
+    </>
   );
 }
