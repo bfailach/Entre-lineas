@@ -170,6 +170,9 @@ export const listings = pgTable(
     signed: boolean("signed").notNull().default(false),
     firstEdition: boolean("first_edition").notNull().default(false),
     conditionNotes: text("condition_notes"),
+    /** The language of condition_notes ("en" or "es"), and the notes in the other one when there is a translation. */
+    conditionNotesLanguage: text("condition_notes_language"),
+    conditionNotesTranslated: text("condition_notes_translated"),
     status: listingStatus("status").notNull().default("draft"),
     createdAt,
     updatedAt,
@@ -222,6 +225,9 @@ export const marginNotes = pgTable(
     readerSeq: smallint("reader_seq").notNull(),
     page: integer("page"),
     body: text("body").notNull(),
+    /** The language of body ("en" or "es"), and the note in the other one when there is a translation. */
+    language: text("language"),
+    bodyTranslated: text("body_translated"),
     writtenYear: smallint("written_year"),
     visibility: noteVisibility("visibility").notNull().default("public"),
     moderationStatus: moderationStatus("moderation_status").notNull().default("pending"),

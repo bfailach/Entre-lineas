@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { TranslatedFrom } from "@/components/book/TranslatedFrom";
 import { NoteForm } from "@/components/reader/NoteForm";
 import { Link, redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
-import { copyNotes } from "@/lib/reader/marginalia";
+import { inReadersLanguage } from "@/lib/catalog/localize";
+import { copyNotes, type CopyNote } from "@/lib/reader/marginalia";
 import { deleteNoteAction } from "../../reader-actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,7 +55,7 @@ async function Copy({ params }: { params: PageProps<"/[locale]/account/copies/[c
                 {n.mine && ` · ${t("you")}`}
                 {n.status === "pending" && ` · ${t("awaitingReview")}`}
               </span>
-              <br />“{n.body}”
+              <NoteText locale={locale} note={n} />
               {n.mine && (
                 <form action={deleteNoteAction} className="mt-1">
                   <input type="hidden" name="noteId" value={n.id} />
@@ -67,6 +69,16 @@ async function Copy({ params }: { params: PageProps<"/[locale]/account/copies/[c
       <div className="mt-8">
         <NoteForm copyId={copyId} seq={data.nextSeq} />
       </div>
+    </>
+  );
+}
+
+function NoteText({ locale, note: n }: { locale: string; note: CopyNote }) {
+  const note = inReadersLanguage(locale, n.language, n.body, n.bodyTranslated);
+  return (
+    <>
+      <br />“{note.text}”
+      {note.from && <TranslatedFrom from={note.from}>“{note.original}”</TranslatedFrom>}
     </>
   );
 }

@@ -70,14 +70,6 @@
     "suggestPublishers": "Publishers",
     "suggestionCount": "{count, plural, one {# suggestion} other {# suggestions}}, use the arrow keys to choose"
   },
-  "TabBar": {
-    "label": "Main",
-    "home": "Home",
-    "browse": "Browse",
-    "saved": "Saved",
-    "account": "Account",
-    "cart": "Cart"
-  },
   "Footer": {
     "tagline": "New and used books, and the notes readers leave between the lines.",
     "shop": "Shop",
@@ -982,5 +974,16 @@
       "cancelled": "cancelled",
       "refunded": "refunded"
     }
+  },
+  "Menu": {
+    "open": "Menu",
+    "close": "Close menu",
+    "label": "Main",
+    "home": "Home"
+  },
+  "Translation": {
+    "fromEn": "Translated from English",
+    "fromEs": "Translated from Spanish",
+    "showOriginal": "Show original"
   }
 }

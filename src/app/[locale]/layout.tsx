@@ -3,7 +3,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Atkinson_Hyperlegible, Inter, Newsreader } from "next/font/google";
 import { notFound } from "next/navigation";
-import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { ReaderSettingsScript } from "@/components/layout/ReaderSettingsScript";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -62,7 +61,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {children}
           </div>
           <SiteFooter />
-          <MobileTabBar />
         </NextIntlClientProvider>
       </body>
     </html>

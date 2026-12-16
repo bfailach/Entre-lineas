@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { NotASeller } from "@/components/commerce/NotASeller";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, FieldError, inputClass, labelClass, TextField } from "@/components/ui/Field";
+import { bookHref } from "@/lib/catalog/offer-pick";
 import { Link, redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { canEditListings, sellerContext, sellerListings } from "@/lib/commerce/seller";
@@ -100,7 +101,7 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/s
                 return (
                   <tr key={l.id} className="border-t border-hairline align-top">
                     <th scope="row" className="p-2.5 font-normal">
-                      <Link href={`/books/${l.slug}`}>{l.title}</Link>
+                      <Link href={bookHref(l.slug, null, l.id)}>{l.title}</Link>
                       <span className="block text-xs">{l.isbn13}</span>
                     </th>
                     <td className="p-2.5">{tc(l.condition as "new")}</td>

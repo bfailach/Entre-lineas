@@ -7,6 +7,7 @@ import { CartLink, CartLinkFallback } from "./CartLink";
 import { Countdown } from "./Countdown";
 import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
 import { LogoMark } from "./Logo";
+import { PhoneMenu } from "./PhoneMenu";
 import { SearchBox } from "./SearchBox";
 
 export async function SiteHeader() {
@@ -15,8 +16,7 @@ export async function SiteHeader() {
   const locale = await getLocale();
   const [promo] = await getActivePromotions();
   const navLink = "text-paper no-underline hover:text-sky hover:underline";
-  // Phones reach the cart from the tab bar, so the header keeps it for wider screens.
-  const cartClass = "hidden md:inline-block border border-ink-blue bg-ink-blue px-3 py-2 text-paper no-underline hover:bg-deep hover:text-paper";
+  const cartClass = "flex items-center border border-ink-blue bg-ink-blue px-3 py-2 text-paper no-underline hover:bg-deep hover:text-paper";
 
   return (
     <>
@@ -29,8 +29,9 @@ export async function SiteHeader() {
           <Countdown endsAt={promo.endsAt.toISOString()} />
         </aside>
       )}
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-hairline px-4 py-3 md:gap-y-4 md:px-8 md:py-4">
-        <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label={`Entre líneas, ${tc("home")}`}>
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 md:gap-x-6 border-b border-hairline px-4 py-3 md:gap-y-4 md:px-8 md:py-4">
+        <PhoneMenu />
+        <Link href="/" className="-ml-2 flex items-center gap-2.5 no-underline md:ml-0" aria-label={`Entre líneas, ${tc("home")}`}>
           <LogoMark />
           <span className="text-base font-semibold tracking-[0.06em] md:text-lg">ENTRE LÍNEAS</span>
         </Link>
@@ -57,9 +58,12 @@ export async function SiteHeader() {
           </button>
         </form>
         <nav aria-label={t("account")} className="ml-auto flex items-center gap-4 text-xs uppercase tracking-[0.1em] md:ml-0">
-          <Suspense fallback={<LocaleSwitcherPlain />}>
-            <LocaleSwitcherWithQuery />
-          </Suspense>
+          {/* On phones the language switch lives in the menu. */}
+          <div className="hidden md:block">
+            <Suspense fallback={<LocaleSwitcherPlain />}>
+              <LocaleSwitcherWithQuery />
+            </Suspense>
+          </div>
           <Link href="/saved" className="hidden no-underline md:inline">{t("saved")}</Link>
           <AccountLink className="hidden no-underline md:inline" />
           <Suspense fallback={<CartLinkFallback className={cartClass} />}>
@@ -67,8 +71,8 @@ export async function SiteHeader() {
           </Suspense>
         </nav>
       </header>
-      {/* One line on phones, scrolling sideways if it must, instead of two rows. */}
-      <nav aria-label={t("categories")} className="on-dark flex gap-x-4 overflow-x-auto whitespace-nowrap bg-deep px-4 py-2 text-[0.6875rem] uppercase tracking-[0.08em] [scrollbar-width:none] md:flex-wrap md:gap-x-5 md:gap-y-1.5 md:overflow-visible md:py-2.5 md:text-xs md:tracking-[0.1em] md:px-8">
+      {/* On phones these are in the menu. */}
+      <nav aria-label={t("categories")} className="on-dark hidden flex-wrap gap-x-5 gap-y-1.5 bg-deep px-8 py-2.5 text-xs uppercase tracking-[0.1em] md:flex">
         <Link href="/books" className={navLink}>
           ☰ {t("allBooks")}
         </Link>

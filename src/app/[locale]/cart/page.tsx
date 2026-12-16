@@ -6,6 +6,7 @@ import { Cover } from "@/components/book/Cover";
 import type { CoverStyle } from "@/components/book/palette";
 import { OrderSummary } from "@/components/commerce/Summary";
 import { ButtonLink } from "@/components/ui/Button";
+import { bookHref } from "@/lib/catalog/offer-pick";
 import { Link } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { MergeGuestCart } from "@/components/commerce/MergeGuestCart";
@@ -63,7 +64,7 @@ async function Cart() {
                     <li key={l.listingId} className="grid grid-cols-[56px_1fr] gap-4 border-b border-hairline p-4 last:border-b-0 sm:grid-cols-[64px_1fr_auto]">
                       <Cover size="xs" title={title} style={l.coverStyle as CoverStyle} imageUrl={l.coverFrontUrl} />
                       <div className="min-w-0">
-                        <Link href={`/books/${l.editionSlug}`} className="font-medium">{title}</Link>
+                        <Link href={bookHref(l.editionSlug, null, l.listingId)} className="font-medium">{title}</Link>
                         <p className="text-xs text-ink">{tc(l.condition as "new")}</p>
                         {!l.available ? (
                           <p className="mt-1 border-l-[3px] border-stamp pl-2 text-xs text-stamp">{t("unavailable")}</p>

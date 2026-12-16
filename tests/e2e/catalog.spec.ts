@@ -48,7 +48,30 @@ test("book page flips the cover and switches the buy box", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Marginalia in valen.lee's copy" })).toBeVisible();
 });
 
-test("phone layout shows the bottom tab bar @mobile", async ({ page }) => {
+test("phone layout opens the hamburger menu @mobile", async ({ page }) => {
   await page.goto("/en/books/the-republic");
-  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.getByRole("dialog");
+  await expect(menu.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await menu.getByRole("link", { name: "With notes" }).click();
+  await expect(page).toHaveURL(/notes=1/);
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("a book opened from the notes listing selects the annotated copy", async ({ page }) => {
+  await page.goto("/en/books?notes=1");
+  await page.getByRole("link", { name: "The Republic", exact: true }).first().click();
+  await expect(page.locator("button[aria-pressed=true]").filter({ hasText: "valen.lee" })).toHaveCount(1);
+  await expect(page.locator("button[aria-pressed=true]").filter({ hasText: "Librería La Lengua" })).toHaveCount(0);
+});
+
+test("sample reviews and margin notes read in Spanish on /es, with the original a tap away", async ({ page }) => {
+  await page.goto("/es/books/the-republic");
+  await expect(page.getByRole("heading", { name: "Las notas lo hicieron mejor" })).toBeVisible();
+  await expect(page.getByText("“Esta es la línea que me hizo llamar a mi hermana.”")).toBeVisible();
+  const review = page.locator("li").filter({ has: page.getByRole("heading", { name: "Las notas lo hicieron mejor" }) });
+  await review.getByText("Ver original").click();
+  await expect(review.getByText("The notes made it better")).toBeVisible();
+  await page.goto("/en/books/the-republic");
+  await expect(page.getByRole("heading", { name: "My favorite of the year" })).toBeVisible();
 });
