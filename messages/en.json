@@ -61,7 +61,7 @@
     "authors": "Authors",
     "sell": "Sell on Entre líneas",
     "language": "Language / Idioma",
-    "endsIn": "Ends in {days}d {hours}h",
+    "endsIn": "Ends in",
     "promoBanner": "Current promotion",
     "cartCount": "{count, plural, one {item} other {items}}",
     "suggestions": "Suggestions",

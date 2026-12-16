@@ -11,7 +11,8 @@ const globalForDb = globalThis as unknown as { pg?: ReturnType<typeof postgres> 
 const client =
   globalForDb.pg ??
   postgres(url, {
-    max: Number(process.env.DATABASE_POOL_MAX ?? 10),
+    // An empty DATABASE_POOL_MAX (as in .env.example) means the default, not 0.
+    max: Number(process.env.DATABASE_POOL_MAX) || 10,
     idle_timeout: 20,
     prepare: process.env.DATABASE_PREPARE !== "false", // set false behind a transaction pooler
   });
