@@ -579,6 +579,10 @@ export const reviews = pgTable(
     rating: smallint("rating").notNull(),
     title: text("title"),
     body: text("body"),
+    /** The language the reader wrote in ("en" or "es"), and the review in the other one when there is a translation. */
+    language: text("language"),
+    titleTranslated: text("title_translated"),
+    bodyTranslated: text("body_translated"),
     verifiedPurchase: boolean("verified_purchase").notNull().default(false),
     boughtCondition: text("bought_condition"),
     helpfulCount: integer("helpful_count").notNull().default(0),

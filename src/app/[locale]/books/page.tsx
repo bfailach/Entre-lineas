@@ -109,7 +109,7 @@ function CatalogView({
               <p className="mt-2 text-sm">{t("emptyHint")}</p>
             </div>
           ) : (
-            <CoverGrid items={result.items} saleFor={saleFor(promotions)} />
+            <CoverGrid items={result.items} saleFor={saleFor(promotions)} pick={params.notes || params.sort === "notes" ? "notes" : params.type?.length === 1 && params.type[0] === "used" ? "used" : undefined} />
           )}
           <Pagination params={params} pageCount={result.pageCount} />
         </section>

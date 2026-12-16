@@ -30,7 +30,7 @@ export async function saveReviewAction(_prev: ReviewState, form: FormData): Prom
   const slug = await editionSlug(parsed.data.editionId);
   if (!slug) return { status: "error" };
   const user = await userOr(slug);
-  const status = await saveReview(user.id, parsed.data.editionId, parsed.data);
+  const status = await saveReview(user.id, parsed.data.editionId, { ...parsed.data, language: await actionLocale() });
   await awardStamps(db, user.id);
   await db.insert(auditLog).values({ actorUserId: user.id, action: "review.save", subjectType: "edition", subjectId: parsed.data.editionId, metadata: { rating: parsed.data.rating, status } });
   updateTag(`book:${slug}`);

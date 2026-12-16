@@ -13,6 +13,8 @@ export type BookOffer = {
   signed: boolean;
   firstEdition: boolean;
   conditionNotes: string | null;
+  conditionNotesLanguage: string | null;
+  conditionNotesTranslated: string | null;
   sellerId: string;
   sellerName: string;
   sellerSlug: string;
@@ -23,7 +25,7 @@ export type BookOffer = {
   notes: number;
 };
 
-export type MarginNote = { page: number | null; readerSeq: number; body: string; writtenYear: number | null };
+export type MarginNote = { page: number | null; readerSeq: number; body: string; language: string | null; bodyTranslated: string | null; writtenYear: number | null };
 
 export type BookDetail = {
   id: string;
@@ -61,6 +63,9 @@ export type BookDetail = {
       rating: number;
       title: string | null;
       body: string | null;
+      language: string | null;
+      titleTranslated: string | null;
+      bodyTranslated: string | null;
       verifiedPurchase: boolean;
       boughtCondition: string | null;
       authorName: string;
@@ -133,6 +138,8 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
       signed: boolean;
       first_edition: boolean;
       condition_notes: string | null;
+      condition_notes_language: string | null;
+      condition_notes_translated: string | null;
       seller_id: string;
       seller_name: string;
       seller_slug: string;
@@ -143,7 +150,7 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
       notes: number;
     }>(sql`
       SELECT l.id, l.condition, l.price_minor::float8 AS price_minor, l.currency, l.handling_days,
-        l.signed, l.first_edition, l.condition_notes,
+        l.signed, l.first_edition, l.condition_notes, l.condition_notes_language, l.condition_notes_translated,
         s.id AS seller_id, s.display_name AS seller_name, s.slug AS seller_slug, s.kind AS seller_kind,
         s.city AS seller_city, s.rating_avg::float8 AS seller_rating,
         COALESCE(n.readers, 0)::int AS readers, COALESCE(n.notes, 0)::int AS notes
@@ -165,13 +172,16 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
       rating: number;
       title: string | null;
       body: string | null;
+      language: string | null;
+      title_translated: string | null;
+      body_translated: string | null;
       verified_purchase: boolean;
       bought_condition: string | null;
       author_name: string;
       helpful_count: number;
       created_at: string;
     }>(sql`
-      SELECT r.id, r.rating, r.title, r.body, r.verified_purchase, r.bought_condition,
+      SELECT r.id, r.rating, r.title, r.body, r.language, r.title_translated, r.body_translated, r.verified_purchase, r.bought_condition,
         split_part(u.name, ' ', 1) || COALESCE(' ' || left(split_part(u.name, ' ', 2), 1) || '.', '') AS author_name,
         r.helpful_count, r.created_at::text AS created_at
       FROM reviews r JOIN users u ON u.id = r.user_id
@@ -183,8 +193,8 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
   const withNotes = offers.filter((o) => o.notes > 0).sort((a, b) => b.notes - a.notes)[0];
   let marginalia: BookDetail["marginalia"] = null;
   if (withNotes) {
-    const preview = await db.execute<{ page: number | null; reader_seq: number; body: string; written_year: number | null }>(sql`
-      SELECT mn.page, mn.reader_seq, mn.body, mn.written_year
+    const preview = await db.execute<{ page: number | null; reader_seq: number; body: string; language: string | null; body_translated: string | null; written_year: number | null }>(sql`
+      SELECT mn.page, mn.reader_seq, mn.body, mn.language, mn.body_translated, mn.written_year
       FROM copies c JOIN margin_notes mn ON mn.copy_id = c.id
       WHERE c.listing_id = ${withNotes.id} AND mn.visibility = 'public' AND mn.moderation_status = 'approved'
       ORDER BY mn.page NULLS LAST, mn.reader_seq LIMIT 2`);
@@ -192,7 +202,7 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
       listingId: withNotes.id,
       sellerName: withNotes.seller_name,
       total: withNotes.notes,
-      preview: preview.map((n) => ({ page: n.page, readerSeq: n.reader_seq, body: n.body, writtenYear: n.written_year })),
+      preview: preview.map((n) => ({ page: n.page, readerSeq: n.reader_seq, body: n.body, language: n.language, bodyTranslated: n.body_translated, writtenYear: n.written_year })),
     };
   }
 
@@ -241,6 +251,8 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
       signed: o.signed,
       firstEdition: o.first_edition,
       conditionNotes: o.condition_notes,
+      conditionNotesLanguage: o.condition_notes_language,
+      conditionNotesTranslated: o.condition_notes_translated,
       sellerId: o.seller_id,
       sellerName: o.seller_name,
       sellerSlug: o.seller_slug,
@@ -258,6 +270,9 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
         rating: r.rating,
         title: r.title,
         body: r.body,
+        language: r.language,
+        titleTranslated: r.title_translated,
+        bodyTranslated: r.body_translated,
         verifiedPurchase: r.verified_purchase,
         boughtCondition: r.bought_condition,
         authorName: r.author_name,

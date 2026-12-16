@@ -50,6 +50,13 @@
       "when": 1797443929653,
       "tag": "0006_localized_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797449226122,
+      "tag": "0007_localized_reviews",
+      "breakpoints": true
     }
   ]
 }

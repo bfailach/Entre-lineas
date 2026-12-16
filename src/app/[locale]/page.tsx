@@ -87,7 +87,7 @@ function ShelvesView({ newest, withNotes }: Awaited<ReturnType<typeof getHomeShe
           <Link href={{ pathname: "/books", query: { notes: "1" } }} className="text-sm">{t("seeAll")}</Link>
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t("marginaliaLead")}</p>
-        <div className="mt-5"><BookShelf books={withNotes} /></div>
+        <div className="mt-5"><BookShelf books={withNotes} pick="notes" /></div>
       </section>
     </>
   );
