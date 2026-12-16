@@ -6,17 +6,19 @@
  * red marks a moment (a sale, a stamp, Buy now), sky tints group things.
  */
 @theme {
-  --color-ink-blue: #1f3fa8;
-  --color-deep: #142c78;
-  --color-stamp: #c4242b;
-  --color-sky: #d6dff5;
-  --color-ground: #eceae4;
-  --color-paper: #f7f6f2;
-  --color-card: #fbfaf7;
-  --color-ink: #2b2724;
-  --color-hairline: rgb(31 63 168 / 0.4);
+  --color-ink-blue: #1e3a8a;
+  --color-deep: #0f1d48;
+  --color-stamp: #8a5a12;
+  --color-sky: #dfe6f5;
+  --color-ground: #f3efe6;
+  --color-paper: #fbf8f1;
+  --color-card: #fffdf8;
+  --color-ink: #1f2430;
+  --color-hairline: rgb(30 58 138 / 0.35);
 
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Body text and labels; "mono" kept as the token name the components use. */
+  --font-mono: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
   --font-readable: var(--font-atkinson), system-ui, sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 
@@ -78,6 +80,15 @@ body {
   color: var(--color-ink-blue);
   font-family: var(--body-font);
   -webkit-font-smoothing: antialiased;
+}
+
+h1:not(.uppercase),
+h2:not(.uppercase) {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+html[data-dyslexia="true"] :is(h1, h2) {
+  font-family: var(--font-readable);
 }
 
 a {

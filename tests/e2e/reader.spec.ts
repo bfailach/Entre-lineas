@@ -14,7 +14,7 @@ async function expectAccessible(page: Page) {
 }
 
 const db = () => postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
-const SLUG = "la-casa-de-arena";
+const SLUG = "the-republic";
 
 test.beforeEach(async () => {
   const sql = db();
@@ -33,7 +33,7 @@ async function signUp(page: Page, email: string, name: string) {
   await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
 }
 
-const ISBN = "9789581000005"; // La casa de arena
+const ISBN = "9789581000005"; // The Republic
 
 /** Signs up a second account that runs Valen Lee's shelf, and lists the book through the seller panel. */
 async function listAsSeller(browser: Browser, condition: string, price: number) {
@@ -104,7 +104,7 @@ test("save a book, set an alert, share a list", async ({ page, browser }) => {
   await expectAccessible(page);
 
   await page.goto("/en/saved");
-  await expect(page.getByRole("link", { name: "La casa de arena" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "The Republic" }).first()).toBeVisible();
   await expect(page.getByText(/under .*15,000/)).toBeVisible();
   await expectAccessible(page);
 
@@ -125,8 +125,8 @@ test("save a book, set an alert, share a list", async ({ page, browser }) => {
   await expect(page.getByRole("link", { name: "For the beach 0" })).toBeVisible();
   await page.getByRole("link", { name: "Saved 1" }).click();
   await expect(page.getByRole("heading", { name: "Saved", exact: true })).toBeVisible();
-  await page.getByLabel(/Move La casa de arena to/).selectOption({ label: "For the beach" });
-  await page.getByRole("button", { name: "Move La casa de arena", exact: true }).click();
+  await page.getByLabel(/Move The Republic to/).selectOption({ label: "For the beach" });
+  await page.getByRole("button", { name: "Move The Republic", exact: true }).click();
   await expect(page.getByRole("link", { name: "For the beach 1" })).toBeVisible();
   await page.getByRole("link", { name: /For the beach/ }).first().click();
   await expect(page).toHaveURL(/[?&]list=/);
@@ -214,7 +214,7 @@ test("buy a copy with notes: card stamps, margins, review, shared receipt", asyn
   const stranger = await strangerCtx.newPage();
   await stranger.goto(url);
   await expect(stranger.getByRole("heading", { name: "Rosa's books" })).toBeVisible();
-  await expect(stranger.getByText("La casa de arena").first()).toBeVisible();
+  await expect(stranger.getByText("The Republic").first()).toBeVisible();
   await expect(stranger.getByText(/Calle 85/)).toHaveCount(0);
   await expectAccessible(stranger);
 

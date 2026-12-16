@@ -79,8 +79,8 @@ test("plan a promotion from the calendar, see the price change, pause it", async
 
   const name = `Christmas test ${Date.now()}`;
   await page.getByLabel("Name in English").fill(name);
-  await page.getByLabel("Banner in English").fill("Christmas · 30% off La casa de arena");
-  await expect(page.getByText("Christmas · 30% off La casa de arena", { exact: true }).last()).toBeVisible(); // preview
+  await page.getByLabel("Banner in English").fill("Christmas · 30% off The Republic");
+  await expect(page.getByText("Christmas · 30% off The Republic", { exact: true }).last()).toBeVisible(); // preview
   await page.getByLabel("First day").fill(bogotaDay(0));
   await page.getByLabel("Last day").fill(bogotaDay(2));
   await page.getByLabel("Percent (1–90)").fill("30");
@@ -100,14 +100,14 @@ test("plan a promotion from the calendar, see the price change, pause it", async
   expect(p!.code).toMatch(/^CHRISTMAS-TEST-/);
 
   // 30% off the new copy at 58,000.
-  await page.goto("/en/books/la-casa-de-arena");
+  await page.goto("/en/books/the-republic");
   await expect(page.locator("button[aria-pressed]").filter({ hasText: "Librería La Lengua" }).first()).toContainText("$40,600");
 
   // Pause it: the price goes back.
   await page.goto("/en/admin/promotions");
   await page.getByRole("button", { name: `Pause ${name}` }).click();
   await expect(page.getByRole("row").filter({ hasText: name }).getByText("Paused")).toBeVisible();
-  await page.goto("/en/books/la-casa-de-arena");
+  await page.goto("/en/books/the-republic");
   await expect(page.locator("button[aria-pressed]").filter({ hasText: "Librería La Lengua" }).first()).toContainText("$58,000");
   await sql`UPDATE promotions SET ends_at = now() WHERE name_en = ${name}`; // out of the way of later tests
   await sql.end();
@@ -134,7 +134,7 @@ test("the builder explains what's wrong", async ({ page }) => {
 test("moderate a held review and a held margin note", async ({ page }) => {
   await signUpAdmin(page, "Mo Moderator");
   // A review with a link waits for a moderator.
-  await page.goto("/en/books/the-salt-house");
+  await page.goto("/en/books/la-republica");
   await page.locator("label").filter({ hasText: "5 stars" }).click();
   await page.getByLabel("Your review (optional)").fill("Find my notes at https://example.com/salt");
   await page.getByRole("button", { name: "Publish review" }).click();
@@ -149,7 +149,7 @@ test("moderate a held review and a held margin note", async ({ page }) => {
   await page.goto("/en/admin/moderation");
   await expect(page.getByText("Find my notes at https://example.com/salt")).toBeVisible();
   await expectAccessible(page);
-  await page.getByRole("button", { name: "Publish this review of The Salt House" }).click();
+  await page.getByRole("button", { name: "Publish this review of La República" }).click();
   await expect(page.getByText("Find my notes at https://example.com/salt")).toHaveCount(0);
   const [r] = await sql`SELECT r.status FROM reviews r JOIN users u ON u.id = r.user_id WHERE u.name = 'Mo Moderator' ORDER BY r.created_at DESC LIMIT 1`;
   expect(r!.status).toBe("published");
@@ -164,7 +164,7 @@ test("moderate a held review and a held margin note", async ({ page }) => {
   expect(c).toMatchObject({ status: "resolved", resolution: "hide: contact details" });
 
   // The published review is on the book page.
-  await page.goto("/en/books/the-salt-house");
+  await page.goto("/en/books/la-republica");
   await expect(page.locator("p", { hasText: /^Find my notes at https:\/\/example.com\/salt$/ }).first()).toBeVisible();
   await sql.end();
 });
@@ -251,13 +251,13 @@ test("answer a reader who asked the assistant for a person", async ({ page }) =>
   const [conv] = await sql<{ id: string }[]>`
     INSERT INTO bot_conversations (locale, handed_off, messages)
     VALUES ('en', true, ${sql.json([
-      { role: "user", text: "My copy of Salitre arrived with water damage", at: new Date().toISOString() },
+      { role: "user", text: "My copy of The Odyssey arrived with water damage", at: new Date().toISOString() },
       { role: "assistant", text: "I've passed this conversation to our team.", handoff: true, at: new Date().toISOString() },
     ])}) RETURNING id`;
   await signUpAdmin(page);
   await page.goto("/en/admin/support");
   await expect(page.getByRole("heading", { name: "Readers waiting for a person" })).toBeVisible();
-  const item = page.getByRole("listitem").filter({ hasText: "My copy of Salitre arrived with water damage" });
+  const item = page.getByRole("listitem").filter({ hasText: "My copy of The Odyssey arrived with water damage" });
   await expect(item).toBeVisible();
   await expectAccessible(page);
   await item.getByRole("button", { name: "Mark answered" }).click();

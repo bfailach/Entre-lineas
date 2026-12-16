@@ -25,10 +25,10 @@ test.describe("search", () => {
   test("suggests books and authors as you type, despite a typo, and opens one with the keyboard", async ({ page }) => {
     await page.goto("/en");
     const box = page.getByRole("combobox", { name: "Search", exact: true });
-    await box.fill("marulnda");
+    await box.fill("shakespere");
     const list = page.getByRole("listbox", { name: "Suggestions" });
-    await expect(list.getByRole("option", { name: /Salitre/ })).toBeVisible();
-    await expect(list.getByRole("group", { name: "Authors" }).getByRole("option", { name: "Inés Marulanda" })).toBeVisible();
+    await expect(list.getByRole("option", { name: /Hamlet/ })).toBeVisible();
+    await expect(list.getByRole("group", { name: "Authors" }).getByRole("option", { name: "William Shakespeare" })).toBeVisible();
     await expect(box).toHaveAttribute("aria-expanded", "true");
     await expectAccessible(page);
 
@@ -47,13 +47,13 @@ test.describe("search", () => {
   test("Enter with nothing chosen still searches the catalog, which forgives typos and offers a correction", async ({ page }) => {
     await page.goto("/en");
     const box = page.getByRole("combobox", { name: "Search", exact: true });
-    await box.fill("cartografo siego");
+    await box.fill("wutherng heights");
     await box.press("Enter");
-    await expect(page).toHaveURL(/q=cartografo\+siego/);
-    await expect(page.getByRole("link", { name: "El cartógrafo ciego" }).first()).toBeVisible();
-    await page.getByRole("link", { name: "cartografo ciego", exact: true }).click();
-    await expect(page).toHaveURL(/q=cartografo\+ciego/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("cartografo ciego");
+    await expect(page).toHaveURL(/q=wutherng\+heights/);
+    await expect(page.getByRole("link", { name: "Wuthering Heights" }).first()).toBeVisible();
+    await page.getByRole("link", { name: "wuthering heights", exact: true }).click();
+    await expect(page).toHaveURL(/q=wuthering\+heights/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("wuthering heights");
   });
 });
 
@@ -67,9 +67,9 @@ test.describe("reader assistant", () => {
     await expect(log).toContainText("ships free");
     await expect(log.getByRole("link", { name: "More on Shipping and arrival times" })).toBeVisible();
 
-    await page.getByLabel("Your message").fill("Do you have Salitre?");
+    await page.getByLabel("Your message").fill("Do you have The Odyssey?");
     await page.getByRole("button", { name: "Send" }).click();
-    await expect(log.getByRole("link", { name: "Salitre" })).toBeVisible();
+    await expect(log.getByRole("link", { name: "The Odyssey" })).toBeVisible();
 
     await page.getByLabel("Your message").fill("Where is my order?");
     await page.getByRole("button", { name: "Send" }).click();
@@ -100,7 +100,7 @@ test.describe("reader assistant", () => {
     await sql.begin(async (tx) => {
       const [l] = await tx<{ id: string; seller_id: string; price: number }[]>`
         SELECT l.id, l.seller_id, l.price_minor::float8 AS price FROM listings l JOIN editions e ON e.id = l.edition_id
-        WHERE e.slug = 'salitre' AND l.status = 'active' LIMIT 1`;
+        WHERE e.slug = 'the-odyssey' AND l.status = 'active' LIMIT 1`;
       const [o] = await tx<{ id: string }[]>`
         INSERT INTO orders (number, user_id, subtotal_minor, shipping_minor, total_minor, status, placed_at)
         SELECT ${number}, u.id, ${l!.price}, 0, ${l!.price}, 'shipped', now() FROM users u WHERE u.email = ${email} RETURNING id`;

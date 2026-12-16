@@ -1,0 +1,102 @@
+{
+  "_about": "Public-domain artworks used as cover art. For each edition slug, the first Commons file that exists and is public domain or CC0 wins; 'search' is a fallback query. Run: node scripts/covers/fetch.mjs",
+  "the-republic": {
+    "files": [
+      "Sanzio 01.jpg"
+    ],
+    "title": "The School of Athens",
+    "year": "1511"
+  },
+  "la-republica": {
+    "files": [
+      "David - The Death of Socrates.jpg"
+    ]
+  },
+  "symposium": {
+    "files": [
+      "Anselm Feuerbach - Das Gastmahl des Plato - 1869.jpg"
+    ],
+    "search": "Feuerbach Gastmahl des Plato"
+  },
+  "meditations": {
+    "files": [],
+    "search": "Delacroix last words of the emperor Marcus Aurelius"
+  },
+  "the-odyssey": {
+    "files": [
+      "John William Waterhouse - Ulysses and the Sirens (1891).jpg"
+    ],
+    "search": "Waterhouse Ulysses and the Sirens"
+  },
+  "frankenstein": {
+    "files": [
+      "Frankenstein.1831.inside-cover.jpg"
+    ],
+    "title": "Frontispiece to the 1831 edition of Frankenstein",
+    "year": "1831"
+  },
+  "hamlet": {
+    "files": [
+      "John Everett Millais - Ophelia - Google Art Project.jpg"
+    ]
+  },
+  "wuthering-heights": {
+    "files": [
+      "Caspar David Friedrich - Wanderer above the sea of fog.jpg"
+    ],
+    "search": "Friedrich Wanderer above the Sea of Fog"
+  },
+  "dracula": {
+    "files": [
+      "Caspar David Friedrich - Abtei im Eichwald - Google Art Project.jpg"
+    ],
+    "search": "Friedrich Abbey among Oak Trees"
+  },
+  "moby-dick": {
+    "files": [
+      "Moby Dick final chase.jpg"
+    ],
+    "search": "Moby Dick 1902 illustration Taber"
+  },
+  "los-miserables": {
+    "files": [
+      "Ebcosette.jpg"
+    ],
+    "search": "Emile Bayard Cosette"
+  },
+  "don-quijote-de-la-mancha": {
+    "files": [],
+    "search": "Daumier Don Quixote Sancho Panza painting"
+  },
+  "pride-and-prejudice": {
+    "files": [],
+    "search": "Hugh Thomson Pride and Prejudice 1894 illustration"
+  },
+  "alices-adventures-in-wonderland": {
+    "files": [],
+    "search": "Tenniel Alice White Rabbit"
+  },
+  "the-divine-comedy": {
+    "files": [
+      "Michelino DanteAndHisPoem.jpg"
+    ],
+    "search": "Domenico di Michelino Dante Divine Comedy fresco"
+  },
+  "the-prince": {
+    "files": [
+      "Portrait of Niccolò Machiavelli by Santi di Tito.jpg"
+    ]
+  },
+  "crime-and-punishment": {
+    "files": [],
+    "search": "Saint Petersburg canal painting 19th century"
+  },
+  "maria": {
+    "files": [],
+    "search": "Valle del Cauca hacienda 19th century painting"
+  },
+  "the-great-gatsby": {
+    "files": [],
+    "search": "Long Island Sound painting 1900s"
+  }
+}
