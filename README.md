@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="src/app/icon.svg" alt="" width="72" height="72">
-
-# Entre líneas
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.png">
+    <img src="docs/brand/logo-light.png" alt="Entre líneas" width="382" height="80">
+  </picture>
+</h1>
 
 **A bilingual book marketplace for Colombia, where used copies keep the notes their readers left in the margins.**
 
