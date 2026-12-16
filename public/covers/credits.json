@@ -1,4 +1,32 @@
 {
+  "alices-adventures-in-wonderland": {
+    "title": "[Alice Liddell]",
+    "artist": "Lewis Carroll",
+    "year": "June 25, 1870",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/306205"
+  },
+  "crime-and-punishment": {
+    "title": "Head of a Man",
+    "artist": "Vasilii Grigorievich Perov",
+    "year": "possibly ca. 1870–82",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/437270"
+  },
+  "don-quijote-de-la-mancha": {
+    "title": "Don Quixote and the Dead Mule",
+    "artist": "Honoré Daumier",
+    "year": "after 1864",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/436092"
+  },
+  "dracula": {
+    "title": "Tintern Abbey by moonlight",
+    "artist": "John \"Warwick\" Smith",
+    "year": "ca. 1789",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/359576"
+  },
   "frankenstein": {
     "title": "Frontispiece to the 1831 edition of Frankenstein",
     "artist": "Theodor von Holst",
@@ -6,11 +34,102 @@
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Frankenstein.1831.inside-cover.jpg"
   },
+  "hamlet": {
+    "title": "Hamlet and His Mother",
+    "artist": "Eugène Delacroix",
+    "year": "1849",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/436178"
+  },
+  "la-republica": {
+    "title": "The Death of Socrates",
+    "artist": "Jacques Louis David",
+    "year": "1787",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/436105"
+  },
+  "los-miserables": {
+    "title": "The Barricade",
+    "artist": "Edouard Manet",
+    "year": "ca. 1871, published 1884",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/856704"
+  },
+  "maria": {
+    "title": "Heart of the Andes",
+    "artist": "Frederic Edwin Church",
+    "year": "1859",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/10481"
+  },
+  "meditations": {
+    "title": "Equestrian Statue of Marcus Aurelius",
+    "artist": "Hubert Robert",
+    "year": "1757",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/459379"
+  },
+  "moby-dick": {
+    "title": "An Incident of Whaling",
+    "artist": "William Bradford",
+    "year": "1880s",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/13452"
+  },
+  "pride-and-prejudice": {
+    "title": "Marianne Dorothy Harland (1759–1785), Later Mrs. William Dalrymple",
+    "artist": "Richard Cosway",
+    "year": "",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/435993"
+  },
+  "symposium": {
+    "title": "The bust of Plato, in a niche",
+    "artist": "Lucas Vorsterman I",
+    "year": "ca. 1620",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/387849"
+  },
+  "the-divine-comedy": {
+    "title": "Dante and Virgil",
+    "artist": "Edgar Degas",
+    "year": "1857",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/358790"
+  },
+  "the-great-gatsby": {
+    "title": "Eaton's Neck, Long Island",
+    "artist": "John Frederick Kensett",
+    "year": "1872",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/11307"
+  },
+  "the-odyssey": {
+    "title": "Penelope",
+    "artist": "Charles-François Marchal",
+    "year": "ca. 1868",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/436970"
+  },
+  "the-prince": {
+    "title": "Giuliano de' Medici (1479–1516), Duke of Nemours",
+    "artist": "Raphael",
+    "year": "",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/437373"
+  },
   "the-republic": {
     "title": "The School of Athens",
     "artist": "Raphael",
     "year": "1511",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg"
+  },
+  "wuthering-heights": {
+    "title": "Stormy Landscape",
+    "artist": "John Hoppner",
+    "year": "1789 (?)",
+    "license": "Public domain (CC0), The Metropolitan Museum of Art",
+    "source": "https://www.metmuseum.org/art/collection/search/459397"
   }
 }

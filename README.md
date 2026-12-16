@@ -80,7 +80,7 @@ The assistant at `/help` works with no AI key: it recognizes order, shipping, re
 
 `npm run db:seed` loads 19 public-domain classics (The Republic, The Odyssey, Don Quijote, María and others) with their real authors and translators. Imprints, sellers and readers are made up.
 
-Cover art comes from public-domain paintings and illustrations on Wikimedia Commons. `node scripts/covers/fetch.mjs` reads `scripts/covers/sources.json`, keeps a file only if Commons lists it as public domain or CC0, crops it to 600×900 in `public/covers/<slug>.jpg` and records title, artist, license and source in `public/covers/credits.json`. The book page shows that credit under the cover. Run `npm run db:seed` again afterwards. Books without art keep their drawn covers.
+Cover art comes from public-domain paintings, prints and photographs on Wikimedia Commons and in the Metropolitan Museum of Art's open-access collection. `node scripts/covers/fetch.mjs` reads `scripts/covers/sources.json`, keeps an image only if its source marks it public domain or CC0, crops it to 600×900 in `public/covers/<slug>.jpg` and records title, artist, license and source in `public/covers/credits.json`. The book page shows that credit under the cover. Run `npm run db:seed` again afterwards. Books without art keep their drawn covers.
 
 ## Where things live
 
