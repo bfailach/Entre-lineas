@@ -1,77 +1,136 @@
+<div align="center">
+
+<img src="src/app/icon.svg" alt="" width="72" height="72">
+
 # Entre líneas
 
-An online book marketplace for Colombia: new and used books from bookshops, publishers and readers, in English and Spanish. Used copies can carry **marginalia**, the notes earlier readers left, which travel with the copy.
+**A bilingual book marketplace for Colombia, where used copies keep the notes their readers left in the margins.**
 
-Built so far: the catalog and book page (phase 1); cart, checkout, payments, orders and the seller panel (phase 2); and the reader side (phase 3): saved books and shareable lists, price and stock alerts, reviews marked “Verified purchase”, picks from past purchases, notes in the margins of used copies you own, a reader card with stamps, and a shareable receipt for each order; and the admin panel (phase 4): an overview, a promotions builder with a calendar of special days, a moderation queue, seller payouts and seller verification; and search and help (phase 5): suggestions as you type, search that forgives typos with “Did you mean”, a help center, and a reader assistant that checks orders, finds and recommends books, and hands off to the team.
+[![CI](https://github.com/bfailach/entre-lineas/actions/workflows/ci.yml/badge.svg)](https://github.com/bfailach/entre-lineas/actions/workflows/ci.yml)
+[![Static demo](https://github.com/bfailach/entre-lineas/actions/workflows/pages.yml/badge.svg)](https://bfailach.github.io/Entre-lineas/en/)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white)
+![WCAG 2.2 AA](https://img.shields.io/badge/WCAG_2.2-AA_tested-1F3FA8)
+![License: all rights reserved](https://img.shields.io/badge/license-all_rights_reserved-lightgrey)
 
-## Stack
+[**Live store**](https://entre-lineas-blond-sigma.vercel.app) · [**Static demo**](https://bfailach.github.io/Entre-lineas/en/) · [Run it locally](#run-it-locally) · [Architecture](#architecture)
+
+<img src="docs/screenshots/home.png" alt="The Entre líneas home page: a hero that reads “Books that already have a story”, three classic covers and a shelf of new arrivals" width="900">
+
+</div>
+
+## About
+
+Entre líneas (“between the lines”) is an online marketplace where bookshops, publishers and readers sell new and used books, in English and Spanish, with prices in Colombian pesos. Its twist is **marginalia**: a used copy carries the notes earlier readers wrote in it, buyers can choose the copy whose notes they want, and those notes pass to the new owner with the book.
+
+It is a full-stack application: catalog and search, a cart that splits orders into one package per seller, hosted checkout with webhook-verified payments, a seller panel, an admin panel with a promotions builder and moderation queue, reader accounts with passkeys and 2-step sign-in, and a reader assistant that can check orders and recommend books.
+
+> **Try it.** The [live store](https://entre-lineas-blond-sigma.vercel.app) runs on practice payments, so you can create an account and “buy” a book: checkout ends on a practice page where you approve or decline, and no money moves. The [static demo](https://bfailach.github.io/Entre-lineas/en/) is a browse-only copy of the public pages.
+
+## Screenshots
+
+| Catalog | Book page |
+| --- | --- |
+| <img src="docs/screenshots/catalog.png" alt="Catalog with filters for format, condition, arrival date and price, and books shown as 3D covers with discount tags" width="440"> | <img src="docs/screenshots/book.png" alt="Book page for The Great Gatsby with a flip-able cover, a choice between a new and a used copy, and a buy box with the arrival date" width="440"> |
+| **Reader assistant** | **Admin overview** |
+| <img src="docs/screenshots/assistant.png" alt="Help page where the reader assistant answers “Do you have Moby Dick used?” with a book card" width="440"> | <img src="docs/screenshots/admin.png" alt="Admin overview with last week's sales, paid orders and commission, and a list of what needs attention" width="440"> |
+
+<p align="center">
+  <img src="docs/screenshots/phone-home.png" alt="Home page in Spanish on a phone" width="220">
+  &nbsp;
+  <img src="docs/screenshots/phone-book.png" alt="La Odisea book page in Spanish on a phone" width="220">
+</p>
+
+## Features
+
+**For readers**
+- Catalog search that forgives typos and missing accents, with “Did you mean”, suggestions as you type, and filters by format, condition, arrival date, price and copies with notes.
+- Book pages with a cover you can flip to read the back, a choice of copies, and an arrival date for your city.
+- Cart and checkout that split an order into one package per seller, each with its own shipping cost and arrival estimate.
+- Saved books, shareable lists, and price and stock alerts by email.
+- Reviews marked “Verified purchase”, margin notes on the used copies you own, a reader card that collects stamps, and a shareable receipt for each order.
+- Sign-in with passkeys, or email and password with authenticator-app 2-step checks, backup codes and password reset.
+
+**For sellers**
+- A seller panel to list books by ISBN, set price, stock and condition, and ship packages with a carrier and tracking number.
+- Payouts held until a package ships, then released after a hold period.
+
+**For the people running the store**
+- An admin panel with sales at a glance, a promotions builder with a calendar of special days, a moderation queue for reviews and margin notes, seller verification, payouts, and support hand-offs from the assistant.
+
+**Throughout**
+- Every page in English and Spanish, with the language in the URL.
+- Tested against WCAG 2.2 AA with axe on every key page, and reader settings for text size, high contrast, a more legible font and reduced motion.
+- A reader assistant that answers from the help topics, the catalog and the reader's own orders, with or without an AI key.
+
+## Tech stack
 
 | Layer | Choice |
 | --- | --- |
-| Web | Next.js 16 (App Router, Cache Components), React 19, TypeScript |
-| Styling | Tailwind CSS 4 with the Ink blue design tokens (`src/app/globals.css`) |
-| Database | PostgreSQL 16 + `pg_trgm` + `pgvector`, Drizzle ORM, SQL migrations in `drizzle/` |
-| Auth | Better Auth: passkeys, email + password, TOTP 2-step with backup codes, DB rate limiting |
-| i18n | next-intl, locale in the URL (`/en`, `/es`), messages in `messages/` |
-| Tests | Vitest (unit + DB integrity), Playwright (end to end, axe WCAG 2.2 AA) |
+| Web | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript |
+| Styling | Tailwind CSS 4 with the “Ink blue” design tokens in `src/app/globals.css` |
+| Database | PostgreSQL 16 with `pg_trgm` and `pgvector`, Drizzle ORM, SQL migrations in `drizzle/` |
+| Auth | Better Auth: passkeys, email and password, TOTP 2-step with backup codes, database-backed rate limits |
+| Payments | Hosted checkout from Wompi or Mercado Pago, plus a practice provider for testing |
+| Email | Resend, through a transactional outbox with retries |
+| Assistant | Rule-based answers, or Claude with tool use when `ANTHROPIC_API_KEY` is set |
+| i18n | next-intl, messages in `messages/en.json` and `messages/es.json` |
+| Tests | Vitest (unit and database integrity), Playwright end to end with axe accessibility checks |
+| Hosting | Vercel and Neon Postgres; a static copy on GitHub Pages |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser -->|pages, server actions| App[Next.js app on Vercel]
+  App --> DB[(Postgres on Neon)]
+  App -->|hosted checkout redirect| PSP[Wompi / Mercado Pago]
+  PSP -->|signed webhook| App
+  App -->|outbox| Resend[Resend email]
+  App -.->|optional| Claude[Claude API]
+  Cron[GitHub Actions, every 5 min] -->|/api/cron| App
+```
+
+**Data model in one paragraph.** A *work* is the abstract book; an *edition* is one ISBN with its covers and back-cover text; a *listing* is what a seller offers (condition, price in integer minor units, stock); a *copy* is one physical used book, and *margin notes* belong to the copy. Orders split into one *package per seller*, so each gets its own arrival estimate. Money moves through *payments*, *payouts* (held until shipment) and an append-only, double-entry *ledger* enforced by database triggers.
+
+**How a purchase works.** Checkout re-prices the cart inside one transaction with the listings locked, holds the stock for 30 minutes and sends the reader to the provider's hosted page. The order is marked paid only by a signed webhook whose amount matches to the centavo; the return URL is never trusted. A scheduled job releases stock from unpaid orders, retries emails and checks price alerts.
+
+## Security
+
+- Passkeys and TOTP 2-step; passwords of 12 characters or more, optionally checked against known breaches; one-hour, single-use password reset links that sign the account out everywhere.
+- Sign-in, sign-up, 2-step and reset endpoints are rate-limited in the database, keyed on an address only the host can set.
+- Strict security headers and a Content Security Policy (`next.config.ts`). Card data never reaches the app: buyers pay on the provider's page.
+- Addresses and phone numbers are encrypted at the field level with AES-256-GCM (`src/lib/crypto.ts`).
+- Webhooks verify the provider's signature, check the amount, and are de-duplicated, so a replayed notification changes nothing.
+- The ledger and audit log are append-only at the database level. Admin and seller rights are re-read from the database on every action.
+- Catalog filters are parsed against an allow-list before they reach SQL, and all SQL is parameterized.
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Run it locally
 
-Requirements: Node 22, PostgreSQL 16 with the `vector` and `pg_trgm` extensions available.
+You need Node 22 and PostgreSQL 16 with the `vector` and `pg_trgm` extensions available.
 
 ```bash
+git clone https://github.com/bfailach/entre-lineas.git && cd entre-lineas
 cp .env.example .env.local        # then fill BETTER_AUTH_SECRET and FIELD_ENCRYPTION_KEY
 npm install
 npm run db:migrate                # creates every table, constraint and trigger
-npm run db:seed                   # demo catalog (fictional books, sellers, marginalia)
+npm run db:seed                   # demo catalog: 19 classics, fictional sellers and readers
 npm run dev                       # http://localhost:3000
 ```
 
-`npm run db:seed -- --bulk=50000` adds 50,000 synthetic editions (about 125,000 listings) to check query speed.
+Checkout works without payment keys: it ends on a practice page where you approve or decline. Emails are printed to the console until `RESEND_API_KEY` and `EMAIL_FROM` are set.
 
-### Buying and selling locally
-
-Checkout works with no payment keys: `PAYMENTS_PROVIDER=test` (the default) sends you to a practice page where you approve or decline. Production refuses it unless `ALLOW_TEST_PAYMENTS=true`, which also has to be set to run the e2e tests against `npm run start`.
-
-To see the seller panel, create an account at `/sign-in`, then add it to a seeded shop:
+To try the seller and admin panels, create an account at `/sign-in`, then:
 
 ```bash
 npm run seller:grant -- you@example.com libreria-la-lengua owner
-```
-
-To open the admin panel at `/admin`, make your account an admin (and `--revoke` to undo):
-
-```bash
 npm run admin:grant -- you@example.com
 ```
 
-Payouts are recorded by hand for now: make the bank transfer, then mark the payouts paid in `/admin/payouts` with the transfer reference. That books the ledger and emails the seller.
-
-Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` are set.
-
-### The reader assistant
-
-The assistant at `/help` works with no AI key: it recognizes order, shipping, returns, payment and recommendation questions in English and Spanish and answers from the help topics (`src/lib/support/policies.ts`), the catalog and the signed-in reader's own orders. Set `ANTHROPIC_API_KEY` to have Claude answer instead, with the same data as tools; if Claude fails or declines, the rule-based answer is used. Readers who ask for a person show up in `/admin/support`. Conversations are kept in `bot_conversations`.
-
-### Going live with payments
-
-1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
-2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
-3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
-
-### Deploy on Vercel (testing setup)
-
-A free setup for trying the shop online: the app on Vercel (Hobby plan), Postgres on Neon (free plan, added from Vercel's Storage tab so it fills in `DATABASE_URL` and `DATABASE_URL_UNPOOLED`), and email through Resend (free plan). Payments stay on the practice provider.
-
-- Vercel runs `npm run vercel-build`: `scripts/deploy-db.ts` applies the migrations over the direct connection, then `next build`. With `SEED_DEMO_DATA=true` it also loads the sample books, but only while the catalog is empty.
-- Environment variables to set in Vercel: `BETTER_AUTH_SECRET`, `FIELD_ENCRYPTION_KEY`, `CRON_SECRET` (each `openssl rand -base64 32`), `BETTER_AUTH_URL` and `APP_URL` (the site's `https://…vercel.app` address), `PASSKEY_RP_ID` (that host name alone), `DATABASE_PREPARE=false`, `DATABASE_POOL_MAX=3`, `PAYMENTS_PROVIDER=test`, `ALLOW_TEST_PAYMENTS=true`, `SEED_DEMO_DATA=true`, `RESEND_API_KEY` and `EMAIL_FROM`.
-- Until a domain is verified in Resend, `EMAIL_FROM` must be `Entre líneas <onboarding@resend.dev>`, and Resend delivers only to the address that owns the Resend account.
-- Vercel's free plan runs its own cron once a day, so `.github/workflows/cron.yml` calls `/api/cron` every 5 minutes instead. It needs the repository variable `APP_URL` and the repository secret `CRON_SECRET` (same value as in Vercel).
-- Vercel's Hobby plan is for non-commercial use. Move to Pro (or another host) before taking real payments, and switch `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` with live keys then.
-
-### Static demo on GitHub Pages
-
-`.github/workflows/pages.yml` publishes a browse-only copy of the shop to GitHub Pages on every push to `main` (and weekly). It seeds a throwaway database with the sample books, runs the app, and saves the public pages in both languages as plain HTML (`scripts/static-demo.ts`). Sign-in, the cart, checkout, filters and the assistant need the server, so the demo explains that instead; the header search works on the saved books. To try it locally against a running app: `npm run demo:static -- --base=/Entre-lineas`, then serve `demo-out/` under that path.
+[docs/deployment.md](docs/deployment.md) covers the rest: the reader assistant, going live with Wompi or Mercado Pago, the Vercel and Neon setup, the scheduled job, and the static demo.
 
 ## Scripts
 
@@ -80,51 +139,47 @@ A free setup for trying the shop online: the app on Vercel (Hobby plan), Postgre
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run db:generate` | New migration from schema changes in `src/db/schema` |
 | `npm run db:migrate` | Apply migrations |
-| `npm run db:seed` | Reset and load demo data (refuses to run with `NODE_ENV=production`) |
+| `npm run db:seed` | Reset and load demo data (refuses to run with `NODE_ENV=production`); `-- --bulk=50000` adds 50,000 synthetic editions to test query speed |
 | `npm run seller:grant -- <email> <shop-slug> [role]` | Add an account to a shop's team |
+| `npm run admin:grant -- <email> [--revoke]` | Make an account an admin, or undo it |
 | `npm test` | Unit tests, plus database integrity tests when `DATABASE_URL` is set |
 | `npm run test:e2e` | Playwright against a production build (`npm run build` first) |
 | `npm run typecheck` / `lint` | TypeScript and ESLint |
+| `npm run demo:static` | Save the public pages as a static site (used by the Pages workflow) |
+
+CI runs the type check, lint, unit tests, a production build and the full end-to-end suite against a real Postgres on every pull request.
+
+## Project structure
+
+```
+src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account, saved, lists,
+                           receipts, cart, checkout, help, sell (seller panel), admin
+src/app/api/               auth endpoints, payment webhooks, search suggestions, scheduled job
+src/lib/commerce/          cart, quote (pricing, shipping, arrival per package), orders, seller queries
+src/lib/payments/          provider adapters: practice, Wompi, Mercado Pago
+src/lib/reader/            saved lists, alerts, reviews, marginalia, stamps, receipts, recommendations
+src/lib/admin/             admin guard, dashboard, promotions, special days, moderation, payouts, sellers
+src/lib/support/           reader assistant: rules, Claude tools, help topics
+src/lib/email/             outbox and English/Spanish templates
+src/components/            UI primitives, book covers and buy box, catalog, reader tools, layout
+src/db/schema/             data model (auth, catalog, marketplace, commerce)
+drizzle/                   SQL migrations, including the append-only and double-entry triggers
+messages/                  en.json, es.json
+tests/                     unit (Vitest) and end to end (Playwright with axe)
+docs/                      deployment guide and screenshots
+```
 
 ## Sample catalog and cover art
 
-`npm run db:seed` loads 19 public-domain classics (The Republic, The Odyssey, Don Quijote, María and others) with their real authors and translators. Imprints, sellers and readers are made up.
+The seed loads 19 public-domain classics (The Republic, The Odyssey, Don Quijote, María and others) with their real authors and translators; imprints, sellers and readers are made up. Cover art comes from public-domain paintings, prints and photographs on Wikimedia Commons and in the Metropolitan Museum of Art's open-access collection. `node scripts/covers/fetch.mjs` keeps an image only if its source marks it public domain or CC0, crops it to 600×900, and records the credit in `public/covers/credits.json`, which the book page shows under the cover. `npx tsx scripts/cover-thumbs.ts` then makes the smaller versions the catalog grid loads.
 
-Cover art comes from public-domain paintings, prints and photographs on Wikimedia Commons and in the Metropolitan Museum of Art's open-access collection. `node scripts/covers/fetch.mjs` reads `scripts/covers/sources.json`, keeps an image only if its source marks it public domain or CC0, crops it to 600×900 in `public/covers/<slug>.jpg` and records title, artist, license and source in `public/covers/credits.json`. The book page shows that credit under the cover. Run `npm run db:seed` again afterwards. Books without art keep their drawn covers.
+## Roadmap
 
-## Where things live
+- Live payments with Wompi and Mercado Pago (the adapters and webhooks are built; they need production keys).
+- Email verification at sign-up now that email delivery is set up.
+- Seller self-sign-up and onboarding (sellers are added by an admin for now).
+- A custom domain with a verified sending address.
 
-```
-src/app/[locale]/          pages: home, books, authors, publishers, sign-in, account (card, copies, orders, receipt), saved, lists, receipts, cart, checkout, sell (seller panel), admin
-src/app/api/auth/          Better Auth endpoints
-src/app/api/webhooks/      Wompi and Mercado Pago notifications (signature-checked)
-src/app/api/cron/          stock-hold expiry, email retries, price alerts
-src/lib/commerce/          cart, quote (pricing, shipping, arrival per package), orders (place, settle, ship), seller queries
-src/lib/reader/            saved lists, alerts, reviews, marginalia, stamps, receipts, recommendations
-src/lib/admin/             admin guard, dashboard, promotions, special days, moderation, payouts, sellers
-src/lib/payments/          provider adapters: test, Wompi, Mercado Pago
-src/lib/email/             outbox and EN/ES templates
-src/components/ui/         Button, Tag, Stamp, fields (design system primitives)
-src/components/book/       Cover, FlipCover, BackCover, OfferPicker (buy box)
-src/components/reader/     save and alert tools, review form, note form, picks shelf, receipt slip
-src/components/catalog/    filters form, stack + covers views, chips, pagination
-src/db/schema/             data model (auth, catalog, marketplace, commerce)
-src/lib/                   money, pricing (promotions), ETA, crypto, catalog queries
-drizzle/                   SQL migrations (0001 adds append-only + double-entry triggers)
-messages/                  en.json, es.json
-tests/                     unit (vitest) and e2e (playwright + axe)
-```
+## License
 
-## Data model in one paragraph
-
-A **work** is the abstract book; an **edition** is one ISBN with its covers and back-cover text; a **listing** is what a seller offers (condition, price in integer minor units, stock); a **copy** is one physical used book, and **margin notes** belong to the copy. Orders split into one **package per seller** so each gets its own arrival estimate. Money moves through **payments**, **payouts** (held until shipment) and an append-only, double-entry **ledger** enforced by database triggers.
-
-## Security notes
-
-- Passkeys and TOTP 2-step; passwords 12+ characters; sign-in and 2-step endpoints rate-limited in the database.
-- Strict security headers and a CSP (`next.config.ts`). Card data never touches our servers: buyers pay on the provider's hosted page.
-- Field-level AES-256-GCM encryption helper for addresses, phones and tax IDs (`src/lib/crypto.ts`).
-- Ledger and audit log are append-only at the database level.
-- Checkout re-prices inside one transaction with the listings locked, so a changed price or sold-out copy stops the order instead of overselling.
-- Webhooks verify the provider's signature, check the amount to the centavo, and are de-duplicated, so a replayed notification changes nothing.
-- All catalog filters are parsed and whitelisted (`src/lib/catalog/params.ts`) before reaching SQL, and SQL is parameterized.
+Copyright © 2026 Bryan. **All rights reserved.** The code is public so it can be read and reviewed, but it may not be copied, reused or deployed without written permission. See [LICENSE](LICENSE). Cover art is public domain or CC0, as credited in `public/covers/credits.json`.

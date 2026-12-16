@@ -1,0 +1,25 @@
+Copyright (c) 2026 Bryan (github.com/bfailach). All rights reserved.
+
+This repository and everything in it (source code, database schema,
+migrations, designs, logos, text, translations and documentation) are the
+property of the copyright holder.
+
+The code is published so it can be read and reviewed. No license is granted
+to copy, modify, merge, publish, distribute, sublicense, sell, host or
+otherwise use any part of it, in whole or in part, for any purpose, without
+the copyright holder's prior written permission.
+
+Viewing the code on GitHub, and forking it on GitHub only as GitHub's Terms
+of Service allow, does not grant any of these rights.
+
+Third-party material keeps its own terms: npm dependencies are under their
+own licenses, and the cover art in public/covers is public domain or CC0, as
+recorded in public/covers/credits.json.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR ITS USE.
+
+For permission requests, open an issue at
+https://github.com/bfailach/entre-lineas/issues.
