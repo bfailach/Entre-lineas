@@ -14,7 +14,7 @@ import { checkAlerts } from "@/lib/reader/alerts";
  * "Did you mean" so new titles are known to it.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim(); // tolerate a stray newline from pasting
   const given = req.headers.get("authorization") ?? "";
   const expected = `Bearer ${secret}`;
   if (!secret || given.length !== expected.length || !timingSafeEqual(Buffer.from(given), Buffer.from(expected))) {
