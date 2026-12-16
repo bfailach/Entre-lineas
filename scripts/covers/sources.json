@@ -1,32 +1,11 @@
 {
-  "_about": "Public-domain artworks used as cover art. For each edition slug, the first Commons file that exists and is public domain or CC0 wins; 'search' is a fallback query. Run: node scripts/covers/fetch.mjs",
+  "_about": "Public-domain artworks used as cover art, by edition slug. Each entry names one source: 'files' (Wikimedia Commons file names, first public-domain one wins, 'search' as fallback), 'aic' (Art Institute of Chicago artwork id; its image server may refuse scripts) or 'met' (Metropolitan Museum object id). 'title' and 'year' override the credit text. Run: node scripts/covers/fetch.mjs",
   "the-republic": {
     "files": [
       "Sanzio 01.jpg"
     ],
     "title": "The School of Athens",
     "year": "1511"
-  },
-  "la-republica": {
-    "files": [
-      "David - The Death of Socrates.jpg"
-    ]
-  },
-  "symposium": {
-    "files": [
-      "Anselm Feuerbach - Das Gastmahl des Plato - 1869.jpg"
-    ],
-    "search": "Feuerbach Gastmahl des Plato"
-  },
-  "meditations": {
-    "files": [],
-    "search": "Delacroix last words of the emperor Marcus Aurelius"
-  },
-  "the-odyssey": {
-    "files": [
-      "John William Waterhouse - Ulysses and the Sirens (1891).jpg"
-    ],
-    "search": "Waterhouse Ulysses and the Sirens"
   },
   "frankenstein": {
     "files": [
@@ -35,68 +14,55 @@
     "title": "Frontispiece to the 1831 edition of Frankenstein",
     "year": "1831"
   },
+  "la-republica": {
+    "met": 436105
+  },
+  "symposium": {
+    "met": 387849
+  },
+  "meditations": {
+    "met": 459379
+  },
+  "the-odyssey": {
+    "met": 436970
+  },
   "hamlet": {
-    "files": [
-      "John Everett Millais - Ophelia - Google Art Project.jpg"
-    ]
-  },
-  "wuthering-heights": {
-    "files": [
-      "Caspar David Friedrich - Wanderer above the sea of fog.jpg"
-    ],
-    "search": "Friedrich Wanderer above the Sea of Fog"
-  },
-  "dracula": {
-    "files": [
-      "Caspar David Friedrich - Abtei im Eichwald - Google Art Project.jpg"
-    ],
-    "search": "Friedrich Abbey among Oak Trees"
-  },
-  "moby-dick": {
-    "files": [
-      "Moby Dick final chase.jpg"
-    ],
-    "search": "Moby Dick 1902 illustration Taber"
-  },
-  "los-miserables": {
-    "files": [
-      "Ebcosette.jpg"
-    ],
-    "search": "Emile Bayard Cosette"
+    "met": 436178
   },
   "don-quijote-de-la-mancha": {
-    "files": [],
-    "search": "Daumier Don Quixote Sancho Panza painting"
-  },
-  "pride-and-prejudice": {
-    "files": [],
-    "search": "Hugh Thomson Pride and Prejudice 1894 illustration"
-  },
-  "alices-adventures-in-wonderland": {
-    "files": [],
-    "search": "Tenniel Alice White Rabbit"
+    "met": 436092
   },
   "the-divine-comedy": {
-    "files": [
-      "Michelino DanteAndHisPoem.jpg"
-    ],
-    "search": "Domenico di Michelino Dante Divine Comedy fresco"
+    "met": 358790
   },
-  "the-prince": {
-    "files": [
-      "Portrait of Niccolò Machiavelli by Santi di Tito.jpg"
-    ]
+  "moby-dick": {
+    "met": 13452
   },
-  "crime-and-punishment": {
-    "files": [],
-    "search": "Saint Petersburg canal painting 19th century"
+  "los-miserables": {
+    "met": 856704
   },
-  "maria": {
-    "files": [],
-    "search": "Valle del Cauca hacienda 19th century painting"
+  "dracula": {
+    "met": 359576
+  },
+  "wuthering-heights": {
+    "met": 459397
+  },
+  "pride-and-prejudice": {
+    "met": 435993
   },
   "the-great-gatsby": {
-    "files": [],
-    "search": "Long Island Sound painting 1900s"
+    "met": 11307
+  },
+  "the-prince": {
+    "met": 437373
+  },
+  "maria": {
+    "met": 10481
+  },
+  "alices-adventures-in-wonderland": {
+    "met": 306205
+  },
+  "crime-and-punishment": {
+    "met": 437270
   }
 }
