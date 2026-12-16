@@ -22,7 +22,7 @@ export async function SiteHeader() {
       {promo && (
         <aside
           aria-label={t("promoBanner")}
-          className="on-dark flex flex-wrap items-center justify-center gap-x-6 gap-y-2 bg-stamp px-6 py-2 text-xs uppercase tracking-[0.12em] text-paper"
+          className="on-dark flex flex-wrap items-center justify-center gap-x-6 gap-y-2 bg-sale px-6 py-2 text-xs uppercase tracking-[0.12em] text-paper"
         >
           <span>{(locale === "es" ? promo.bannerEs : promo.bannerEn) ?? (locale === "es" ? promo.nameEs : promo.nameEn)}</span>
           <Countdown endsAt={promo.endsAt.toISOString()} />

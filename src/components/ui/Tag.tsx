@@ -6,7 +6,7 @@ export type TagTone = "new" | "used" | "sale" | "draft" | "signed" | "found";
 const tones: Record<TagTone, string> = {
   new: "bg-ink-blue text-paper",
   used: "border border-ink-blue text-ink-blue",
-  sale: "bg-stamp text-paper",
+  sale: "bg-sale text-paper",
   draft: "bg-sky text-deep",
   signed: "bg-deep text-paper",
   found: "bg-stamp text-paper",
