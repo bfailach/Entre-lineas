@@ -24,7 +24,9 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        # Docker Hub rate-limits anonymous pulls from shared runners, so take the
+        # official image from Amazon's public mirror and add pgvector below.
+        image: public.ecr.aws/docker/library/postgres:16-bookworm
         env:
           POSTGRES_USER: entre
           POSTGRES_PASSWORD: entre
@@ -43,6 +45,8 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Add pgvector to the database container
+        run: docker exec ${{ job.services.postgres.id }} sh -c "apt-get update -qq && apt-get install -y -qq postgresql-16-pgvector"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
