@@ -215,7 +215,8 @@
     "moreBy": "Más de {author}",
     "starsBar": "{stars} estrellas: {percent}%",
     "addedToCart": "Agregado a tu carrito.",
-    "viewCart": "Ver carrito"
+    "viewCart": "Ver carrito",
+    "editionTitle": "Esta edición, en {language}, se titula “{title}”."
   },
   "Author": {
     "books": "Libros de {name}",
@@ -385,7 +386,9 @@
       "city": "Escribe la ciudad.",
       "postalCode": "Escribe un código postal de seis dígitos.",
       "phone": "Escribe un teléfono al que pueda llamar la transportadora."
-    }
+    },
+    "otherCity": "Otro municipio…",
+    "otherCityLabel": "Escribe el municipio"
   },
   "TestPay": {
     "badge": "Modo de prueba",

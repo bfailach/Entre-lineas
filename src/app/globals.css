@@ -28,7 +28,7 @@
   --shadow-cover: 0 6px 14px rgb(43 39 36 / 0.18);
   --shadow-card: 6px 6px 0 rgb(31 63 168 / 0.25);
 
-  --breakpoint-sm: 390px;
+  --breakpoint-sm: 600px; /* phones (390–430 px) keep the one- and two-column layouts */
   --breakpoint-md: 768px;
   --breakpoint-lg: 1280px;
   --breakpoint-xl: 1440px;
@@ -78,6 +78,9 @@ html[data-motion="reduce"] *::after {
 /* Base element styles live in the base layer so utilities can override them. */
 @layer base {
 body {
+  /* Nothing may widen the page sideways on phones: a page that is a few
+     pixels too wide wobbles under the finger and drags the tab bar with it. */
+  overflow-x: clip;
   background: var(--color-ground);
   color: var(--color-ink-blue);
   font-family: var(--body-font);
@@ -147,6 +150,10 @@ a:hover {
 /* A book in 3D for the catalog grid: front cover out, page edges right and top. */
 .book3d {
   perspective: 1800px;
+  /* Keep each book's 3D layers to itself, so scrolling past them never
+     repaints the fixed tab bar on phones. */
+  contain: layout paint;
+  isolation: isolate;
   padding: calc(var(--book-depth) + 4px) calc(var(--book-depth) + 6px) 12px 4px;
 }
 .book3d-body {
@@ -194,7 +201,11 @@ a:hover {
   transform: translateZ(calc(var(--book-depth) / -2)) rotateX(90deg);
   background-image: repeating-linear-gradient(0deg, rgb(120 100 70 / 0.16) 0 1px, transparent 1px 3px);
 }
-article:hover .book3d-body,
+@media (hover: hover) {
+  article:hover .book3d-body {
+    transform: rotateX(-12deg) rotateY(-20deg) translateY(-4px);
+  }
+}
 article:focus-within .book3d-body {
   transform: rotateX(-12deg) rotateY(-20deg) translateY(-4px);
 }
@@ -211,4 +222,35 @@ article:focus-within .book3d-body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Catalog filters: folded on phones, always open as a sidebar from 768 px. */
+@media (min-width: 768px) {
+  .filter-panel::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+}
+
+/* The phone tab bar gets its own layer so it does not flicker while the page
+   scrolls under it. */
+.tab-bar {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Rubber stamps: worn ink (speckled gaps from a noise mask) pressed into the paper. */
+.stamp-inked {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 160px 160px;
+  mask-size: 160px 160px;
+}
+html[data-contrast="high"] .stamp-inked,
+.on-dark .stamp-inked {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
 }

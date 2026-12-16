@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ActiveFilterChips, Pagination } from "@/components/catalog/Chips";
+import { FilterPanel } from "@/components/catalog/FilterPanel";
 import { FiltersForm } from "@/components/catalog/FiltersForm";
 import { CoverGrid } from "@/components/catalog/Results";
 import { SortSelect } from "@/components/catalog/SortSelect";
@@ -96,12 +97,9 @@ function CatalogView({
       </div>
 
       <div className="flex flex-col gap-8 md:flex-row md:items-start">
-        <details className="group border border-ink-blue bg-paper md:w-[280px] md:shrink-0" open>
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 text-xs uppercase tracking-[0.14em] md:hidden">
-            {t("showFilters")} <span aria-hidden="true" className="group-open:rotate-180">▾</span>
-          </summary>
+        <FilterPanel summary={<>{t("showFilters")} <span aria-hidden="true" className="group-open:rotate-180">▾</span></>}>
           <FiltersForm params={params} categories={categories} />
-        </details>
+        </FilterPanel>
 
         <section aria-label={t("results_region")} className="min-w-0 flex-1">
           <ActiveFilterChips params={params} categoryName={categoryName} />

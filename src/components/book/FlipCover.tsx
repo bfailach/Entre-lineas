@@ -25,7 +25,9 @@ export function FlipCover({ title, front, back }: { title: string; front: ReactN
   return (
     <div>
       <div
-        className="flip-stage mx-auto aspect-[2/3] w-full max-w-[340px] touch-pan-y select-none"
+        className={cx("flip-stage mx-auto aspect-[2/3] w-full max-w-[340px] touch-pan-y select-none", drag === null ? "cursor-grab" : "cursor-grabbing")}
+        // Images and text would otherwise start the browser's own drag and cancel ours.
+        onDragStart={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           start.current = { x: e.clientX, base };

@@ -12,6 +12,10 @@ export type QuoteLine = {
   editionId: string;
   editionSlug: string;
   title: string;
+  /** For display only: the Spanish title and the cover art, when there are. */
+  titleEs?: string | null;
+  coverFrontUrl?: string | null;
+  authors?: string | null;
   coverStyle: string;
   condition: string;
   priceMinor: number;

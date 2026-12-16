@@ -21,7 +21,8 @@ export function Cover({
   publisher?: string | null;
   style: CoverStyle;
   imageUrl?: string | null;
-  size?: "sm" | "lg";
+  /** xs: thumbnails (cart, lists, orders), the art alone under a thin band of the cover color. */
+  size?: "xs" | "sm" | "lg";
   className?: string;
   decorative?: boolean;
 }) {
@@ -42,7 +43,10 @@ export function Cover({
       >
         {/* Local files in public/covers; a plain img keeps CSP simple. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        <img src={imageUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover" loading="lazy" />
+        {size === "xs" ? (
+          <span className="relative mt-auto block h-[14%] border-t-2" style={{ backgroundColor: c.bg, borderColor: c.fg }} />
+        ) : (
         <span
           className={cx(
             "relative mt-auto block border-t-4",
@@ -69,6 +73,7 @@ export function Cover({
             </span>
           )}
         </span>
+        )}
       </span>
     );
   }

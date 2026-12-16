@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Cover } from "@/components/book/Cover";
+import { inLocale } from "@/lib/catalog/localize";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/money";
 import { listItems } from "@/lib/reader/saved";
@@ -35,9 +36,9 @@ async function PublicList({ params }: { params: PageProps<"/[locale]/lists/[id]"
       <p className="text-xs uppercase tracking-[0.16em] text-stamp">{t("listBy", { name: data.ownerName })}</p>
       <h1 className="mt-1.5 border-b-2 border-ink-blue pb-4 text-[2.25rem] font-medium">{data.name === "Saved" ? t("defaultList") : data.name}</h1>
       <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4">
-        {data.items.map((b) => (
+        {data.items.map((raw) => ({ ...raw, title: inLocale(locale, raw.title, raw.titleEs) })).map((b) => (
           <li key={b.editionId} className="relative text-xs">
-            <Cover title={b.title} author={b.author ?? undefined} style={b.coverStyle} />
+            <Cover title={b.title} author={b.author ?? undefined} style={b.coverStyle} imageUrl={b.coverFrontUrl} />
             <h2 className="mt-2.5 text-sm font-semibold">
               <Link href={`/books/${b.slug}`} className="no-underline after:absolute after:inset-0 hover:underline">{b.title}</Link>
             </h2>
