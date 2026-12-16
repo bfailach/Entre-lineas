@@ -16,8 +16,8 @@ export async function OrderSummary({ quote, shippingKnown, children }: { quote: 
         <dd className="text-right">{m(quote.subtotalMinor)}</dd>
         {quote.discountMinor > 0 && (
           <>
-            <dt className="text-stamp">{t("savings")}</dt>
-            <dd className="text-right text-stamp">−{m(quote.discountMinor)}</dd>
+            <dt className="text-sale">{t("savings")}</dt>
+            <dd className="text-right text-sale">−{m(quote.discountMinor)}</dd>
           </>
         )}
         <dt>{t("shipping")}</dt>

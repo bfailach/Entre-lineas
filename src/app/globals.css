@@ -9,6 +9,7 @@
   --color-ink-blue: #1e3a8a;
   --color-deep: #0f1d48;
   --color-stamp: #8a5a12;
+  --color-sale: #b3261e; /* promotions and discounts */
   --color-sky: #dfe6f5;
   --color-ground: #f3efe6;
   --color-paper: #fbf8f1;
@@ -56,6 +57,7 @@ html[data-contrast="high"] {
   --color-card: #ffffff;
   --color-hairline: #0b1f66;
   --color-stamp: #9e0f16;
+  --color-sale: #8e0b12;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

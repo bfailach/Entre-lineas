@@ -68,7 +68,7 @@ async function Cart() {
                           <p className="mt-1 border-l-[3px] border-stamp pl-2 text-xs text-stamp">{t("onlyLeft", { count: l.stock })}</p>
                         ) : null}
                         {l.promotion && (
-                          <p className="mt-1 text-xs text-stamp">{t("promo", { name: locale === "es" ? l.promotion.nameEs : l.promotion.nameEn })}</p>
+                          <p className="mt-1 text-xs text-sale">{t("promo", { name: locale === "es" ? l.promotion.nameEs : l.promotion.nameEn })}</p>
                         )}
                         <div className="mt-3 flex flex-wrap items-end gap-3">
                           <form action={updateCartLine} className="flex items-end gap-2">
