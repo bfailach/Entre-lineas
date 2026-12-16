@@ -53,7 +53,7 @@ export function detectIntent(text: string): Intent {
 
 const FILLER = /^(me|us|for me|a|an|the|some|any|book|books|libro|libros|un|una|unos|algo|algun|alguno|el|la|los|las|de|del|por|sobre|about|like|como|called|titulado|llamado|to|para)\b\s*/;
 
-/** The words after the trigger: "do you have Salitre?" -> "salitre". */
+/** The words after the trigger: "do you have Hamlet?" -> "hamlet". */
 function topicAfter(folded: string, trigger: RegExp): string | null {
   const m = folded.match(trigger);
   if (!m || m.index === undefined) return null;

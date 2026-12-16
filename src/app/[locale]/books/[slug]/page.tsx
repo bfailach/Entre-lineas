@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { BackCover } from "@/components/book/BackCover";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
+import { coverCredit } from "@/lib/catalog/covers";
 import { FlipCover } from "@/components/book/FlipCover";
 import { OfferPicker, type OfferView } from "@/components/book/OfferPicker";
 import { ReaderTools, ReviewComposer } from "@/components/reader/ReaderTools";
@@ -83,6 +84,7 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
   const tc = useTranslations("Common");
   const locale = useLocale();
   const authors = book.authors.filter((a) => a.role === "author");
+  const art = book.coverFrontUrl ? coverCredit(book.slug) : null;
   const translators = book.authors.filter((a) => a.role === "translator");
   const category = book.categories[0];
   const description = locale === "es" ? book.descriptionEs : book.descriptionEn;
@@ -185,6 +187,14 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
             front={<Cover size="lg" title={book.title} author={authors.map((a) => a.name).join(", ")} publisher={book.publisher?.name} style={book.coverStyle} imageUrl={book.coverFrontUrl} className="h-full shadow-none" />}
             back={<BackCover text={book.backCoverText} quote={book.backCoverQuote} isbn13={book.isbn13} publisher={book.publisher} imageUrl={book.coverBackUrl} />}
           />
+          {art && (
+            <p className="mt-2 text-center text-[0.6875rem] leading-snug text-ink">
+              {t("coverArt", { title: art.title, artist: art.artist, license: art.license })}{" "}
+              <a href={art.source} className="underline" rel="noopener noreferrer">
+                {t("coverArtSource")}
+              </a>
+            </p>
+          )}
         </section>
         <OfferPicker
           offers={offers}

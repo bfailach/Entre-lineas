@@ -12,9 +12,9 @@ import { policies, policiesText } from "@/lib/support/policies";
 
 describe("search tokens", () => {
   it("folds accents and punctuation and keeps at most eight words", () => {
-    expect(searchTokens("Inés Marulanda, ¡Salitre!")).toEqual(["ines", "marulanda", "salitre"]);
+    expect(searchTokens("Emily Brontë, ¡Hamlet!")).toEqual(["emily", "bronte", "hamlet"]);
     expect(searchTokens("a b c d e f g h i j")).toHaveLength(8);
-    expect(toPrefixTsQuery("El cartógrafo")).toBe("el:* & cartografo:*");
+    expect(toPrefixTsQuery("La República")).toBe("la:* & republica:*");
     expect(toPrefixTsQuery("¿?")).toBeNull();
   });
 });
@@ -39,14 +39,14 @@ describe("assistant intents", () => {
     expect(detectIntent("Quiero hablar con una persona")).toEqual({ kind: "human" });
     expect(detectIntent("Recommend me a book")).toEqual({ kind: "recommend", about: null });
     expect(detectIntent("Recomiéndame algo de poesía")).toEqual({ kind: "recommend", about: "poesia" });
-    expect(detectIntent("Do you have Salitre?")).toEqual({ kind: "find", query: "salitre" });
-    expect(detectIntent("¿Tienen el libro El cartógrafo ciego?")).toEqual({ kind: "find", query: "cartografo ciego" });
+    expect(detectIntent("Do you have Hamlet?")).toEqual({ kind: "find", query: "hamlet" });
+    expect(detectIntent("¿Tienen el libro Don Quijote de la Mancha?")).toEqual({ kind: "find", query: "don quijote de la mancha" });
   });
 
   it("says hello and thanks, and gives up gracefully", () => {
     expect(detectIntent("Hola")).toEqual({ kind: "greeting" });
     expect(detectIntent("thanks!")).toEqual({ kind: "thanks" });
-    expect(detectIntent("Mapas del sur")).toEqual({ kind: "unknown" });
+    expect(detectIntent("Moby Dick")).toEqual({ kind: "unknown" });
   });
 });
 
@@ -83,14 +83,14 @@ describe.skipIf(!sql)("typo-tolerant search (needs the seeded database)", () => 
     });
 
   it("finds books despite a slip of the keyboard", async () => {
-    expect(await match("cartografo siego")).toBe("El cartógrafo ciego");
-    expect(await match("cometta")).toBe("El año del cometa");
-    expect(await match("tres veranso")).toBe("Tres veranos");
+    expect(await match("wutherng heights")).toBe("Wuthering Heights");
+    expect(await match("frankenstien")).toBe("Frankenstein");
+    expect(await match("pride and prejudise")).toBe("Pride and Prejudice");
   });
 
   it("keeps a word list of titles, authors and publishers for Did you mean", async () => {
     const words = (await db<{ word: string }[]>`SELECT word FROM search_lexicon`).map((r) => r.word);
-    expect(words).toEqual(expect.arrayContaining(["ciego", "marulanda", "vertice"]));
+    expect(words).toEqual(expect.arrayContaining(["heights", "shakespeare", "vertice"]));
     expect(words.some((w) => /^\d+$/.test(w))).toBe(false);
   });
 });

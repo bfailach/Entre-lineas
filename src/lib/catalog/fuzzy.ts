@@ -7,7 +7,7 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 /**
  * How close a typed word must be to a word in the catalog for `<%` to match.
  * pg_trgm's default (0.6) misses one-letter slips in short words such as
- * "marulnda"; 0.5 catches them without matching unrelated titles.
+ * "shakespere"; 0.5 catches them without matching unrelated titles.
  */
 export const WORD_SIMILARITY = 0.5;
 

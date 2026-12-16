@@ -102,6 +102,8 @@ async function main() {
     let out = html.replace(/\s(href|src|action)="([^"]*)"/g, (all, attr: string, value: string) => {
       if (attr === "href" && /^(https?:)?\/\//.test(value) && !value.startsWith(ORIGIN)) return all;
       if (value.startsWith("/_next/") || value.startsWith("/favicon")) return ` ${attr}="${BASE}${value.replace(/\?.*$/, "")}"`;
+      // Files copied from public/ (cover art, icons): keep them, under the base path.
+      if (/^\/[^?#]*\.(jpe?g|png|webp|svg|ico|json|txt)(\?|$)/i.test(value)) return ` ${attr}="${BASE}${value.replace(/\?.*$/, "")}"`;
       const u = value.startsWith("/") || value.startsWith(ORIGIN) ? normalize(value, from) : null;
       if (!u) return all;
       if (u.search && !/^\/(en|es)\/books\/?$/.test(u.pathname)) u.search = "";

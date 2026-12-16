@@ -1,17 +1,19 @@
 /**
- * Development seed: a small, hand-written catalog that matches the mockups,
+ * Development seed: a small catalog of public-domain classics (real books,
+ * real authors and translators, fictional imprints, sellers and readers),
  * plus an optional synthetic bulk load for performance checks.
  *
  *   npm run db:seed                 # demo catalog
  *   npm run db:seed -- --bulk=20000 # + 20,000 synthetic editions
  *
- * All names are fictional. Refuses to run when NODE_ENV=production.
+ * Sellers, readers and imprints are fictional. Refuses to run when NODE_ENV=production.
  */
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "../src/db/schema";
+import { coverFor } from "../src/lib/catalog/covers";
 import { foldText, isbn13CheckDigit, slugify } from "../src/lib/text";
 
 if (process.env.NODE_ENV === "production") {
@@ -55,41 +57,52 @@ async function main() {
   const cat = async (slug: string, nameEn: string, nameEs: string, position: number, parentId?: string) =>
     (await db.insert(s.categories).values({ slug, nameEn, nameEs, position, parentId }).returning())[0]!;
   const fiction = await cat("fiction", "Fiction", "Ficción", 1);
-  const colFiction = await cat("colombian-fiction", "Colombian fiction", "Ficción colombiana", 1, fiction.id);
-  const latamFiction = await cat("latin-american-fiction", "Latin American fiction", "Ficción latinoamericana", 2, fiction.id);
-  const poetry = await cat("poetry", "Poetry", "Poesía", 2);
-  const essays = await cat("essays", "Essays", "Ensayo", 3);
-  const children = await cat("children", "Children's books", "Infantil", 4);
-  await cat("history", "History", "Historia", 5);
+  const novels = await cat("classic-novels", "Classic novels", "Novela clásica", 1, fiction.id);
+  const spanish = await cat("spanish-language-classics", "Spanish-language classics", "Clásicos en español", 2, fiction.id);
+  const poetry = await cat("poetry", "Poetry and epic", "Poesía y épica", 2);
+  const philosophy = await cat("philosophy", "Philosophy", "Filosofía", 3);
+  const drama = await cat("drama", "Drama", "Teatro", 4);
+  const children = await cat("children", "Children's books", "Infantil", 5);
+  const history = await cat("history", "History and politics", "Historia y política", 6);
 
-  /* Publishers */
+  /* Publishers: fictional imprints that print public-domain classics. */
   const pub = async (name: string, city: string, aboutEn: string, aboutEs: string) =>
     (await db.insert(s.publishers).values({ name, slug: slugify(name), city, aboutEn, aboutEs }).returning())[0]!;
-  const mare = await pub("Ed. Maré", "Bogotá", "Independent press for Caribbean and Andean fiction, founded 2009.", "Editorial independiente de ficción caribe y andina, fundada en 2009.");
-  const otra = await pub("La Otra", "Medellín", "Small press publishing debut novelists and translated poetry.", "Pequeña editorial de primeras novelas y poesía traducida.");
-  const vertice = await pub("Vértice", "Cali", "Essays, chronicles and fiction from the Pacific.", "Ensayo, crónica y ficción del Pacífico.");
+  const mare = await pub("Ed. Maré", "Bogotá", "Independent press for affordable editions of the classics, founded 2009.", "Editorial independiente de ediciones accesibles de los clásicos, fundada en 2009.");
+  const otra = await pub("La Otra", "Medellín", "Small press for novels and plays, with new introductions by Colombian writers.", "Pequeña editorial de novelas y teatro, con prólogos nuevos de autores colombianos.");
+  const vertice = await pub("Vértice", "Cali", "Pocket and hardcover classics: philosophy, poetry and the great novels.", "Clásicos de bolsillo y tapa dura: filosofía, poesía y las grandes novelas.");
 
-  /* Authors */
-  const author = async (name: string, country: string, bornYear: number, bioEn: string, bioEs: string) =>
+  /* Authors and translators: real people, short factual notes. */
+  const author = async (name: string, country: string, bornYear: number | null, bioEn: string, bioEs: string) =>
     (await db.insert(s.authors).values({ name, slug: slugify(name), country, bornYear, bioEn, bioEs }).returning())[0]!;
   const A = {
-    ines: await author("Inés Marulanda", "CO", 1978, "Novelist from Santa Marta. Her books follow families along the Caribbean coast.", "Novelista de Santa Marta. Sus libros siguen a familias en la costa caribe."),
-    tomas: await author("Tomás Echeverri", "CO", 1985, "Writer and cartographer from Manizales.", "Escritor y cartógrafo de Manizales."),
-    lucia: await author("Lucía Prado", "CO", 1990, "Writes about astronomy, grief and small towns.", "Escribe sobre astronomía, duelo y pueblos pequeños."),
-    andres: await author("Andrés Quiroga", "CO", 1972, "Chronicler of Bogotá's nights.", "Cronista de las noches de Bogotá."),
-    camila: await author("Camila Ruiz", "CO", 1994, "Poet and novelist from Cali.", "Poeta y novelista caleña."),
-    julian: await author("Julián Mesa", "CO", 1968, "Historical novelist.", "Novelista histórico."),
-    paula: await author("Paula Gil", "CO", 1988, "Short story writer.", "Cuentista."),
-    diego: await author("Diego Rojas", "CO", 1981, "Novelist of migration.", "Novelista de la migración."),
-    elena: await author("Elena Vidal", "CO", 1975, "Essayist.", "Ensayista."),
-    mario: await author("Mario Lugo", "CO", 1979, "Crime novelist from Cartagena.", "Novelista negro de Cartagena."),
-    sofia: await author("Sofía Arce", "CO", 1986, "Travel writer.", "Escritora de viajes."),
-    ivan: await author("Iván Soto", "CO", 1970, "Playwright and novelist.", "Dramaturgo y novelista."),
-    rosa: await author("Rosa Mena", "CO", 1965, "Award-winning novelist.", "Novelista premiada."),
-    hugo: await author("Hugo Paz", "CO", 1983, "Photographer and writer.", "Fotógrafo y escritor."),
-    nora: await author("Nora Díaz", "CO", 1992, "Writes for young readers.", "Escribe para lectores jóvenes."),
-    ana: await author("Ana Restrepo", "CO", 1987, "Translator.", "Traductora."),
+    plato: await author("Plato", "GR", null, "Athenian philosopher (c. 428–348 BC), student of Socrates and teacher of Aristotle. He founded the Academy and wrote his philosophy as dialogues.", "Filósofo ateniense (c. 428–348 a. C.), discípulo de Sócrates y maestro de Aristóteles. Fundó la Academia y escribió su filosofía en forma de diálogos."),
+    homer: await author("Homer", "GR", null, "The ancient Greek poet to whom the Iliad and the Odyssey are attributed, probably composed in the 8th century BC.", "El poeta griego antiguo al que se atribuyen la Ilíada y la Odisea, compuestas probablemente en el siglo VIII a. C."),
+    marcus: await author("Marcus Aurelius", "IT", 121, "Roman emperor from 161 to 180 and Stoic philosopher. He wrote the Meditations as private notes to himself.", "Emperador romano entre 161 y 180 y filósofo estoico. Escribió las Meditaciones como notas privadas para sí mismo."),
+    cervantes: await author("Miguel de Cervantes", "ES", 1547, "Spanish novelist, playwright and poet, born in Alcalá de Henares. Don Quijote is often called the first modern novel.", "Novelista, dramaturgo y poeta español, nacido en Alcalá de Henares. El Quijote suele considerarse la primera novela moderna."),
+    isaacs: await author("Jorge Isaacs", "CO", 1837, "Colombian novelist and poet from Cali. María (1867) is a landmark of Latin American Romanticism.", "Novelista y poeta colombiano, nacido en Cali. María (1867) es una obra cumbre del romanticismo latinoamericano."),
+    austen: await author("Jane Austen", "GB", 1775, "English novelist known for her wit and close portraits of the gentry, from Sense and Sensibility to Persuasion.", "Novelista inglesa conocida por su ingenio y sus retratos de la pequeña nobleza, de Sentido y sensibilidad a Persuasión."),
+    shelley: await author("Mary Shelley", "GB", 1797, "English novelist. She began Frankenstein at eighteen, during a summer by Lake Geneva in 1816.", "Novelista inglesa. Empezó Frankenstein a los dieciocho años, durante un verano junto al lago de Ginebra en 1816."),
+    melville: await author("Herman Melville", "US", 1819, "American novelist who sailed on whalers in his twenties and turned those years into Moby-Dick.", "Novelista estadounidense que navegó en balleneros en su juventud y convirtió esos años en Moby-Dick."),
+    dante: await author("Dante Alighieri", "IT", 1265, "Florentine poet. He wrote the Divine Comedy in exile, in Italian rather than Latin.", "Poeta florentino. Escribió la Divina comedia en el exilio, en italiano y no en latín."),
+    carroll: await author("Lewis Carroll", "GB", 1832, "Pen name of Charles Lutwidge Dodgson, Oxford mathematician and author of the Alice books.", "Seudónimo de Charles Lutwidge Dodgson, matemático de Oxford y autor de los libros de Alicia."),
+    shakespeare: await author("William Shakespeare", "GB", 1564, "English playwright and poet from Stratford-upon-Avon, author of some 39 plays and 154 sonnets.", "Dramaturgo y poeta inglés de Stratford-upon-Avon, autor de unas 39 obras de teatro y 154 sonetos."),
+    hugo: await author("Victor Hugo", "FR", 1802, "French novelist, poet and playwright, a leader of French Romanticism. He finished Les Misérables in exile on Guernsey.", "Novelista, poeta y dramaturgo francés, figura del romanticismo. Terminó Los miserables en el exilio, en Guernsey."),
+    fitzgerald: await author("F. Scott Fitzgerald", "US", 1896, "American novelist and chronicler of the Jazz Age.", "Novelista estadounidense y cronista de la era del jazz."),
+    stoker: await author("Bram Stoker", "IE", 1847, "Irish novelist and theatre manager, best known for Dracula (1897).", "Novelista y director de teatro irlandés, conocido sobre todo por Drácula (1897)."),
+    machiavelli: await author("Niccolò Machiavelli", "IT", 1469, "Florentine diplomat and political thinker. He wrote The Prince after being forced out of office in 1512.", "Diplomático y pensador político florentino. Escribió El príncipe tras perder su cargo en 1512."),
+    dostoevsky: await author("Fyodor Dostoevsky", "RU", 1821, "Russian novelist whose books probe faith, guilt and freedom, from Crime and Punishment to The Brothers Karamazov.", "Novelista ruso cuyos libros exploran la fe, la culpa y la libertad, de Crimen y castigo a Los hermanos Karamázov."),
+    bronte: await author("Emily Brontë", "GB", 1818, "English novelist and poet from Yorkshire. Wuthering Heights was her only novel.", "Novelista y poeta inglesa de Yorkshire. Cumbres borrascosas fue su única novela."),
+    // Translators of the public-domain versions printed here.
+    jowett: await author("Benjamin Jowett", "GB", 1817, "Oxford classicist whose translations of Plato (1871) are still widely read.", "Helenista de Oxford cuyas traducciones de Platón (1871) se siguen leyendo."),
+    butler: await author("Samuel Butler", "GB", 1835, "English novelist who translated the Iliad and the Odyssey into plain prose.", "Novelista inglés que tradujo la Ilíada y la Odisea en prosa llana."),
+    long: await author("George Long", "GB", 1800, "English classical scholar and translator of Marcus Aurelius and Epictetus.", "Filólogo clásico inglés, traductor de Marco Aurelio y de Epicteto."),
+    longfellow: await author("Henry Wadsworth Longfellow", "US", 1807, "American poet who published the first complete American translation of the Divine Comedy (1867).", "Poeta estadounidense que publicó la primera traducción estadounidense completa de la Divina comedia (1867)."),
+    marriott: await author("W. K. Marriott", "GB", null, "English translator of The Prince (1908).", "Traductor inglés de El príncipe (1908)."),
+    garnett: await author("Constance Garnett", "GB", 1861, "English translator who brought Tolstoy, Dostoevsky and Chekhov to English readers.", "Traductora inglesa que llevó a Tolstói, Dostoievski y Chéjov a los lectores en inglés."),
+    azcarate: await author("Patricio de Azcárate", "ES", 1800, "Spanish philosopher who translated the complete works of Plato into Spanish (1871–1872).", "Filósofo español que tradujo al castellano las obras completas de Platón (1871–1872)."),
   };
+  const translators = new Set([A.jowett, A.butler, A.long, A.longfellow, A.marriott, A.garnett, A.azcarate]);
 
   /* Sellers */
   const seller = async (displayName: string, kind: "bookshop" | "reader" | "publisher", city: string, ratingAvg: number, ratingCount: number, defaultHandlingDays = 1) =>
@@ -113,14 +126,17 @@ async function main() {
     .values(people.map((name, i) => ({ id: randomUUID(), name, email: `reader${i + 1}@example.test`, emailVerified: true })))
     .returning();
 
-  /* Works + editions */
+  /* Works + editions: public-domain classics. Covers are public-domain paintings (public/covers/credits.json). */
+  type Author = (typeof A)[keyof typeof A];
   type BookSeed = {
     title: string;
-    authors: (typeof A)[keyof typeof A][];
+    authors: Author[]; // authors first, then translators
     publisher: typeof mare;
     style: "blue" | "red" | "sky" | "deep" | "ink";
     pages: number;
     year: number;
+    original: string; // language the work was written in
+    ddc: string; // Dewey class for the spine label
     cats: (typeof fiction)[];
     descEn: string;
     descEs: string;
@@ -131,57 +147,63 @@ async function main() {
     rating: [number, number];
   };
   const books: BookSeed[] = [
-    { title: "La casa de arena", authors: [A.ines], publisher: mare, style: "blue", pages: 412, year: 2025, cats: [colFiction], rating: [4.6, 1284],
-      descEn: "A family builds a house facing the sea, grain by grain, out of everything they never said to each other. When the tide comes in, each of them has to decide what to save. Marulanda's second novel follows three generations along the Colombian Caribbean coast.",
-      descEs: "Una familia construye una casa frente al mar, grano a grano, con todo lo que nunca se dijeron. Cuando sube la marea, cada uno debe decidir qué salvar. La segunda novela de Marulanda sigue a tres generaciones en la costa del Caribe colombiano.",
-      back: "Una familia construye su casa frente al mar, grano a grano, con todo lo que nunca se dijeron. Cuando la marea sube, cada uno debe decidir qué salvar.",
-      quote: "“Marulanda escribe como quien desentierra.” · Revista Arcadia Sur" },
-    { title: "Mapas del sur", authors: [A.tomas], publisher: otra, style: "sky", pages: 220, year: 2021, cats: [colFiction], rating: [4.2, 311],
-      descEn: "A cartographer redraws the coffee region after a landslide erases a town from every map.", descEs: "Un cartógrafo redibuja la región cafetera después de que un deslave borra un pueblo de todos los mapas.",
-      back: "Hay pueblos que existen solo mientras alguien los dibuja." },
-    { title: "El año del cometa", authors: [A.lucia], publisher: mare, style: "red", pages: 350, year: 2024, cats: [colFiction], rating: [4.8, 902],
-      descEn: "In 1986 a girl and her grandfather wait for Halley's comet on a rooftop in Villa de Leyva.", descEs: "En 1986 una niña y su abuelo esperan el cometa Halley en una azotea de Villa de Leyva.",
-      back: "Volverá en 2061. Ella hizo la cuenta: tendrá ochenta y cinco años." },
-    { title: "Ciudad sin domingos", authors: [A.andres], publisher: vertice, style: "deep", pages: 180, year: 2019, cats: [essays], rating: [4.0, 140],
-      descEn: "Chronicles of the people who keep Bogotá running while it sleeps.", descEs: "Crónicas de quienes mantienen a Bogotá en marcha mientras duerme." },
-    { title: "Nadie en la orilla", authors: [A.ines], publisher: mare, style: "sky", pages: 298, year: 2021, cats: [colFiction], rating: [4.5, 512],
-      descEn: "Marulanda's first novel: a fisherman's daughter and the summer the boats did not come back.", descEs: "La primera novela de Marulanda: la hija de un pescador y el verano en que los botes no volvieron." },
-    { title: "Salitre", authors: [A.ines], publisher: mare, style: "blue", pages: 164, year: 2018, cats: [poetry], rating: [4.3, 98], format: "pocket",
-      descEn: "Poems written on the backs of tide tables.", descEs: "Poemas escritos al reverso de tablas de mareas." },
-    { title: "Tres veranos", authors: [A.camila], publisher: otra, style: "blue", pages: 160, year: 2022, cats: [latamFiction], rating: [4.3, 220],
-      descEn: "Three summers, three cities, one friendship.", descEs: "Tres veranos, tres ciudades, una amistad." },
-    { title: "El cartógrafo ciego", authors: [A.julian], publisher: vertice, style: "red", pages: 510, year: 2020, cats: [latamFiction], rating: [4.7, 640], format: "hardcover",
-      descEn: "A blind mapmaker charts the Magdalena river for a king who will never see it.", descEs: "Un cartógrafo ciego traza el río Magdalena para un rey que nunca lo verá." },
-    { title: "Agua dulce", authors: [A.paula], publisher: mare, style: "deep", pages: 240, year: 2017, cats: [latamFiction], rating: [3.9, 75],
-      descEn: "Stories from the swamps of La Mojana.", descEs: "Cuentos de las ciénagas de La Mojana." },
-    { title: "Los que se quedan", authors: [A.diego], publisher: otra, style: "sky", pages: 330, year: 2023, cats: [colFiction], rating: [4.4, 330],
-      descEn: "When everyone in the family emigrates, the youngest stays with the house and the dog.", descEs: "Cuando toda la familia emigra, el menor se queda con la casa y el perro." },
-    { title: "Hojas de té", authors: [A.elena], publisher: vertice, style: "blue", pages: 200, year: 2016, cats: [essays], rating: [4.1, 120],
-      descEn: "Essays on rituals, slowness and reading.", descEs: "Ensayos sobre rituales, lentitud y lectura." },
-    { title: "Puerto escondido", authors: [A.mario], publisher: mare, style: "red", pages: 380, year: 2022, cats: [latamFiction], rating: [4.2, 410],
-      descEn: "A detective in Cartagena looks for a ship that left no wake.", descEs: "Un detective en Cartagena busca un barco que no dejó estela." },
-    { title: "Volver al norte", authors: [A.sofia], publisher: otra, style: "deep", pages: 270, year: 2025, cats: [essays], rating: [4.6, 88],
-      descEn: "A walk from Bogotá to La Guajira, one town a day.", descEs: "Una caminata de Bogotá a La Guajira, un pueblo por día." },
-    { title: "La última función", authors: [A.ivan], publisher: vertice, style: "sky", pages: 190, year: 2015, cats: [latamFiction], rating: [4.0, 65],
-      descEn: "A cinema in Pereira screens its last film.", descEs: "Un cine de Pereira proyecta su última película." },
-    { title: "Polvo de oro", authors: [A.rosa], publisher: mare, style: "blue", pages: 440, year: 2024, cats: [colFiction], rating: [4.8, 1530], format: "hardcover",
-      descEn: "Gold, rivers and three women in the Chocó of the 1950s.", descEs: "Oro, ríos y tres mujeres en el Chocó de los años cincuenta." },
-    { title: "Cuarto oscuro", authors: [A.hugo], publisher: otra, style: "red", pages: 230, year: 2020, cats: [essays], rating: [3.8, 44],
-      descEn: "A photographer's notebook.", descEs: "El cuaderno de un fotógrafo." },
-    { title: "Brújula", authors: [A.nora], publisher: vertice, style: "deep", pages: 310, year: 2023, cats: [children], rating: [4.5, 205],
-      descEn: "A girl inherits a compass that points to lost things.", descEs: "Una niña hereda una brújula que apunta a las cosas perdidas." },
-    { title: "The Salt House", authors: [A.ines, A.ana], publisher: mare, style: "ink", pages: 398, year: 2026, cats: [colFiction], rating: [4.4, 57], lang: "en",
-      descEn: "English translation of La casa de arena.", descEs: "Traducción al inglés de La casa de arena.", back: "A family builds a house facing the sea, out of everything they never said." },
+    { title: "The Republic", authors: [A.plato, A.jowett], publisher: mare, style: "blue", pages: 412, year: 2025, original: "grc", ddc: "321.07", cats: [philosophy, history], rating: [4.6, 1284], lang: "en",
+      descEn: "What is justice, and is the just life also the happiest? Socrates answers by building an ideal city in words, with its guardians, its philosopher-kings and the allegory of the cave. Benjamin Jowett's classic translation, with all ten books.",
+      descEs: "¿Qué es la justicia, y es la vida justa también la más feliz? Sócrates responde construyendo con palabras una ciudad ideal, con sus guardianes, sus reyes filósofos y la alegoría de la caverna. La traducción clásica de Benjamin Jowett, con los diez libros.",
+      back: "Socrates and his friends spend one long night asking what justice is. Their answer is a city built in words, the allegory of the cave, and a question every reader still has to answer.",
+      quote: "“The beginning is the most important part of any work.” · Book II" },
+    { title: "Frankenstein", authors: [A.shelley], publisher: mare, style: "red", pages: 280, year: 2024, original: "en", ddc: "823.7", cats: [novels], rating: [4.8, 902], lang: "en",
+      descEn: "Victor Frankenstein gives life to a creature and then abandons it. The 1818 novel that began science fiction, told through letters from the Arctic.", descEs: "Victor Frankenstein da vida a una criatura y luego la abandona. La novela de 1818 que inauguró la ciencia ficción, contada en cartas desde el Ártico.",
+      back: "“Beware; for I am fearless, and therefore powerful.”" },
+    { title: "Meditations", authors: [A.marcus, A.long], publisher: vertice, style: "deep", pages: 180, year: 2019, original: "grc", ddc: "188", cats: [philosophy], rating: [4.7, 640], format: "pocket", lang: "en",
+      descEn: "A Roman emperor's private notebook on duty, death and keeping calm, written during military campaigns. George Long's translation.", descEs: "El cuaderno privado de un emperador romano sobre el deber, la muerte y la calma, escrito durante sus campañas militares. Traducción de George Long." },
+    { title: "Symposium", authors: [A.plato, A.jowett], publisher: mare, style: "sky", pages: 128, year: 2021, original: "grc", ddc: "184", cats: [philosophy], rating: [4.5, 512], format: "pocket", lang: "en",
+      descEn: "At a dinner party in Athens, each guest gives a speech in praise of love, until Socrates retells what the priestess Diotima taught him.", descEs: "En un banquete en Atenas, cada invitado pronuncia un discurso en elogio del amor, hasta que Sócrates cuenta lo que le enseñó la sacerdotisa Diotima." },
+    { title: "The Odyssey", authors: [A.homer, A.butler], publisher: mare, style: "blue", pages: 324, year: 2018, original: "grc", ddc: "883.01", cats: [poetry], rating: [4.3, 98], format: "pocket", lang: "en",
+      descEn: "Ten years after Troy, Odysseus is still trying to get home to Ithaca, where Penelope and Telemachus hold off a hall full of suitors. Samuel Butler's prose translation.", descEs: "Diez años después de Troya, Odiseo aún intenta volver a Ítaca, donde Penélope y Telémaco resisten a una sala llena de pretendientes. Traducción en prosa de Samuel Butler." },
+    { title: "Pride and Prejudice", authors: [A.austen], publisher: vertice, style: "blue", pages: 432, year: 2016, original: "en", ddc: "823.7", cats: [novels], rating: [4.3, 220], lang: "en",
+      descEn: "Elizabeth Bennet and Mr. Darcy misjudge each other at a country ball, and spend a novel finding out how wrong they were.", descEs: "Elizabeth Bennet y el señor Darcy se juzgan mal en un baile campestre, y pasan una novela descubriendo cuánto se equivocaron." },
+    { title: "Wuthering Heights", authors: [A.bronte], publisher: vertice, style: "red", pages: 416, year: 2020, original: "en", ddc: "823.8", cats: [novels], rating: [4.7, 640], format: "hardcover", lang: "en",
+      descEn: "On the Yorkshire moors, the foundling Heathcliff and Catherine Earnshaw love each other with a force that ruins two families.", descEs: "En los páramos de Yorkshire, el expósito Heathcliff y Catherine Earnshaw se aman con una fuerza que arruina a dos familias." },
+    { title: "María", authors: [A.isaacs], publisher: mare, style: "deep", pages: 336, year: 2017, original: "es", ddc: "Co863.4", cats: [spanish], rating: [3.9, 75],
+      descEn: "Efraín returns to his family's hacienda in the Cauca Valley and falls in love with his cousin María. Colombia's great Romantic novel (1867).", descEs: "Efraín vuelve a la hacienda familiar en el valle del Cauca y se enamora de su prima María. La gran novela romántica colombiana (1867).",
+      back: "Era yo niño aún cuando me alejaron de la casa paterna para que diera principio a mis estudios en el colegio del doctor Lorenzo María Lleras." },
+    { title: "Don Quijote de la Mancha", authors: [A.cervantes], publisher: otra, style: "sky", pages: 1056, year: 2023, original: "es", ddc: "863.3", cats: [spanish], rating: [4.4, 330], format: "hardcover",
+      descEn: "A country gentleman reads so many books of chivalry that he becomes a knight errant, with Sancho Panza at his side. Both parts, 1605 and 1615.", descEs: "Un hidalgo lee tantos libros de caballerías que se hace caballero andante, con Sancho Panza a su lado. Las dos partes, de 1605 y 1615.",
+      back: "En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor." },
+    { title: "Moby-Dick", authors: [A.melville], publisher: mare, style: "red", pages: 624, year: 2022, original: "en", ddc: "813.3", cats: [novels], rating: [4.2, 410], lang: "en",
+      descEn: "Ishmael ships out on the Pequod, whose captain, Ahab, wants only one thing: the white whale that took his leg.", descEs: "Ismael se embarca en el Pequod, cuyo capitán, Ahab, solo quiere una cosa: la ballena blanca que le arrancó la pierna.",
+      back: "Call me Ishmael." },
+    { title: "The Great Gatsby", authors: [A.fitzgerald], publisher: otra, style: "deep", pages: 192, year: 2025, original: "en", ddc: "813.52", cats: [novels], rating: [4.6, 88], lang: "en",
+      descEn: "One summer on Long Island, Nick Carraway watches his neighbor Jay Gatsby throw lavish parties for the one guest who never comes.", descEs: "Un verano en Long Island, Nick Carraway ve a su vecino Jay Gatsby dar fiestas fastuosas para la única invitada que nunca llega." },
+    { title: "Dracula", authors: [A.stoker], publisher: vertice, style: "sky", pages: 418, year: 2015, original: "en", ddc: "823.8", cats: [novels], rating: [4.0, 65], lang: "en",
+      descEn: "A young solicitor travels to Transylvania to sell a house in London to a Count. Told in diaries, letters and newspaper clippings.", descEs: "Un joven abogado viaja a Transilvania para venderle una casa en Londres a un conde. Contada en diarios, cartas y recortes de prensa." },
+    { title: "Los miserables", authors: [A.hugo], publisher: mare, style: "blue", pages: 1462, year: 2024, original: "fr", ddc: "843.7", cats: [novels], rating: [4.8, 1530], format: "hardcover",
+      descEn: "The convict Jean Valjean breaks his parole and spends a lifetime pursued by Inspector Javert, from Digne to the Paris barricades of 1832.", descEs: "El presidiario Jean Valjean rompe su libertad condicional y pasa la vida perseguido por el inspector Javert, de Digne a las barricadas de París en 1832." },
+    { title: "Alice's Adventures in Wonderland", authors: [A.carroll], publisher: otra, style: "red", pages: 176, year: 2020, original: "en", ddc: "823.8", cats: [children], rating: [4.5, 205], lang: "en",
+      descEn: "Alice follows a White Rabbit down a hole and into a world of mad tea parties, a Cheshire Cat and a Queen who wants everyone's head.", descEs: "Alicia sigue a un Conejo Blanco por una madriguera hasta un mundo de meriendas locas, un Gato de Cheshire y una Reina que quiere todas las cabezas." },
+    { title: "Hamlet", authors: [A.shakespeare], publisher: otra, style: "deep", pages: 230, year: 2022, original: "en", ddc: "822.33", cats: [drama], rating: [4.4, 410], lang: "en",
+      descEn: "The ghost of the King of Denmark asks his son for revenge. Hamlet hesitates, and the court of Elsinore pays for it.", descEs: "El fantasma del rey de Dinamarca le pide venganza a su hijo. Hamlet duda, y la corte de Elsinor lo paga.",
+      back: "To be, or not to be, that is the question." },
+    { title: "The Divine Comedy", authors: [A.dante, A.longfellow], publisher: vertice, style: "deep", pages: 798, year: 2023, original: "it", ddc: "851.1", cats: [poetry], rating: [4.5, 190], lang: "en",
+      descEn: "Midway through life, Dante is lost in a dark wood. Virgil guides him through Hell and Purgatory, and Beatrice through Paradise. Longfellow's translation.", descEs: "A mitad de la vida, Dante se pierde en una selva oscura. Virgilio lo guía por el Infierno y el Purgatorio, y Beatriz por el Paraíso. Traducción de Longfellow." },
+    { title: "The Prince", authors: [A.machiavelli, A.marriott], publisher: mare, style: "ink", pages: 140, year: 2021, original: "it", ddc: "320.1", cats: [history, philosophy], rating: [4.1, 120], format: "pocket", lang: "en",
+      descEn: "A handbook on how to win power and keep it, written in 1513 for the Medici. W. K. Marriott's translation.", descEs: "Un manual sobre cómo ganar el poder y conservarlo, escrito en 1513 para los Médici. Traducción de W. K. Marriott." },
+    { title: "Crime and Punishment", authors: [A.dostoevsky, A.garnett], publisher: otra, style: "ink", pages: 560, year: 2019, original: "ru", ddc: "891.733", cats: [novels], rating: [4.7, 380], lang: "en",
+      descEn: "A poor student in St. Petersburg kills a pawnbroker to prove a theory, and cannot live with what he has done. Constance Garnett's translation.", descEs: "Un estudiante pobre de San Petersburgo mata a una prestamista para probar una teoría, y no puede vivir con lo que ha hecho. Traducción de Constance Garnett." },
+    { title: "La República", authors: [A.plato, A.azcarate], publisher: mare, style: "ink", pages: 398, year: 2026, original: "grc", ddc: "321.07", cats: [philosophy], rating: [4.4, 57],
+      descEn: "Plato's Republic in Spanish, in Patricio de Azcárate's 1872 translation.", descEs: "La República de Platón en la traducción de Patricio de Azcárate (1872).",
+      back: "Sócrates y sus amigos pasan una larga noche preguntándose qué es la justicia." },
   ];
 
   const editionsBySlug: Record<string, { id: string; workId: string }> = {};
   for (const b of books) {
     const [w] = await db
       .insert(s.works)
-      .values({ title: b.title, originalLanguage: "es", descriptionEn: b.descEn, descriptionEs: b.descEs, subjects: b.cats.map((c) => c.slug) })
+      .values({ title: b.title, originalLanguage: b.original, descriptionEn: b.descEn, descriptionEs: b.descEs, subjects: b.cats.map((c) => c.slug) })
       .returning();
     await db.insert(s.workAuthors).values(
-      b.authors.map((a, i) => ({ workId: w!.id, authorId: a.id, role: a === A.ana ? ("translator" as const) : ("author" as const), position: i })),
+      b.authors.map((a, i) => ({ workId: w!.id, authorId: a.id, role: translators.has(a) ? ("translator" as const) : ("author" as const), position: i })),
     );
     await db.insert(s.workCategories).values(b.cats.map((c) => ({ workId: w!.id, categoryId: c.id })));
     const slug = slugify(b.title);
@@ -200,9 +222,10 @@ async function main() {
         pages: b.pages,
         publishedOn: `${b.year}-0${1 + Math.floor(rnd() * 9)}-15`,
         coverStyle: b.style,
-        backCoverText: b.back ?? b.descEs,
+        coverFrontUrl: coverFor(slug),
+        backCoverText: b.back ?? (b.lang === "en" ? b.descEn : b.descEs),
         backCoverQuote: b.quote,
-        classification: `FIC ${b.authors[0]!.name.split(" ").pop()!.slice(0, 3).toUpperCase()} 863.7`,
+        classification: `${b.ddc} ${b.authors[0]!.name.split(" ").pop()!.slice(0, 3).toUpperCase()}`,
         ratingAvg: b.rating[0],
         ratingCount: b.rating[1],
         searchText: foldText(`${b.title} ${authorNames} ${b.publisher.name} ${isbn}`),
@@ -211,19 +234,19 @@ async function main() {
     editionsBySlug[slug] = { id: e!.id, workId: w!.id };
   }
 
-  /* Listings: the book page mockup's 4 offers for La casa de arena, then a spread for the rest. */
-  const casa = editionsBySlug["la-casa-de-arena"]!;
+  /* Listings: four offers for The Republic (the book page mockup), then a spread for the rest. */
+  const republic = editionsBySlug["the-republic"]!;
   const L = async (editionId: string, sellerId: string, condition: "new" | "like_new" | "very_good" | "good" | "acceptable", price: number, extra: Partial<typeof s.listings.$inferInsert> = {}) =>
     (await db.insert(s.listings).values({ editionId, sellerId, condition, priceMinor: pesos(price), stock: condition === "new" ? 6 : 1, status: "active", ...extra }).returning())[0]!;
 
-  await L(casa.id, S.lengua.id, "new", 58000, { handlingDays: 1 });
-  await L(casa.id, S.tinta.id, "new", 84000, { signed: true, handlingDays: 2 });
-  const valenCasa = await L(casa.id, S.valen.id, "very_good", 39000, { hasMarginalia: true, handlingDays: 2 });
-  await L(casa.id, S.relibros.id, "good", 31000, { handlingDays: 3, conditionNotes: "Light pencil marks" });
+  await L(republic.id, S.lengua.id, "new", 58000, { handlingDays: 1 });
+  await L(republic.id, S.tinta.id, "new", 84000, { signed: true, handlingDays: 2 });
+  const valenRepublic = await L(republic.id, S.valen.id, "very_good", 39000, { hasMarginalia: true, handlingDays: 2 });
+  await L(republic.id, S.relibros.id, "good", 31000, { handlingDays: 3, conditionNotes: "Light pencil marks" });
 
-  const notedListings: string[] = [valenCasa.id];
+  const notedListings: string[] = [valenRepublic.id];
   for (const [slug, ed] of Object.entries(editionsBySlug)) {
-    if (slug === "la-casa-de-arena") continue;
+    if (slug === "the-republic") continue;
     const base = 20000 + Math.round(rnd() * 45) * 1000;
     await L(ed.id, pick([S.lengua, S.tinta, S.mareDirect]).id, "new", base, { handlingDays: 1 + Math.floor(rnd() * 2) });
     if (rnd() > 0.3) {
@@ -256,11 +279,11 @@ async function main() {
     );
   }
 
-  /* Reviews for La casa de arena */
+  /* Reviews for The Republic */
   await db.insert(s.reviews).values([
-    { userId: users[0]!.id, editionId: casa.id, rating: 5, title: "The notes made it better", body: "My copy came with two readers' notes. Reading their reactions next to mine felt like a book club across years.", verifiedPurchase: true, boughtCondition: "used", helpfulCount: 41 },
-    { userId: users[1]!.id, editionId: casa.id, rating: 4, title: "Slow start, huge ending", body: "The first 80 pages take patience. The last third I read in one night.", verifiedPurchase: true, boughtCondition: "new", helpfulCount: 18 },
-    { userId: users[2]!.id, editionId: casa.id, rating: 5, title: "Mi favorito del año", body: "La marea como personaje. Precioso.", verifiedPurchase: false, helpfulCount: 3 },
+    { userId: users[0]!.id, editionId: republic.id, rating: 5, title: "The notes made it better", body: "My copy came with two readers' notes. Reading their reactions next to mine felt like a book club across years.", verifiedPurchase: true, boughtCondition: "used", helpfulCount: 41 },
+    { userId: users[1]!.id, editionId: republic.id, rating: 4, title: "Slow start, huge ending", body: "Book I takes patience. By the allegory of the cave I could not put it down.", verifiedPurchase: true, boughtCondition: "new", helpfulCount: 18 },
+    { userId: users[2]!.id, editionId: republic.id, rating: 5, title: "Mi favorito del año", body: "Lo leí en el colegio y ahora lo entiendo. La caverna sigue ahí.", verifiedPurchase: false, helpfulCount: 3 },
   ]);
 
   /* Promotions, special days, stamps */
@@ -317,7 +340,7 @@ async function main() {
     },
   ]);
 
-  if (bulk > 0) await bulkLoad(bulk, [mare.id, otra.id, vertice.id], Object.values(A).map((a) => a.id), Object.values(S).map((x) => x.id), [colFiction.id, latamFiction.id, poetry.id, essays.id, children.id]);
+  if (bulk > 0) await bulkLoad(bulk, [mare.id, otra.id, vertice.id], Object.values(A).filter((a) => !translators.has(a)).map((a) => a.id), Object.values(S).map((x) => x.id), [novels.id, spanish.id, poetry.id, philosophy.id, drama.id, children.id]);
 
   await client.unsafe("REFRESH MATERIALIZED VIEW search_lexicon");
   await client.unsafe("ANALYZE");
