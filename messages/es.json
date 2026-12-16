@@ -70,14 +70,6 @@
     "suggestPublishers": "Editoriales",
     "suggestionCount": "{count, plural, one {# sugerencia} other {# sugerencias}}, usa las flechas para elegir"
   },
-  "TabBar": {
-    "label": "Principal",
-    "home": "Inicio",
-    "browse": "Explorar",
-    "saved": "Guardados",
-    "account": "Cuenta",
-    "cart": "Carrito"
-  },
   "Footer": {
     "tagline": "Libros nuevos y usados, y las notas que los lectores dejan entre líneas.",
     "shop": "Tienda",
@@ -982,5 +974,16 @@
       "cancelled": "cancelado",
       "refunded": "reembolsado"
     }
+  },
+  "Menu": {
+    "open": "Menú",
+    "close": "Cerrar menú",
+    "label": "Principal",
+    "home": "Inicio"
+  },
+  "Translation": {
+    "fromEn": "Traducción del inglés",
+    "fromEs": "Traducción del español",
+    "showOriginal": "Ver original"
   }
 }

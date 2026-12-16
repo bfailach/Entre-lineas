@@ -6,7 +6,7 @@ export async function SiteFooter() {
   const t = await getTranslations("Footer");
   const h = await getTranslations("Header");
   return (
-    <footer className="on-dark mt-20 bg-deep px-4 pb-28 pt-10 text-paper md:px-8 md:pb-10">
+    <footer className="on-dark mt-20 bg-deep px-4 pb-10 pt-10 text-paper md:px-8">
       <div className="mx-auto grid max-w-[1320px] gap-8 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2.5 text-lg font-semibold tracking-[0.06em]">

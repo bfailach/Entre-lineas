@@ -105,6 +105,7 @@ export async function createListingAction(form: FormData) {
       stock: d.stock,
       handlingDays: d.handlingDays,
       conditionNotes: d.conditionNotes || null,
+      conditionNotesLanguage: d.conditionNotes ? locale : null,
       signed: d.signed === "on",
       firstEdition: d.firstEdition === "on",
       status: "active",
