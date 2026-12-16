@@ -18,7 +18,7 @@ function Home() {
   const es = useLocale() === "es";
   return (
     <main className="mx-auto max-w-[1320px] px-4 pb-10 pt-10 md:px-8">
-      <section aria-labelledby="hero" className="grid items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+      <section aria-labelledby="hero" className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[1.3fr_1fr]">
         <div>
           <p className="text-xs uppercase tracking-[0.16em] text-stamp">{t("eyebrow")}</p>
           <h1 id="hero" className="mt-3 text-[2.25rem] font-medium leading-[1.05] md:text-[2.75rem]">

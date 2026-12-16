@@ -18,7 +18,7 @@ export function FlipCover({ title, front, back }: { title: string; front: ReactN
 
   const btn = (on: boolean) =>
     cx(
-      "min-h-11 border border-ink-blue px-4 text-xs uppercase tracking-[0.12em]",
+      "min-h-11 border border-ink-blue px-3 text-xs uppercase tracking-[0.1em] sm:px-4 sm:tracking-[0.12em]",
       on ? "bg-ink-blue text-paper" : "bg-paper text-ink-blue",
     );
 
@@ -69,7 +69,7 @@ export function FlipCover({ title, front, back }: { title: string; front: ReactN
           </div>
         </div>
       </div>
-      <div role="group" aria-label={t("coverSide")} className="mt-5 flex justify-center gap-2">
+      <div role="group" aria-label={t("coverSide")} className="mt-5 flex flex-wrap justify-center gap-2">
         <button type="button" aria-pressed={side === "front"} onClick={() => setSide("front")} className={btn(side === "front")}>
           {t("front")}
         </button>
