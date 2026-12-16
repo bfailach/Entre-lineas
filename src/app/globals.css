@@ -47,21 +47,6 @@ html[data-dyslexia="true"] {
   --body-font: var(--font-readable);
   --font-mono: var(--font-readable);
 }
-/* Preview of option B (removed once a look is chosen). */
-html[data-theme="b"] {
-  --color-ink-blue: #2348d1;
-  --color-deep: #10206b;
-  --color-stamp: #c8402c;
-  --color-sky: #e3e9fb;
-  --color-ground: #eef1f7;
-  --color-paper: #f9fafc;
-  --color-card: #ffffff;
-  --color-ink: #1a1d29;
-  --color-hairline: rgb(35 72 209 / 0.3);
-  --font-mono: var(--font-dm-sans), system-ui, sans-serif;
-  --body-font: var(--font-dm-sans), system-ui, sans-serif;
-  --font-display: var(--font-dm-serif), Georgia, serif;
-}
 html[data-contrast="high"] {
   --color-ink-blue: #0b1f66;
   --color-deep: #06123f;

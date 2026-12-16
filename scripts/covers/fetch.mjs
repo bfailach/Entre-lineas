@@ -5,7 +5,7 @@
  *   node scripts/covers/fetch.mjs            # every slug in sources.json
  *   node scripts/covers/fetch.mjs hamlet     # just these slugs
  *
- * Needs network access to commons.wikimedia.org and upload.wikimedia.org.
+ * Needs network access (Node's fetch: NODE_USE_ENV_PROXY=1 behind a proxy) to commons.wikimedia.org and upload.wikimedia.org.
  * A file is used only if Commons lists it as public domain or CC0; anything
  * else is skipped and reported, and the book keeps its drawn cover.
  * Then run `npm run db:seed` so editions pick up the new covers.
@@ -23,11 +23,24 @@ const only = process.argv.slice(2);
 const strip = (html = "") => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const free = (license = "") => /public domain|^pd\b|^pd-|cc0/i.test(license);
 
+/** GET with the polite User-Agent, waiting and retrying when Wikimedia asks us to slow down. */
+async function get(url) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(90_000) }).catch((e) => {
+      if (attempt === 4) throw e;
+      return { ok: false, status: 429, headers: new Headers() }; // timed out: wait and retry
+    });
+    if (res.ok) return res;
+    if (res.status !== 429 || attempt === 4) throw new Error(`${res.status} ${url}`);
+    const wait = Number(res.headers.get("retry-after")) || 5 * 2 ** attempt;
+    console.warn(`  rate limited, waiting ${wait}s`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
+}
+
 async function api(params) {
   const url = `${API}?${new URLSearchParams({ format: "json", formatversion: "2", origin: "*", ...params })}`;
-  const res = await fetch(url, { headers: { "User-Agent": UA } });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+  return (await get(url)).json();
 }
 
 async function info(titles) {
@@ -59,6 +72,7 @@ const skipped = [];
 
 for (const [slug, src] of Object.entries(sources)) {
   if (slug.startsWith("_") || (only.length && !only.includes(slug))) continue;
+  if (!only.length && credits[slug]) continue; // already fetched; name a slug to fetch it again
   const pages = await candidates(src);
   const page = pages.find((p) => free(p.imageinfo[0].extmetadata?.LicenseShortName?.value) && /jpeg|png|tiff/.test(p.imageinfo[0].mime));
   if (!page) {
@@ -68,8 +82,7 @@ for (const [slug, src] of Object.entries(sources)) {
   }
   const ii = page.imageinfo[0];
   const meta = ii.extmetadata ?? {};
-  const res = await fetch(ii.thumburl ?? ii.url, { headers: { "User-Agent": UA } });
-  if (!res.ok) throw new Error(`${res.status} downloading ${page.title}`);
+  const res = await get(ii.url); // the original on upload.wikimedia.org; sharp resizes it
   const buf = Buffer.from(await res.arrayBuffer());
   await sharp(buf).resize(600, 900, { fit: "cover", position: sharp.strategy.attention }).jpeg({ quality: 82, mozjpeg: true }).toFile(new URL(`${slug}.jpg`, out).pathname);
   credits[slug] = {
@@ -80,8 +93,13 @@ for (const [slug, src] of Object.entries(sources)) {
     source: ii.descriptionurl,
   };
   console.log(`✓ ${slug}: ${page.title} (${credits[slug].license})`);
+  await save();
+  await new Promise((r) => setTimeout(r, 2000)); // be gentle with Commons
 }
 
-const sorted = Object.fromEntries(Object.entries(credits).sort(([a], [b]) => a.localeCompare(b)));
-await writeFile(new URL("credits.json", out), `${JSON.stringify(sorted, null, 2)}\n`);
+async function save() {
+  const sorted = Object.fromEntries(Object.entries(credits).sort(([a], [b]) => a.localeCompare(b)));
+  await writeFile(new URL("credits.json", out), `${JSON.stringify(sorted, null, 2)}\n`);
+}
+await save();
 if (skipped.length) console.warn(`\nNo art for: ${skipped.join(", ")}. Those books keep their drawn covers.`);
