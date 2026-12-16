@@ -1,1 +1,16 @@
-{}
+{
+  "frankenstein": {
+    "title": "Frontispiece to the 1831 edition of Frankenstein",
+    "artist": "Theodor von Holst",
+    "year": "1831",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Frankenstein.1831.inside-cover.jpg"
+  },
+  "the-republic": {
+    "title": "The School of Athens",
+    "artist": "Raphael",
+    "year": "1511",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg"
+  }
+}
