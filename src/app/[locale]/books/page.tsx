@@ -4,9 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ActiveFilterChips, Pagination } from "@/components/catalog/Chips";
 import { FiltersForm } from "@/components/catalog/FiltersForm";
-import { CoverGrid, StackView } from "@/components/catalog/Results";
+import { CoverGrid } from "@/components/catalog/Results";
 import { SortSelect } from "@/components/catalog/SortSelect";
-import { cx } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 import { parseCatalogParams, toQuery, type CatalogParams } from "@/lib/catalog/params";
 import { getActivePromotions, getCategories, searchCatalog, type ActivePromotion, type CatalogItem, type CatalogResult } from "@/lib/catalog/queries";
@@ -64,24 +63,9 @@ function CatalogView({
   const t = useTranslations("Catalog");
   const tc = useTranslations("Common");
   const locale = useLocale();
-  const view = params.view ?? "stack";
   const category = categories.find((c) => c.slug === params.cat);
   const categoryName = category ? (locale === "es" ? category.nameEs : category.nameEn) : undefined;
   const title = params.q ? t("searchTitle", { q: params.q }) : (categoryName ?? t("title"));
-  const toggle = (v: "stack" | "covers", label: string, first: boolean) => (
-    <Link
-      href={`/books${toQuery({ ...params, view: v })}`}
-      aria-current={view === v ? "true" : undefined}
-      className={cx(
-        "inline-flex min-h-11 items-center px-3.5 text-xs uppercase tracking-[0.1em] no-underline",
-        !first && "border-l border-ink-blue",
-        view === v ? "bg-ink-blue text-paper hover:text-paper" : "bg-paper",
-      )}
-    >
-      {label}
-    </Link>
-  );
-
   return (
     <>
       <nav aria-label={tc("breadcrumb")} className="text-xs tracking-[0.08em]">
@@ -108,10 +92,6 @@ function CatalogView({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SortSelect params={params} />
-          <div role="group" aria-label={t("view")} className="flex border border-ink-blue">
-            {toggle("stack", t("viewStack"), true)}
-            {toggle("covers", t("viewCovers"), false)}
-          </div>
         </div>
       </div>
 
@@ -130,8 +110,6 @@ function CatalogView({
               <p className="text-base">{t("empty")}</p>
               <p className="mt-2 text-sm">{t("emptyHint")}</p>
             </div>
-          ) : view === "stack" ? (
-            <StackView items={result.items} saleFor={saleFor(promotions)} />
           ) : (
             <CoverGrid items={result.items} saleFor={saleFor(promotions)} />
           )}
