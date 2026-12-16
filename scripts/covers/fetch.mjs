@@ -14,13 +14,16 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import sharp from "sharp";
 
 const API = "https://commons.wikimedia.org/w/api.php";
-const UA = "EntreLineasCoverFetcher/1.0 (static cover art for a book store demo)";
+const UA = "EntreLineasCoverFetcher/1.0 (https://github.com/bfailach/entre-lineas; cover art for a book store demo)";
 const root = new URL("../../", import.meta.url);
 const out = new URL("public/covers/", root);
 const sources = JSON.parse(await readFile(new URL("scripts/covers/sources.json", root), "utf8"));
 const only = process.argv.slice(2);
 
-const strip = (html = "") => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const strip = (html = "") =>
+  html
+    .replace(/<(\w+)[^>]*display:\s*none[^>]*>[\s\S]*?<\/\1>/g, "") // hidden machine-readable labels
+    .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const free = (license = "") => /public domain|^pd\b|^pd-|cc0/i.test(license);
 
 /** GET with the polite User-Agent, waiting and retrying when Wikimedia asks us to slow down. */
@@ -86,9 +89,9 @@ for (const [slug, src] of Object.entries(sources)) {
   const buf = Buffer.from(await res.arrayBuffer());
   await sharp(buf).resize(600, 900, { fit: "cover", position: sharp.strategy.attention }).jpeg({ quality: 82, mozjpeg: true }).toFile(new URL(`${slug}.jpg`, out).pathname);
   credits[slug] = {
-    title: strip(meta.ObjectName?.value) || page.title.slice(5).replace(/\.\w+$/, ""),
+    title: src.title ?? (strip(meta.ObjectName?.value) || page.title.slice(5).replace(/\.\w+$/, "")),
     artist: strip(meta.Artist?.value) || "Unknown",
-    year: strip(meta.DateTimeOriginal?.value),
+    year: src.year ?? strip(meta.DateTimeOriginal?.value),
     license: strip(meta.LicenseShortName?.value),
     source: ii.descriptionurl,
   };
