@@ -74,7 +74,7 @@ export function OfferPicker({ offers, header, footer, readerSlot }: { offers: Of
               {sel.price}
               {sel.originalPrice && <s className="ml-2 text-sm text-ink/70">{sel.originalPrice}</s>}
             </p>
-            {sel.promoName && <p className="text-xs text-stamp">{t("promoApplied", { name: sel.promoName })}</p>}
+            {sel.promoName && <p className="text-xs text-sale">{t("promoApplied", { name: sel.promoName })}</p>}
             <p className="mt-2.5">
               <b>{t("arrives", { range: sel.etaRange })}</b> {t("deliverTo")}
             </p>
