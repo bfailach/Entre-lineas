@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/seo";
 import { useLocale, useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,8 +10,9 @@ import { getPublisherPage } from "@/lib/catalog/book";
 type Data = NonNullable<Awaited<ReturnType<typeof getPublisherPage>>>;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/publishers/[slug]">): Promise<Metadata> {
-  const data = await getPublisherPage((await params).slug);
-  return data ? { title: data.publisher.name } : {};
+  const { slug, locale } = await params;
+  const data = await getPublisherPage(slug);
+  return data ? { title: data.publisher.name, alternates: localeAlternates(locale, `/publishers/${slug}`) } : {};
 }
 
 export default function PublisherPage({ params }: PageProps<"/[locale]/publishers/[slug]">) {

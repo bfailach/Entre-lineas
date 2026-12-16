@@ -65,3 +65,29 @@ describe("text", () => {
     expect(isbn13CheckDigit("978030640615")).toBe("7");
   });
 });
+
+describe("client address", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  it("ignores headers a client can forge unless the host is known to set them", async () => {
+    const { clientIp } = await import("@/lib/client-ip");
+    delete process.env.VERCEL;
+    delete process.env.TRUST_CLOUDFLARE;
+    expect(clientIp(h({ "cf-connecting-ip": "6.6.6.6", "x-forwarded-for": "1.2.3.4, 10.0.0.1" }))).toBe("1.2.3.4");
+    expect(clientIp(h({ "x-real-ip": "6.6.6.6" }))).toBeNull();
+    process.env.TRUST_CLOUDFLARE = "true";
+    expect(clientIp(h({ "cf-connecting-ip": "5.5.5.5", "x-forwarded-for": "1.2.3.4" }))).toBe("5.5.5.5");
+    delete process.env.TRUST_CLOUDFLARE;
+  });
+});
+
+describe("password reset email", () => {
+  it("links to the reset page in the reader's language and escapes the name", async () => {
+    const { renderEmail } = await import("@/lib/email/templates");
+    const url = "https://example.test/api/auth/reset-password/abc?callbackURL=%2Fes%2Fsign-in%2Freset";
+    const es = renderEmail("password_reset", "es", { name: "Ana <b>", url });
+    expect(es.subject).toBe("Restablece tu contraseña de Entre líneas");
+    expect(es.html).toContain("Ana &lt;b&gt;");
+    expect(es.html).toContain(`href="${url}"`);
+    expect(renderEmail("password_reset", "en", { name: "Ana", url }).text).toContain(url);
+  });
+});

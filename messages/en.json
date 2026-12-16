@@ -256,7 +256,19 @@
     "point1": "✓ Passkeys: no password to steal",
     "point2": "✓ 2-step check on new devices",
     "point3": "✓ We never see your card number",
-    "point4": "✓ Download or delete your data any time"
+    "point4": "✓ Download or delete your data any time",
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotLead": "Enter the email on your account and we'll send you a link to choose a new password. The link works for one hour.",
+    "sendLink": "Send the link",
+    "linkSent": "If that email has an account, a link is on its way. Check your inbox and spam folder.",
+    "resetTitle": "Choose a new password",
+    "newPassword": "New password",
+    "savePassword": "Save the new password",
+    "resetDone": "Your password is changed, and you were signed out everywhere else. Sign in with the new one.",
+    "resetInvalid": "This link has expired or was already used. Ask for a new one.",
+    "askAgain": "Ask for a new link",
+    "backToSignIn": "Back to sign in"
   },
   "Account": {
     "title": "Your account",
@@ -302,6 +314,12 @@
     "title": "This page is not on our shelves",
     "lead": "The link may be old, or the book may have moved.",
     "back": "Back to the catalog"
+  },
+  "Error": {
+    "title": "Something went wrong on our side",
+    "lead": "The page didn't load. Try again; if it keeps happening, write to us from the help page.",
+    "retry": "Try again",
+    "help": "Go to help"
   },
   "Cart": {
     "title": "Your cart",
@@ -561,7 +579,12 @@
     "seeBook": "See the book",
     "payoutSubject": "We sent you {amount}",
     "payoutHeading": "Your payout is on its way",
-    "payoutLead": "Hello {seller}. We transferred {amount} for {count, plural, one {# order} other {# orders}} (reference {reference}). It usually reaches your account within one business day."
+    "payoutLead": "Hello {seller}. We transferred {amount} for {count, plural, one {# order} other {# orders}} (reference {reference}). It usually reaches your account within one business day.",
+    "resetSubject": "Reset your Entre líneas password",
+    "resetHeading": "Choose a new password",
+    "resetLead": "Hi {name}, someone asked to reset the password for your Entre líneas account. If it was you, use the button below within an hour.",
+    "resetButton": "Choose a new password",
+    "resetFooter": "If you didn't ask for this, ignore this email: your password stays the same."
   },
   "Saved": {
     "title": "Saved books",

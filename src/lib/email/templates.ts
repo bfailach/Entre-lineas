@@ -18,6 +18,8 @@ export type EmailPayloads = {
   seller_new_order: { sellerName: string; orderNumber: string; itemCount: number; panelUrl: string };
   price_alert: { name: string; title: string; priceMinor: number; currency: string; condition: string; sellerName: string; bookUrl: string };
   seller_payout: { sellerName: string; netMinor: number; currency: string; orders: string[]; reference: string; panelUrl: string };
+  /** Sent at once, never queued: the link carries a one-hour token that should not sit in the database. */
+  password_reset: { name: string; url: string };
 };
 export type EmailTemplate = keyof EmailPayloads;
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -111,6 +113,15 @@ export function renderEmail<T extends EmailTemplate>(template: T, locale: string
         subject: t("alertSubject", { title: p.title, price }),
         html: layout(loc, t("alertHeading"), `<p>${esc(lead)}</p><p style="font-size:12px">${esc(t("alertFooter"))}</p>`, { href: p.bookUrl, label: t("seeBook") }),
         text: `${lead}\n\n${p.bookUrl}\n\n${t("alertFooter")}`,
+      };
+    }
+    case "password_reset": {
+      const p = payload as EmailPayloads["password_reset"];
+      const lead = t("resetLead", { name: p.name });
+      return {
+        subject: t("resetSubject"),
+        html: layout(loc, t("resetHeading"), `<p>${esc(lead)}</p><p style="font-size:12px">${esc(t("resetFooter"))}</p>`, { href: p.url, label: t("resetButton") }),
+        text: `${lead}\n\n${p.url}\n\n${t("resetFooter")}`,
       };
     }
   }

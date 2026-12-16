@@ -17,6 +17,8 @@ async function send(to: string, mail: { subject: string; html: string; text: str
   if (!key || !from) {
     // No provider configured (development, CI): log instead of sending.
     console.info(`[email:dev] to=${to} subject=${JSON.stringify(mail.subject)}`);
+    // Locally, print the body too so links (password reset) can be followed.
+    if (process.env.NODE_ENV !== "production") console.info(mail.text);
     return "dev";
   }
   const res = await fetch("https://api.resend.com/emails", {
@@ -27,6 +29,11 @@ async function send(to: string, mail: { subject: string; html: string; text: str
   if (!res.ok) throw new Error(`Email provider responded ${res.status}`);
   const body = (await res.json()) as { id?: string };
   return body.id ?? "sent";
+}
+
+/** Renders and sends one email now, without the outbox. For messages that must not be stored. */
+export async function sendEmailNow<T extends EmailTemplate>(to: string, template: T, locale: string, payload: EmailPayloads[T]): Promise<void> {
+  await send(to, renderEmail(template, locale, payload));
 }
 
 /** Sends queued emails. Safe to run concurrently: rows are claimed with SKIP LOCKED. */

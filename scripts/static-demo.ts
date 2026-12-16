@@ -115,6 +115,8 @@ async function main() {
       }
       return ` ${attr}="${hrefFor(u)}${value.includes("#") ? value.slice(value.indexOf("#")) : ""}"`;
     });
+    // Responsive covers list local files in srcset: put them under the base path too.
+    out = out.replace(/\ssrcset="([^"]*)"/gi, (_all, list: string) => ` srcset="${list.replace(/(^|,\s*)\//g, `$1${BASE}/`)}"`);
     out = out.replace(/(<link[^>]*hrefLang="[^"]*"[^>]*href=")[^"]*"/gi, `$1#"`);
     const lang = from.pathname.startsWith("/es") ? "es" : "en";
     const banner =

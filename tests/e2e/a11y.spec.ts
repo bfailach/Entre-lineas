@@ -18,6 +18,9 @@ const pages = [
   ["help es", "/es/help"],
   ["catalog with a correction", "/en/books?q=wutherng+heights"],
   ["cart empty", "/es/cart"],
+  ["forgot password", "/es/sign-in/forgot"],
+  ["reset password, expired link", "/en/sign-in/reset?error=INVALID_TOKEN"],
+  ["not found", "/es/no-existe"],
 ];
 
 for (const [name, url] of pages) {

@@ -109,6 +109,7 @@ export async function completeTestPayment(form: FormData) {
   const user = await requireUser();
   const locale = await actionLocale();
   const paymentId = String(form.get("paymentId") ?? "");
+  if (!z.uuid().safeParse(paymentId).success) return redirect({ href: "/cart", locale });
   const decision = form.get("decision") === "approve" ? "approved" : "declined";
   const [pay] = await db.execute<{ id: string; amount: number; currency: string; number: string }>(sql`
     SELECT p.id, p.amount_minor::float8 AS amount, p.currency, o.number FROM payments p JOIN orders o ON o.id = p.order_id
