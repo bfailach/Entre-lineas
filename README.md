@@ -59,6 +59,16 @@ The assistant at `/help` works with no AI key: it recognizes order, shipping, re
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
 3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
 
+### Deploy on Vercel (testing setup)
+
+A free setup for trying the shop online: the app on Vercel (Hobby plan), Postgres on Neon (free plan, added from Vercel's Storage tab so it fills in `DATABASE_URL` and `DATABASE_URL_UNPOOLED`), and email through Resend (free plan). Payments stay on the practice provider.
+
+- Vercel runs `npm run vercel-build`: `scripts/deploy-db.ts` applies the migrations over the direct connection, then `next build`. With `SEED_DEMO_DATA=true` it also loads the sample books, but only while the catalog is empty.
+- Environment variables to set in Vercel: `BETTER_AUTH_SECRET`, `FIELD_ENCRYPTION_KEY`, `CRON_SECRET` (each `openssl rand -base64 32`), `BETTER_AUTH_URL` and `APP_URL` (the site's `https://…vercel.app` address), `PASSKEY_RP_ID` (that host name alone), `DATABASE_PREPARE=false`, `DATABASE_POOL_MAX=3`, `PAYMENTS_PROVIDER=test`, `ALLOW_TEST_PAYMENTS=true`, `SEED_DEMO_DATA=true`, `RESEND_API_KEY` and `EMAIL_FROM`.
+- Until a domain is verified in Resend, `EMAIL_FROM` must be `Entre líneas <onboarding@resend.dev>`, and Resend delivers only to the address that owns the Resend account.
+- Vercel's free plan runs its own cron once a day, so `.github/workflows/cron.yml` calls `/api/cron` every 5 minutes instead. It needs the repository variable `APP_URL` and the repository secret `CRON_SECRET` (same value as in Vercel).
+- Vercel's Hobby plan is for non-commercial use. Move to Pro (or another host) before taking real payments, and switch `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` with live keys then.
+
 ### Static demo on GitHub Pages
 
 `.github/workflows/pages.yml` publishes a browse-only copy of the shop to GitHub Pages on every push to `main` (and weekly). It seeds a throwaway database with the sample books, runs the app, and saves the public pages in both languages as plain HTML (`scripts/static-demo.ts`). Sign-in, the cart, checkout, filters and the assistant need the server, so the demo explains that instead; the header search works on the saved books. To try it locally against a running app: `npm run demo:static -- --base=/Entre-lineas`, then serve `demo-out/` under that path.
