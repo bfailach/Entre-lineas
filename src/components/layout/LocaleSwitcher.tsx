@@ -9,7 +9,7 @@ function Switch({ query, pathname }: { query: string; pathname: string }) {
   const t = useTranslations("Header");
   const locale = useLocale();
   return (
-    <div role="group" aria-label={t("language")} className="flex border border-current">
+    <div role="group" aria-label={t("language")} className="flex w-fit border border-current">
       {routing.locales.map((l, i) => (
         <Link
           key={l}
