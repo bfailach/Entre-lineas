@@ -24,5 +24,15 @@ jobs:
           APP_URL: ${{ vars.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::The repository secret CRON_SECRET is empty or missing. Add it under Settings > Secrets and variables > Actions > Secrets (not Variables)."
+            exit 1
+          fi
+          # Trim stray whitespace from copy-paste and any trailing slash on the address.
+          CRON_SECRET="$(printf '%s' "$CRON_SECRET" | tr -d '[:space:]')"
+          APP_URL="$(printf '%s' "$APP_URL" | tr -d '[:space:]')"
+          APP_URL="${APP_URL%/}"
+          # A short fingerprint (not the secret) to compare with the value in Vercel.
+          echo "Calling $APP_URL/api/cron with a key of ${#CRON_SECRET} characters, fingerprint $(printf '%s' "$CRON_SECRET" | sha256sum | cut -c1-8)"
           curl --fail-with-body --silent --show-error --max-time 60 \
             -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron"
