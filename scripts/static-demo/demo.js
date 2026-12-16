@@ -75,6 +75,24 @@
     input.addEventListener("input", function () { show(input.value); });
   }
 
+  // The promotion banner's countdown, ticking as it does in the full store.
+  var clock = document.querySelector("[data-ends-at]");
+  if (clock) {
+    var end = new Date(clock.getAttribute("data-ends-at")).getTime();
+    var sizes = { d: 86400000, h: 3600000, m: 60000, s: 1000 };
+    var tickTimer = function () {
+      var ms = end - Date.now(), left = Math.max(0, Math.floor(ms / 1000) * 1000);
+      ["d", "h", "m", "s"].forEach(function (u) {
+        var n = Math.floor(left / sizes[u]); left -= n * sizes[u];
+        var el = clock.querySelector('[data-part="' + u + '"]');
+        if (el) el.textContent = (n < 10 ? "0" : "") + n;
+      });
+      clock.classList.remove("invisible");
+      if (ms > 0) setTimeout(tickTimer, (ms % 1000) + 20);
+    };
+    tickTimer();
+  }
+
   document.addEventListener("submit", function (e) {
     e.preventDefault();
     if (e.target === form && input) { show(input.value); var first = list && list.querySelector("a"); if (first) first.focus(); return; }
