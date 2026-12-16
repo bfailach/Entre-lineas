@@ -256,7 +256,19 @@
     "point1": "✓ Llaves de acceso: no hay contraseña que robar",
     "point2": "✓ Verificación en 2 pasos en equipos nuevos",
     "point3": "✓ Nunca vemos el número de tu tarjeta",
-    "point4": "✓ Descarga o borra tus datos cuando quieras"
+    "point4": "✓ Descarga o borra tus datos cuando quieras",
+    "forgot": "¿Olvidaste tu contraseña?",
+    "forgotTitle": "Restablece tu contraseña",
+    "forgotLead": "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva. El enlace sirve durante una hora.",
+    "sendLink": "Enviar el enlace",
+    "linkSent": "Si ese correo tiene una cuenta, el enlace va en camino. Revisa tu bandeja de entrada y la carpeta de spam.",
+    "resetTitle": "Elige una contraseña nueva",
+    "newPassword": "Contraseña nueva",
+    "savePassword": "Guardar la contraseña nueva",
+    "resetDone": "Tu contraseña cambió y se cerró tu sesión en los demás dispositivos. Inicia sesión con la nueva.",
+    "resetInvalid": "Este enlace venció o ya se usó. Pide uno nuevo.",
+    "askAgain": "Pedir un enlace nuevo",
+    "backToSignIn": "Volver a iniciar sesión"
   },
   "Account": {
     "title": "Tu cuenta",
@@ -302,6 +314,12 @@
     "title": "Esta página no está en nuestros estantes",
     "lead": "El enlace puede ser antiguo o el libro cambió de lugar.",
     "back": "Volver al catálogo"
+  },
+  "Error": {
+    "title": "Algo salió mal de nuestro lado",
+    "lead": "La página no cargó. Inténtalo de nuevo; si sigue pasando, escríbenos desde la página de ayuda.",
+    "retry": "Intentar de nuevo",
+    "help": "Ir a la ayuda"
   },
   "Cart": {
     "title": "Tu carrito",
@@ -561,7 +579,12 @@
     "seeBook": "Ver el libro",
     "payoutSubject": "Te enviamos {amount}",
     "payoutHeading": "Tu pago va en camino",
-    "payoutLead": "Hola, {seller}. Transferimos {amount} por {count, plural, one {# pedido} other {# pedidos}} (referencia {reference}). Suele llegar a tu cuenta en un día hábil."
+    "payoutLead": "Hola, {seller}. Transferimos {amount} por {count, plural, one {# pedido} other {# pedidos}} (referencia {reference}). Suele llegar a tu cuenta en un día hábil.",
+    "resetSubject": "Restablece tu contraseña de Entre líneas",
+    "resetHeading": "Elige una contraseña nueva",
+    "resetLead": "Hola, {name}: alguien pidió restablecer la contraseña de tu cuenta de Entre líneas. Si fuiste tú, usa el botón de abajo antes de una hora.",
+    "resetButton": "Elegir una contraseña nueva",
+    "resetFooter": "Si no lo pediste, ignora este correo: tu contraseña sigue igual."
   },
   "Saved": {
     "title": "Libros guardados",

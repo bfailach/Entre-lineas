@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, FieldError, TextField } from "@/components/ui/Field";
 import { cx } from "@/components/ui/cx";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
 
 type Step = "form" | "totp" | "backup";
@@ -165,6 +165,11 @@ export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
           required
           hint={isIn ? undefined : t("passwordHint")}
         />
+        {isIn && (
+          <p className="-mt-2 text-xs">
+            <Link href="/sign-in/forgot" className="inline-flex min-h-11 items-center underline">{t("forgot")}</Link>
+          </p>
+        )}
         {!isIn && <Checkbox name="terms" label={t("accept")} required />}
         {error && <FieldError>{error}</FieldError>}
         <Button type="submit" variant="deep" disabled={busy} className="w-full">

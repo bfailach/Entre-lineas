@@ -18,6 +18,7 @@ import { ReaderTools, ReviewComposer } from "@/components/reader/ReaderTools";
 import { ReviewActions } from "@/components/reader/ReviewActions";
 import { Link } from "@/i18n/navigation";
 import { getBook, type BookDetail } from "@/lib/catalog/book";
+import { localeAlternates } from "@/lib/seo";
 import { getActivePromotions, type ActivePromotion } from "@/lib/catalog/queries";
 import { estimateArrival } from "@/lib/eta";
 import { formatMoney } from "@/lib/money";
@@ -26,14 +27,17 @@ import { bestPrice } from "@/lib/pricing";
 const BUYER_CITY = "Bogotá"; // until the buyer picks an address (phase 2)
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/books/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const book = await getBook(slug);
   if (!book) return {};
-  const locale = await getLocale();
   const authors = book.authors.filter((a) => a.role === "author").map((a) => inLocale(locale, a.name, a.nameEs)).join(", ");
+  const title = inLocale(locale, book.title, book.titleEs);
+  const description = (locale === "es" ? book.descriptionEs : book.descriptionEn) ?? undefined;
   return {
-    title: `${inLocale(locale, book.title, book.titleEs)} · ${authors}`,
-    description: (locale === "es" ? book.descriptionEs : book.descriptionEn) ?? undefined,
+    title: `${title} · ${authors}`,
+    description,
+    alternates: localeAlternates(locale, `/books/${slug}`),
+    openGraph: { type: "book", title, description, images: book.coverFrontUrl ? [{ url: book.coverFrontUrl, alt: title }] : undefined },
   };
 }
 

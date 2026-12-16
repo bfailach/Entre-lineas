@@ -28,6 +28,22 @@ export function allow(key: string, now = Date.now()): boolean {
 }
 
 /**
+ * The same limit kept in the database, so it holds across server instances
+ * (on Vercel every cold start has its own memory). Uses the rate_limits table
+ * that sign-in limits live in, under a "bot:" key.
+ */
+export async function allowShared(key: string, now = Date.now()): Promise<boolean> {
+  const k = `bot:${key}`;
+  const [row] = await db.execute<{ count: number }>(sql`
+    INSERT INTO rate_limits (id, key, count, last_request) VALUES (gen_random_uuid()::text, ${k}, 1, ${now})
+    ON CONFLICT (key) DO UPDATE SET
+      count = CASE WHEN rate_limits.last_request < ${now - WINDOW_MS} THEN 1 ELSE rate_limits.count + 1 END,
+      last_request = CASE WHEN rate_limits.last_request < ${now - WINDOW_MS} THEN ${now} ELSE rate_limits.last_request END
+    RETURNING count`);
+  return Number(row?.count ?? 0) <= PER_WINDOW;
+}
+
+/**
  * One turn with the reader assistant: stores the question and the answer on
  * the conversation (creating it on the first message) and returns the answer.
  */
@@ -59,7 +75,7 @@ export async function respond(opts: {
   if (turns >= MAX_TURNS) {
     limited = "turns";
     reply = await ruleReply("", ctx, { kind: "human" });
-  } else if (aiEnabled() && !allow(opts.clientKey)) {
+  } else if (aiEnabled() && !(allow(opts.clientKey) && (await allowShared(opts.clientKey)))) {
     limited = "rate";
     reply = await ruleReply(text, ctx);
   } else {

@@ -11,10 +11,11 @@ import { Link } from "@/i18n/navigation";
 import { parseCatalogParams, toQuery, type CatalogParams } from "@/lib/catalog/params";
 import { getActivePromotions, getCategories, searchCatalog, type ActivePromotion, type CatalogItem, type CatalogResult } from "@/lib/catalog/queries";
 import { didYouMean } from "@/lib/catalog/suggest";
+import { localeAlternates } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/books">): Promise<Metadata> {
   const t = await getTranslations("Catalog");
-  return { title: t("title") };
+  return { title: t("title"), alternates: localeAlternates((await params).locale, "/books") };
 }
 
 export default function CatalogPage({ searchParams }: PageProps<"/[locale]/books">) {
