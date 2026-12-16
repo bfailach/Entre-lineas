@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BookShelf } from "@/components/book/BookCard";
 import { Link } from "@/i18n/navigation";
 import { getAuthorPage } from "@/lib/catalog/book";
+import { inLocale } from "@/lib/catalog/localize";
 
 type Data = NonNullable<Awaited<ReturnType<typeof getAuthorPage>>>;
 
@@ -34,23 +35,24 @@ function AuthorView({ data: { author, books } }: { data: Data }) {
   const tc = useTranslations("Common");
   const locale = useLocale();
   const bio = locale === "es" ? author.bioEs : author.bioEn;
+  const name = inLocale(locale, author.name, author.nameEs);
   return (
     <>
       <nav aria-label={tc("breadcrumb")} className="text-xs tracking-[0.08em]">
-        <Link href="/">{tc("home")}</Link> / <span className="text-ink">{author.name}</span>
+        <Link href="/">{tc("home")}</Link> / <span className="text-ink">{name}</span>
       </nav>
       <header className="mt-5 grid gap-6 border-b-2 border-ink-blue pb-8 md:grid-cols-[auto_1fr] md:items-end">
         <div aria-hidden="true" className="halftone flex size-32 items-center justify-center bg-ink-blue text-4xl text-paper">
-          {author.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
+          {name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
         </div>
         <div>
-          <h1 className="text-[2.75rem] font-medium leading-none">{author.name}</h1>
+          <h1 className="text-[2.75rem] font-medium leading-none">{name}</h1>
           {author.bornYear && <p className="mt-2 text-xs uppercase tracking-[0.14em]">{t("born", { year: author.bornYear })}</p>}
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink">{bio ?? t("noBio")}</p>
         </div>
       </header>
       <section aria-labelledby="ab" className="mt-10">
-        <h2 id="ab" className="mb-5 text-[1.625rem] font-medium">{t("books", { name: author.name })}</h2>
+        <h2 id="ab" className="mb-5 text-[1.625rem] font-medium">{t("books", { name })}</h2>
         <BookShelf books={books} />
       </section>
     </>

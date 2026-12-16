@@ -44,7 +44,7 @@ async function Copies() {
         <ul className="mt-6 grid gap-4">
           {copies.map((c) => (
             <li key={c.copyId} className="grid grid-cols-[56px_1fr] items-center gap-4 border border-ink-blue bg-card p-4">
-              <Cover title={c.title} style={c.coverStyle} />
+              <Cover size="xs" title={c.title} style={c.coverStyle} imageUrl={c.coverFrontUrl} />
               <div className="text-sm">
                 <Link href={`/account/copies/${c.copyId}`} className="font-semibold">{c.title}</Link>
                 <p className="mt-1 text-xs">

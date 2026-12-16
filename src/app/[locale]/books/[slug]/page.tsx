@@ -8,6 +8,8 @@ import { BackCover } from "@/components/book/BackCover";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
 import { coverCredit } from "@/lib/catalog/covers";
+import { inLocale } from "@/lib/catalog/localize";
+import { Rating } from "@/components/book/Rating";
 import { FlipCover } from "@/components/book/FlipCover";
 import { OfferPicker, type OfferView } from "@/components/book/OfferPicker";
 import { ReaderTools, ReviewComposer } from "@/components/reader/ReaderTools";
@@ -26,9 +28,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/books/[s
   const book = await getBook(slug);
   if (!book) return {};
   const locale = await getLocale();
-  const authors = book.authors.filter((a) => a.role === "author").map((a) => a.name).join(", ");
+  const authors = book.authors.filter((a) => a.role === "author").map((a) => inLocale(locale, a.name, a.nameEs)).join(", ");
   return {
-    title: `${book.title} · ${authors}`,
+    title: `${inLocale(locale, book.title, book.titleEs)} · ${authors}`,
     description: (locale === "es" ? book.descriptionEs : book.descriptionEn) ?? undefined,
   };
 }
@@ -83,7 +85,9 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
   const t = useTranslations("Book");
   const tc = useTranslations("Common");
   const locale = useLocale();
-  const authors = book.authors.filter((a) => a.role === "author");
+  const authors = book.authors.filter((a) => a.role === "author").map((a) => ({ ...a, name: inLocale(locale, a.name, a.nameEs) }));
+  const title = inLocale(locale, book.title, book.titleEs);
+  const es = locale === "es";
   const art = book.coverFrontUrl ? coverCredit(book.slug) : null;
   const translators = book.authors.filter((a) => a.role === "translator");
   const category = book.categories[0];
@@ -96,7 +100,7 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Book",
-    name: book.title,
+    name: title,
     isbn: book.isbn13,
     author: authors.map((a) => ({ "@type": "Person", name: a.name })),
     publisher: book.publisher?.name,
@@ -109,9 +113,10 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
     <>
       {book.classification && <p className="text-xs uppercase tracking-[0.14em]">{book.classification}</p>}
       <h1 id="book-title" className="mt-2 text-[2.25rem] font-medium leading-[1.05] md:text-[2.75rem]">
-        {book.title}
+        {title}
       </h1>
       {book.subtitle && <p className="mt-1 text-lg text-ink">{book.subtitle}</p>}
+      {title !== book.title && <p className="mt-1 text-sm italic text-ink/80">{t("editionTitle", { title: book.title, language: ((l) => (es ? l.toLowerCase() : l))(tl.has(book.language) ? tl(book.language as "es") : book.language) })}</p>}
       <p className="mt-1.5 text-sm text-ink">
         {tc("by")}{" "}
         {authors.map((a, i) => (
@@ -128,13 +133,7 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
         )}
         {book.publishedOn && ` · ${book.publishedOn.slice(0, 4)}`}
       </p>
-      {book.ratingCount > 0 && (
-        <p className="mt-2.5 text-[0.8125rem] text-ink">
-          <span className="text-ink-blue" aria-hidden="true">{"★".repeat(Math.round(book.ratingAvg))}{"☆".repeat(5 - Math.round(book.ratingAvg))} </span>
-          <span className="sr-only">{tc("ratingAria", { rating: book.ratingAvg.toFixed(1), count: book.ratingCount })}</span>
-          <span aria-hidden="true">{book.ratingAvg.toFixed(1)} · {book.ratingCount.toLocaleString(locale === "es" ? "es-CO" : "en-US")}</span>
-        </p>
-      )}
+      <Rating avg={book.ratingAvg} count={book.ratingCount} size="md" className="mt-3" />
     </>
   );
 
@@ -177,19 +176,19 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
             <Link href={{ pathname: "/books", query: { cat: category.slug } }}>{locale === "es" ? category.nameEs : category.nameEn}</Link>
           </>
         )}{" "}
-        / <span className="text-ink">{book.title}</span>
+        / <span className="text-ink">{title}</span>
       </nav>
 
       <div className="mt-5 flex flex-wrap items-start gap-10">
         <section aria-label={t("cover")} className="min-w-[260px] flex-[0_1_360px]">
           <FlipCover
-            title={book.title}
-            front={<Cover size="lg" title={book.title} author={authors.map((a) => a.name).join(", ")} publisher={book.publisher?.name} style={book.coverStyle} imageUrl={book.coverFrontUrl} className="h-full shadow-none" />}
-            back={<BackCover text={book.backCoverText} quote={book.backCoverQuote} isbn13={book.isbn13} publisher={book.publisher} imageUrl={book.coverBackUrl} />}
+            title={title}
+            front={<Cover size="lg" title={title} author={authors.map((a) => a.name).join(", ")} publisher={book.publisher?.name} style={book.coverStyle} imageUrl={book.coverFrontUrl} className="h-full shadow-none" />}
+            back={<BackCover text={es ? (book.backCoverTextEs ?? book.backCoverText) : book.backCoverText} quote={es ? (book.backCoverQuoteEs ?? book.backCoverQuote) : book.backCoverQuote} isbn13={book.isbn13} publisher={book.publisher} imageUrl={book.coverBackUrl} />}
           />
           {art && (
             <p className="mt-2 text-center text-[0.6875rem] leading-snug text-ink">
-              {t("coverArt", { title: art.title, artist: art.artist, license: art.license })}{" "}
+              {t("coverArt", { title: art.title, artist: art.artist, license: es ? licenseEs(art.license) : art.license })}{" "}
               <a href={art.source} className="underline" rel="noopener noreferrer">
                 {t("coverArtSource")}
               </a>
@@ -211,7 +210,25 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
       {book.offers.length > 0 && (
         <section aria-labelledby="offers" className="mt-14">
           <h2 id="offers" className="mb-3.5 text-[1.625rem] font-medium">{t("allOffers", { count: offers.length })}</h2>
-          <div className="overflow-x-auto">
+          <ul className="grid gap-3 sm:hidden">
+            {offers.map((o, i) => {
+              const raw = book.offers[i]!;
+              const notes = raw.notes > 0 ? t("readersNotes", { readers: raw.readers, notes: raw.notes }) : o.extras.join(" · ");
+              return (
+                <li key={o.id} className="border border-ink-blue bg-paper p-3.5 text-[0.8125rem] text-ink">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <b className="font-medium text-ink-blue">{o.sellerName}</b>
+                    <span className="text-base font-semibold text-ink-blue">{o.price}</span>
+                  </div>
+                  <p className="mt-0.5 text-[0.6875rem] text-ink-blue">{o.sellerKind} · ★ {o.sellerRating}</p>
+                  <p className="mt-2">{o.kindLabel} · {o.conditionLabel}</p>
+                  {notes && <p className="mt-0.5 text-xs">{notes}</p>}
+                  <p className="mt-1.5 text-xs">{t("colArrives")}: {o.etaRange}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full border-separate border-spacing-0 border border-ink-blue bg-paper text-[0.8125rem] text-ink">
               <thead>
                 <tr className="text-left text-[0.6875rem] uppercase tracking-[0.12em] text-ink-blue">
@@ -328,12 +345,20 @@ function BookView({ book, offers }: { book: BookDetail; offers: OfferView[] }) {
         <section aria-labelledby="more" className="mt-14 border-t border-dashed border-ink-blue pt-8">
           <h2 id="more" className="mb-5 text-[1.625rem] font-medium">{t("moreBy", { author: authors[0].name })}</h2>
           <BookShelf
-            books={book.moreByAuthor.map((m) => ({ ...m, authors: authors[0]!.name, coverFrontUrl: null, ratingAvg: 0, hasUsed: false, readers: 0 }))}
+            books={book.moreByAuthor}
           />
         </section>
       )}
     </>
   );
+}
+
+/** Cover-art licences are stored in English, as the museums give them. */
+function licenseEs(license: string) {
+  return license
+    .replace(/^Public domain/i, "Dominio público")
+    .replace("The Metropolitan Museum of Art", "Museo Metropolitano de Arte de Nueva York")
+    .replace("Art Institute of Chicago", "Instituto de Arte de Chicago");
 }
 
 function BookFallback() {

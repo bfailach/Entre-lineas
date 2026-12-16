@@ -15,23 +15,24 @@ export async function SiteHeader() {
   const locale = await getLocale();
   const [promo] = await getActivePromotions();
   const navLink = "text-paper no-underline hover:text-sky hover:underline";
-  const cartClass = "border border-ink-blue bg-ink-blue px-3 py-2 text-paper no-underline hover:bg-deep hover:text-paper";
+  // Phones reach the cart from the tab bar, so the header keeps it for wider screens.
+  const cartClass = "hidden md:inline-block border border-ink-blue bg-ink-blue px-3 py-2 text-paper no-underline hover:bg-deep hover:text-paper";
 
   return (
     <>
       {promo && (
         <aside
           aria-label={t("promoBanner")}
-          className="on-dark flex flex-wrap items-center justify-center gap-x-6 gap-y-2 bg-sale px-6 py-2 text-xs uppercase tracking-[0.12em] text-paper"
+          className="on-dark flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-sale px-4 py-1.5 text-center text-[0.625rem] uppercase tracking-[0.08em] text-paper md:gap-x-6 md:px-6 md:py-2 md:text-xs md:tracking-[0.12em]"
         >
           <span>{(locale === "es" ? promo.bannerEs : promo.bannerEn) ?? (locale === "es" ? promo.nameEs : promo.nameEn)}</span>
           <Countdown endsAt={promo.endsAt.toISOString()} />
         </aside>
       )}
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-hairline px-4 py-4 md:px-8">
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-hairline px-4 py-3 md:gap-y-4 md:px-8 md:py-4">
         <Link href="/" className="flex items-center gap-2.5 no-underline" aria-label={`Entre líneas, ${tc("home")}`}>
           <LogoMark />
-          <span className="text-lg font-semibold tracking-[0.06em]">ENTRE LÍNEAS</span>
+          <span className="text-base font-semibold tracking-[0.06em] md:text-lg">ENTRE LÍNEAS</span>
         </Link>
         <p className="hidden text-[0.6875rem] uppercase leading-snug tracking-[0.1em] lg:block">
           <span className="text-ink">{t("deliverTo")}</span>
@@ -66,7 +67,8 @@ export async function SiteHeader() {
           </Suspense>
         </nav>
       </header>
-      <nav aria-label={t("categories")} className="on-dark flex flex-wrap gap-x-5 gap-y-1.5 bg-deep px-4 py-2.5 text-xs uppercase tracking-[0.1em] md:px-8">
+      {/* One line on phones, scrolling sideways if it must, instead of two rows. */}
+      <nav aria-label={t("categories")} className="on-dark flex gap-x-4 overflow-x-auto whitespace-nowrap bg-deep px-4 py-2 text-[0.6875rem] uppercase tracking-[0.08em] [scrollbar-width:none] md:flex-wrap md:gap-x-5 md:gap-y-1.5 md:overflow-visible md:py-2.5 md:text-xs md:tracking-[0.1em] md:px-8">
         <Link href="/books" className={navLink}>
           ☰ {t("allBooks")}
         </Link>

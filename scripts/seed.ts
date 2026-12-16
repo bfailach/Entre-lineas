@@ -14,6 +14,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "../src/db/schema";
 import { coverFor } from "../src/lib/catalog/covers";
+import { authorNamesEs, editionsEs } from "../src/lib/catalog/classics-es";
 import { foldText, isbn13CheckDigit, slugify } from "../src/lib/text";
 
 if (process.env.NODE_ENV === "production") {
@@ -74,7 +75,7 @@ async function main() {
 
   /* Authors and translators: real people, short factual notes. */
   const author = async (name: string, country: string, bornYear: number | null, bioEn: string, bioEs: string) =>
-    (await db.insert(s.authors).values({ name, slug: slugify(name), country, bornYear, bioEn, bioEs }).returning())[0]!;
+    (await db.insert(s.authors).values({ name, nameEs: authorNamesEs[slugify(name)], slug: slugify(name), country, bornYear, bioEn, bioEs }).returning())[0]!;
   const A = {
     plato: await author("Plato", "GR", null, "Athenian philosopher (c. 428–348 BC), student of Socrates and teacher of Aristotle. He founded the Academy and wrote his philosophy as dialogues.", "Filósofo ateniense (c. 428–348 a. C.), discípulo de Sócrates y maestro de Aristóteles. Fundó la Academia y escribió su filosofía en forma de diálogos."),
     homer: await author("Homer", "GR", null, "The ancient Greek poet to whom the Iliad and the Odyssey are attributed, probably composed in the 8th century BC.", "El poeta griego antiguo al que se atribuyen la Ilíada y la Odisea, compuestas probablemente en el siglo VIII a. C."),
@@ -207,7 +208,8 @@ async function main() {
     );
     await db.insert(s.workCategories).values(b.cats.map((c) => ({ workId: w!.id, categoryId: c.id })));
     const slug = slugify(b.title);
-    const authorNames = b.authors.map((a) => a.name).join(" ");
+    const es = editionsEs[slug] ?? {};
+    const authorNames = b.authors.map((a) => [a.name, a.nameEs].filter(Boolean).join(" ")).join(" ");
     const isbn = nextIsbn();
     const [e] = await db
       .insert(s.editions)
@@ -217,6 +219,7 @@ async function main() {
         isbn13: isbn,
         slug,
         title: b.title,
+        titleEs: es.title,
         language: b.lang ?? "es",
         format: b.format ?? "paperback",
         pages: b.pages,
@@ -225,10 +228,12 @@ async function main() {
         coverFrontUrl: coverFor(slug),
         backCoverText: b.back ?? (b.lang === "en" ? b.descEn : b.descEs),
         backCoverQuote: b.quote,
+        backCoverTextEs: b.lang === "en" ? (es.back ?? (b.back ? null : b.descEs)) : null,
+        backCoverQuoteEs: es.quote,
         classification: `${b.ddc} ${b.authors[0]!.name.split(" ").pop()!.slice(0, 3).toUpperCase()}`,
         ratingAvg: b.rating[0],
         ratingCount: b.rating[1],
-        searchText: foldText(`${b.title} ${authorNames} ${b.publisher.name} ${isbn}`),
+        searchText: foldText(`${b.title} ${authorNames} ${b.publisher.name} ${isbn} ${es.title ?? ""}`),
       })
       .returning();
     editionsBySlug[slug] = { id: e!.id, workId: w!.id };

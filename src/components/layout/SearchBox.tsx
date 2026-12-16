@@ -5,8 +5,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 
 type Suggestions = {
-  books: { slug: string; title: string; authors: string | null }[];
-  authors: { slug: string; name: string }[];
+  books: { slug: string; title: string; titleEs?: string | null; authors: string | null; authorsEs?: string | null }[];
+  authors: { slug: string; name: string; nameEs?: string | null }[];
   publishers: { slug: string; name: string }[];
 };
 type Option = { id: string; href: string; label: string; detail?: string; group: "books" | "authors" | "publishers" };
@@ -49,12 +49,13 @@ export function SearchBox({ placeholder, label }: { placeholder: string; label: 
   }, [q]);
 
   const term = q.trim();
+  const es = locale === "es";
   const options: Option[] =
     term.length < 2 || !data
       ? []
       : [
-          ...data.books.map((b, i) => ({ id: `${baseId}-b${i}`, href: `/books/${b.slug}`, label: b.title, detail: b.authors ?? undefined, group: "books" as const })),
-          ...data.authors.map((a, i) => ({ id: `${baseId}-a${i}`, href: `/authors/${a.slug}`, label: a.name, group: "authors" as const })),
+          ...data.books.map((b, i) => ({ id: `${baseId}-b${i}`, href: `/books/${b.slug}`, label: (es && b.titleEs) || b.title, detail: ((es && b.authorsEs) || b.authors) ?? undefined, group: "books" as const })),
+          ...data.authors.map((a, i) => ({ id: `${baseId}-a${i}`, href: `/authors/${a.slug}`, label: (es && a.nameEs) || a.name, group: "authors" as const })),
           ...data.publishers.map((p, i) => ({ id: `${baseId}-p${i}`, href: `/publishers/${p.slug}`, label: p.name, group: "publishers" as const })),
         ];
   const expanded = open && options.length > 0;

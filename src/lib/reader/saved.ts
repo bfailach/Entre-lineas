@@ -75,8 +75,10 @@ export type SavedBook = {
   editionId: string;
   slug: string;
   title: string;
+  titleEs: string | null;
   author: string | null;
   coverStyle: CoverStyle;
+  coverFrontUrl: string | null;
   minNewMinor: number | null;
   minUsedMinor: number | null;
   withNotes: boolean;
@@ -89,8 +91,8 @@ export async function listItems(listId: string, ownerId: string | null): Promise
     SELECT sl.name, split_part(u.name, ' ', 1) AS owner_name FROM saved_lists sl JOIN users u ON u.id = sl.user_id
     WHERE sl.id = ${listId} AND (${ownerId}::text IS NULL AND sl.is_public OR sl.user_id = ${ownerId})`);
   if (!list) return null;
-  const rows = await db.execute<{ edition_id: string; slug: string; title: string; author: string | null; cover_style: CoverStyle; min_new: number | null; min_used: number | null; with_notes: boolean; added_at: string }>(sql`
-    SELECT e.id AS edition_id, e.slug, e.title, e.cover_style,
+  const rows = await db.execute<{ edition_id: string; slug: string; title: string; title_es: string | null; cover_front_url: string | null; author: string | null; cover_style: CoverStyle; min_new: number | null; min_used: number | null; with_notes: boolean; added_at: string }>(sql`
+    SELECT e.id AS edition_id, e.slug, e.title, e.title_es, e.cover_front_url, e.cover_style,
       (SELECT a.name FROM work_authors wa JOIN authors a ON a.id = wa.author_id WHERE wa.work_id = e.work_id AND wa.role = 'author' ORDER BY wa.position LIMIT 1) AS author,
       (SELECT min(price_minor)::float8 FROM listings WHERE edition_id = e.id AND status = 'active' AND stock > 0 AND condition = 'new') AS min_new,
       (SELECT min(price_minor)::float8 FROM listings WHERE edition_id = e.id AND status = 'active' AND stock > 0 AND condition <> 'new') AS min_used,
@@ -106,8 +108,10 @@ export async function listItems(listId: string, ownerId: string | null): Promise
       editionId: r.edition_id,
       slug: r.slug,
       title: r.title,
+      titleEs: r.title_es,
       author: r.author,
       coverStyle: r.cover_style,
+      coverFrontUrl: r.cover_front_url,
       minNewMinor: r.min_new === null ? null : Number(r.min_new),
       minUsedMinor: r.min_used === null ? null : Number(r.min_used),
       withNotes: r.with_notes,

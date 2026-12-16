@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { Stamp } from "@/components/ui/Stamp";
+import { Stamp, stampLook } from "@/components/ui/Stamp";
 import { Link, redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { readerCard } from "@/lib/reader/stamps";
@@ -70,13 +70,13 @@ async function Card() {
         <ul className="mt-5 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
           {earned.map((s, i) => (
             <li key={s.id} className="flex flex-col items-center gap-2 text-center text-xs">
-              <Stamp rotate={i % 2 ? 6 : -6} size={96} className="bg-paper px-2">{label(s)}</Stamp>
+              <Stamp rotate={i % 2 ? 6 : -6} size={104} {...stampLook(s.code, s.kind)} ring={`${fmt.format(new Date(s.earnedAt!)).toUpperCase()} ✦ ENTRE LÍNEAS ✦`}>{label(s)}</Stamp>
               <span>{t("earnedOn", { date: fmt.format(new Date(s.earnedAt!)) })}</span>
             </li>
           ))}
           {waiting.map((s) => (
             <li key={s.id} className="flex flex-col items-center gap-2 text-center text-xs">
-              <Stamp dashed size={96} className="px-2 opacity-80">{label(s)}</Stamp>
+              <Stamp dashed size={104} {...stampLook(s.code, s.kind)}>{label(s)}</Stamp>
               <span>{t.has(`how.${s.code}` as "how.WELCOME-26") ? t(`how.${s.code}` as "how.WELCOME-26") : ""}</span>
             </li>
           ))}

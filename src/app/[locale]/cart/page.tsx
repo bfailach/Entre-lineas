@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { MergeGuestCart } from "@/components/commerce/MergeGuestCart";
 import { getCartQuote, MAX_QTY, readGuestCart } from "@/lib/commerce/cart";
+import { inLocale } from "@/lib/catalog/localize";
 import { formatMoney } from "@/lib/money";
 import { removeCartLine, updateCartLine } from "./actions";
 
@@ -56,11 +57,13 @@ async function Cart() {
                   {t("packageFrom", { seller: pkg.sellerName, city: pkg.sellerCity })}
                 </h2>
                 <ul>
-                  {pkg.lines.map((l) => (
+                  {pkg.lines.map((l) => {
+                    const title = inLocale(locale, l.title, l.titleEs);
+                    return (
                     <li key={l.listingId} className="grid grid-cols-[56px_1fr] gap-4 border-b border-hairline p-4 last:border-b-0 sm:grid-cols-[64px_1fr_auto]">
-                      <Cover title={l.title} style={l.coverStyle as CoverStyle} />
+                      <Cover size="xs" title={title} style={l.coverStyle as CoverStyle} imageUrl={l.coverFrontUrl} />
                       <div className="min-w-0">
-                        <Link href={`/books/${l.editionSlug}`} className="font-medium">{l.title}</Link>
+                        <Link href={`/books/${l.editionSlug}`} className="font-medium">{title}</Link>
                         <p className="text-xs text-ink">{tc(l.condition as "new")}</p>
                         {!l.available ? (
                           <p className="mt-1 border-l-[3px] border-stamp pl-2 text-xs text-stamp">{t("unavailable")}</p>
@@ -75,7 +78,7 @@ async function Cart() {
                             <input type="hidden" name="listingId" value={l.listingId} />
                             <label className="text-[0.6875rem] uppercase tracking-[0.14em] text-ink-blue">
                               {t("qty")}
-                              <select name="qty" defaultValue={l.qty} className="mt-1 block min-h-11 border border-ink-blue bg-paper px-2 text-sm text-ink" aria-label={t("qtyFor", { title: l.title })}>
+                              <select name="qty" defaultValue={l.qty} className="mt-1 block min-h-11 border border-ink-blue bg-paper px-2 text-sm text-ink" aria-label={t("qtyFor", { title })}>
                                 {Array.from({ length: Math.max(1, Math.min(MAX_QTY, l.condition === "new" ? Math.max(l.stock, l.qty) : 1)) }, (_, i) => (
                                   <option key={i + 1} value={i + 1}>{i + 1}</option>
                                 ))}
@@ -87,7 +90,7 @@ async function Cart() {
                           </form>
                           <form action={removeCartLine}>
                             <input type="hidden" name="listingId" value={l.listingId} />
-                            <button type="submit" className="min-h-11 px-2 text-xs uppercase tracking-[0.1em] text-stamp underline" aria-label={t("removeTitle", { title: l.title })}>
+                            <button type="submit" className="min-h-11 px-2 text-xs uppercase tracking-[0.1em] text-stamp underline" aria-label={t("removeTitle", { title })}>
                               {t("remove")}
                             </button>
                           </form>
@@ -103,7 +106,8 @@ async function Cart() {
                         )}
                       </p>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </section>
             ))}

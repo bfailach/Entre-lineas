@@ -4,12 +4,12 @@ import { db } from "@/db";
 import type { CoverStyle } from "@/components/book/palette";
 import { needsModeration } from "./reviews";
 
-export type OwnedCopy = { copyId: string; slug: string; title: string; coverStyle: CoverStyle; readers: number; notes: number; mine: number; since: string };
+export type OwnedCopy = { copyId: string; slug: string; title: string; coverStyle: CoverStyle; coverFrontUrl: string | null; readers: number; notes: number; mine: number; since: string };
 
 /** Used copies this reader owns. Each one carries the notes of everyone who had it before. */
 export async function ownedCopies(userId: string): Promise<OwnedCopy[]> {
-  const rows = await db.execute<{ copy_id: string; slug: string; title: string; cover_style: CoverStyle; readers: number; notes: number; mine: number; since: string }>(sql`
-    SELECT c.id AS copy_id, e.slug, e.title, e.cover_style,
+  const rows = await db.execute<{ copy_id: string; slug: string; title: string; cover_style: CoverStyle; cover_front_url: string | null; readers: number; notes: number; mine: number; since: string }>(sql`
+    SELECT c.id AS copy_id, e.slug, e.title, e.cover_style, e.cover_front_url,
       COUNT(DISTINCT mn.reader_seq) FILTER (WHERE mn.moderation_status = 'approved')::int AS readers,
       COUNT(mn.id) FILTER (WHERE mn.moderation_status = 'approved')::int AS notes,
       COUNT(mn.id) FILTER (WHERE mn.writer_user_id = ${userId})::int AS mine,
@@ -22,7 +22,7 @@ export async function ownedCopies(userId: string): Promise<OwnedCopy[]> {
     LEFT JOIN orders o ON o.id = op.order_id AND o.user_id = ${userId}
     WHERE c.owner_user_id = ${userId}
     GROUP BY c.id, e.id ORDER BY since DESC`);
-  return rows.map((r) => ({ copyId: r.copy_id, slug: r.slug, title: r.title, coverStyle: r.cover_style, readers: r.readers, notes: r.notes, mine: r.mine, since: r.since }));
+  return rows.map((r) => ({ copyId: r.copy_id, slug: r.slug, title: r.title, coverStyle: r.cover_style, coverFrontUrl: r.cover_front_url, readers: r.readers, notes: r.notes, mine: r.mine, since: r.since }));
 }
 
 export type CopyNote = { id: string; page: number | null; readerSeq: number; body: string; writtenYear: number | null; mine: boolean; status: string };

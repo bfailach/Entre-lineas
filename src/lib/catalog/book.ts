@@ -29,6 +29,7 @@ export type BookDetail = {
   id: string;
   slug: string;
   title: string;
+  titleEs: string | null;
   subtitle: string | null;
   isbn13: string;
   language: string;
@@ -40,6 +41,8 @@ export type BookDetail = {
   coverBackUrl: string | null;
   backCoverText: string | null;
   backCoverQuote: string | null;
+  backCoverTextEs: string | null;
+  backCoverQuoteEs: string | null;
   classification: string | null;
   ratingAvg: number;
   ratingCount: number;
@@ -47,7 +50,7 @@ export type BookDetail = {
   descriptionEs: string | null;
   workId: string;
   publisher: { name: string; slug: string; city: string | null } | null;
-  authors: { id: string; name: string; slug: string; role: string }[];
+  authors: { id: string; name: string; nameEs: string | null; slug: string; role: string }[];
   categories: { slug: string; nameEn: string; nameEs: string }[];
   offers: BookOffer[];
   marginalia: { listingId: string; sellerName: string; total: number; preview: MarginNote[] } | null;
@@ -65,7 +68,7 @@ export type BookDetail = {
       createdAt: string;
     }[];
   };
-  moreByAuthor: { slug: string; title: string; coverStyle: CoverStyle; publisher: string | null; minPriceMinor: number | null }[];
+  moreByAuthor: EditionCard[];
 };
 
 export async function getBook(slug: string): Promise<BookDetail | null> {
@@ -77,6 +80,7 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
     id: string;
     slug: string;
     title: string;
+    title_es: string | null;
     subtitle: string | null;
     isbn13: string;
     language: string;
@@ -88,6 +92,8 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
     cover_back_url: string | null;
     back_cover_text: string | null;
     back_cover_quote: string | null;
+    back_cover_text_es: string | null;
+    back_cover_quote_es: string | null;
     classification: string | null;
     rating_avg: number;
     rating_count: number;
@@ -98,9 +104,9 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
     publisher_slug: string | null;
     publisher_city: string | null;
   }>(sql`
-    SELECT e.id, e.slug, e.title, e.subtitle, e.isbn13, e.language, e.format, e.pages,
+    SELECT e.id, e.slug, e.title, e.title_es, e.subtitle, e.isbn13, e.language, e.format, e.pages,
       e.published_on::text AS published_on, e.cover_style, e.cover_front_url, e.cover_back_url,
-      e.back_cover_text, e.back_cover_quote, e.classification,
+      e.back_cover_text, e.back_cover_quote, e.back_cover_text_es, e.back_cover_quote_es, e.classification,
       e.rating_avg::float8 AS rating_avg, e.rating_count, e.work_id,
       w.description_en, w.description_es,
       p.name AS publisher_name, p.slug AS publisher_slug, p.city AS publisher_city
@@ -112,8 +118,8 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
   if (!e) return null;
 
   const [authors, categories, offers, histogram, latest] = await Promise.all([
-    db.execute<{ id: string; name: string; slug: string; role: string }>(sql`
-      SELECT a.id, a.name, a.slug, wa.role FROM work_authors wa JOIN authors a ON a.id = wa.author_id
+    db.execute<{ id: string; name: string; name_es: string | null; slug: string; role: string }>(sql`
+      SELECT a.id, a.name, a.name_es, a.slug, wa.role FROM work_authors wa JOIN authors a ON a.id = wa.author_id
       WHERE wa.work_id = ${e.work_id} ORDER BY wa.role, wa.position`),
     db.execute<{ slug: string; name_en: string; name_es: string }>(sql`
       SELECT c.slug, c.name_en, c.name_es FROM work_categories wc JOIN categories c ON c.id = wc.category_id
@@ -192,19 +198,18 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
 
   const firstAuthor = authors.find((a) => a.role === "author");
   const moreByAuthor = firstAuthor
-    ? await db.execute<{ slug: string; title: string; cover_style: CoverStyle; publisher: string | null; min_price: number | null }>(sql`
-        SELECT DISTINCT ON (e2.work_id) e2.slug, e2.title, e2.cover_style, p.name AS publisher,
-          (SELECT min(l.price_minor)::float8 FROM listings l WHERE l.edition_id = e2.id AND l.status = 'active' AND l.stock > 0) AS min_price
-        FROM work_authors wa JOIN editions e2 ON e2.work_id = wa.work_id
-        LEFT JOIN publishers p ON p.id = e2.publisher_id
-        WHERE wa.author_id = ${firstAuthor.id} AND e2.work_id <> ${e.work_id}
-        ORDER BY e2.work_id, e2.rating_count DESC LIMIT 6`)
+    ? await editionCards(
+        sql`e.id IN (SELECT DISTINCT ON (e2.work_id) e2.id FROM work_authors wa JOIN editions e2 ON e2.work_id = wa.work_id
+          WHERE wa.author_id = ${firstAuthor.id} AND e2.work_id <> ${e.work_id} ORDER BY e2.work_id, e2.rating_count DESC)`,
+        6,
+      )
     : [];
 
   return {
     id: e.id,
     slug: e.slug,
     title: e.title,
+    titleEs: e.title_es,
     subtitle: e.subtitle,
     isbn13: e.isbn13,
     language: e.language,
@@ -216,6 +221,8 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
     coverBackUrl: e.cover_back_url,
     backCoverText: e.back_cover_text,
     backCoverQuote: e.back_cover_quote,
+    backCoverTextEs: e.back_cover_text_es,
+    backCoverQuoteEs: e.back_cover_quote_es,
     classification: e.classification,
     ratingAvg: e.rating_avg,
     ratingCount: e.rating_count,
@@ -223,7 +230,7 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
     descriptionEs: e.description_es,
     workId: e.work_id,
     publisher: e.publisher_name ? { name: e.publisher_name, slug: e.publisher_slug!, city: e.publisher_city } : null,
-    authors: [...authors],
+    authors: authors.map((a) => ({ id: a.id, name: a.name, nameEs: a.name_es, slug: a.slug, role: a.role })),
     categories: categories.map((c) => ({ slug: c.slug, nameEn: c.name_en, nameEs: c.name_es })),
     offers: offers.map((o) => ({
       id: o.id,
@@ -258,13 +265,7 @@ export async function getBook(slug: string): Promise<BookDetail | null> {
         createdAt: r.created_at,
       })),
     },
-    moreByAuthor: moreByAuthor.map((m) => ({
-      slug: m.slug,
-      title: m.title,
-      coverStyle: m.cover_style,
-      publisher: m.publisher,
-      minPriceMinor: m.min_price,
-    })),
+    moreByAuthor,
   };
 }
 
@@ -292,12 +293,15 @@ export type EditionCard = {
   workId?: string;
   slug: string;
   title: string;
+  titleEs: string | null;
   authors: string | null;
+  authorsEs: string | null;
   publisher: string | null;
   coverStyle: CoverStyle;
   coverFrontUrl: string | null;
   minPriceMinor: number | null;
   ratingAvg: number;
+  ratingCount: number;
   hasUsed: boolean;
   readers: number;
 };
@@ -308,18 +312,24 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
     work_id: string;
     slug: string;
     title: string;
+    title_es: string | null;
     authors: string | null;
+    authors_es: string | null;
     publisher: string | null;
     cover_style: CoverStyle;
     cover_front_url: string | null;
     min_price: number | null;
     rating_avg: number;
+    rating_count: number;
     has_used: boolean | null;
     readers: number;
   }>(sql`
-    SELECT e.work_id, e.slug, e.title, e.cover_style, e.cover_front_url, e.rating_avg::float8 AS rating_avg, p.name AS publisher,
+    SELECT e.work_id, e.slug, e.title, e.title_es, e.cover_style, e.cover_front_url,
+      e.rating_avg::float8 AS rating_avg, e.rating_count, p.name AS publisher,
       (SELECT string_agg(a.name, ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
         WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
+      (SELECT string_agg(COALESCE(a.name_es, a.name), ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
+        WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors_es,
       o.min_price, o.has_used, COALESCE(o.readers, 0)::int AS readers
     FROM editions e
     LEFT JOIN publishers p ON p.id = e.publisher_id
@@ -338,12 +348,15 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
     workId: r.work_id,
     slug: r.slug,
     title: r.title,
+    titleEs: r.title_es,
     authors: r.authors,
+    authorsEs: r.authors_es,
     publisher: r.publisher,
     coverStyle: r.cover_style,
     coverFrontUrl: r.cover_front_url,
     minPriceMinor: r.min_price,
     ratingAvg: r.rating_avg,
+    ratingCount: r.rating_count,
     hasUsed: !!r.has_used,
     readers: r.readers,
   }));
