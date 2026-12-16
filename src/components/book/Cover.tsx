@@ -2,6 +2,20 @@ import { cx } from "@/components/ui/cx";
 import { coverColors, type CoverStyle } from "./palette";
 
 /**
+ * Grids and shelves show covers a few hundred pixels wide, so they offer the
+ * 300px WebP made by scripts/cover-thumbs.ts and let the browser pick; the
+ * 600px original stays for the book page and sharp screens.
+ */
+function smallCover(url: string, size: "xs" | "sm") {
+  const m = url.match(/^\/covers\/([^/]+)\.jpg$/);
+  if (!m) return {};
+  return {
+    srcSet: `/covers/sm/${m[1]}.webp 300w, ${url} 600w`,
+    sizes: size === "xs" ? "80px" : "(min-width: 1024px) 200px, 45vw",
+  };
+}
+
+/**
  * Covers show public-domain art with a title band when we have it, and are
  * drawn from the palette otherwise.
  * Decorative by default: the title is always in text next to it.
@@ -43,7 +57,15 @@ export function Cover({
       >
         {/* Local files in public/covers; a plain img keeps CSP simple. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover" loading="lazy" />
+        <img
+          src={imageUrl}
+          {...(size === "lg" ? {} : smallCover(imageUrl, size))}
+          alt=""
+          draggable={false}
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+          loading="lazy"
+        />
         {size === "xs" ? (
           <span className="relative mt-auto block h-[14%] border-t-2" style={{ backgroundColor: c.bg, borderColor: c.fg }} />
         ) : (

@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
+import { localeAlternates } from "@/lib/seo";
 import { Suspense } from "react";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
@@ -8,6 +10,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Stamp } from "@/components/ui/Stamp";
 import { Link } from "@/i18n/navigation";
 import { getHomeShelves } from "@/lib/catalog/book";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  return { alternates: localeAlternates((await params).locale, "") };
+}
 
 export default function HomePage() {
   return <Home />;

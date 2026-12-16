@@ -2,6 +2,7 @@
   "name": "entre-lineas",
   "version": "0.1.0",
   "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,8 +16,8 @@
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "seller:grant": "tsx --env-file-if-exists=.env.local scripts/grant-seller.ts",
-    "admin:grant": "tsx --env-file-if-exists=.env.local scripts/grant-admin.ts",
+    "seller:grant": "tsx --env-file-if-exists=.env.local scripts/grant-seller.mts",
+    "admin:grant": "tsx --env-file-if-exists=.env.local scripts/grant-admin.mts",
     "demo:static": "tsx scripts/static-demo.ts"
   },
   "dependencies": {
