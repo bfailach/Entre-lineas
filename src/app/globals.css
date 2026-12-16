@@ -142,12 +142,64 @@ a:hover {
 }
 
 /* Stack view spines slide out on hover / focus. */
-.spine {
-  transition: transform 200ms ease;
+/* A book in 3D for the catalog grid: front cover out, page edges right and top. */
+.book3d {
+  perspective: 1800px;
+  padding: calc(var(--book-depth) + 4px) calc(var(--book-depth) + 6px) 12px 4px;
 }
-.spine:hover,
-.spine:focus-visible {
-  transform: translateX(16px);
+.book3d-body {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  transform: rotateX(-18deg) rotateY(-30deg);
+  transition: transform 300ms ease;
+}
+.book3d-body > * {
+  position: absolute;
+  backface-visibility: hidden;
+}
+.book3d-front {
+  inset: 0;
+  transform: translateZ(calc(var(--book-depth) / 2));
+  box-shadow: inset 4px 0 6px -3px rgb(0 0 0 / 0.35);
+}
+.book3d-back {
+  inset: 0;
+  background: var(--color-deep);
+  transform: translateZ(calc(var(--book-depth) / -2)) rotateY(180deg);
+  box-shadow: 18px 22px 28px -6px rgb(15 29 72 / 0.35);
+}
+.book3d-pages,
+.book3d-top {
+  background-color: #f4efe2;
+}
+.book3d-pages {
+  top: 2px;
+  bottom: 2px;
+  right: 0;
+  width: var(--book-depth);
+  transform-origin: right center;
+  transform: translateZ(calc(var(--book-depth) / -2)) rotateY(90deg);
+  background-image: repeating-linear-gradient(90deg, rgb(120 100 70 / 0.18) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.12), transparent 40%);
+}
+.book3d-top {
+  left: 0;
+  right: 2px;
+  top: 0;
+  height: var(--book-depth);
+  transform-origin: center top;
+  transform: translateZ(calc(var(--book-depth) / -2)) rotateX(90deg);
+  background-image: repeating-linear-gradient(0deg, rgb(120 100 70 / 0.16) 0 1px, transparent 1px 3px);
+}
+article:hover .book3d-body,
+article:focus-within .book3d-body {
+  transform: rotateX(-12deg) rotateY(-20deg) translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book3d-body {
+    transition: none;
+  }
 }
 
 .sr-only-focusable:not(:focus) {

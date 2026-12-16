@@ -16,7 +16,7 @@ test("search finds a book by author without accents and by ISBN", async ({ page 
   await page.getByRole("combobox", { name: "Search", exact: true }).press("Enter");
   await expect(page).toHaveURL(/q=emily\+bront/);
   await expect(page.getByRole("link", { name: /Wuthering Heights/ }).first()).toBeVisible();
-  await page.goto("/en/books?q=978-958-10-0000-5&view=covers");
+  await page.goto("/en/books?q=978-958-10-0000-5");
   await expect(page.getByRole("heading", { level: 2, name: "The Republic" })).toBeVisible();
 });
 
