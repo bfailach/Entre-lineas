@@ -7,8 +7,8 @@ const axe = (page: Page) => new AxeBuilder({ page } as unknown as ConstructorPar
 const pages = [
   ["home", "/en"],
   ["home es", "/es"],
-  ["catalog stack", "/en/books"],
-  ["catalog covers", "/es/books?view=covers&type=used"],
+  ["catalog", "/en/books"],
+  ["catalog, used, in Spanish", "/es/books?type=used"],
   ["catalog empty", "/en/books?q=zzzzzzzz"],
   ["book", "/en/books/the-republic"],
   ["author", "/en/authors/plato"],
