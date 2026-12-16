@@ -17,7 +17,7 @@ export function BackCover({
     <div className="relative flex h-full flex-col justify-between border border-ink-blue bg-paper p-7 text-ink">
       {imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-10" />
+        <img src={imageUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10" />
       )}
       <p className="relative text-[0.8125rem] leading-relaxed">{text}</p>
       {quote && <p className="relative text-xs leading-relaxed text-ink-blue">{quote}</p>}

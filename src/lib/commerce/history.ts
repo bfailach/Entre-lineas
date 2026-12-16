@@ -41,7 +41,7 @@ export type OrderDetail = {
     carrier: string | null;
     trackingNumber: string | null;
     events: { status: string; location: string | null; at: string }[];
-    items: { title: string; slug: string; qty: number; unitPriceMinor: number; discountMinor: number; condition: string; coverStyle: string; copyId: string | null }[];
+    items: { title: string; slug: string; qty: number; unitPriceMinor: number; discountMinor: number; condition: string; coverStyle: string; coverFrontUrl: string | null; copyId: string | null }[];
   }[];
 };
 
@@ -57,9 +57,9 @@ export async function getOrder(userId: string, number: string): Promise<OrderDet
       SELECT op.id, s.display_name AS seller_name, s.city AS seller_city, op.status::text AS status, op.eta_from::text AS eta_from,
         op.eta_to::text AS eta_to, op.carrier, op.tracking_number
       FROM order_packages op JOIN sellers s ON s.id = op.seller_id WHERE op.order_id = ${o.id} ORDER BY s.display_name`),
-    db.execute<{ package_id: string; title: string; slug: string; qty: number; unit: number; discount: number; condition: string; cover_style: string; copy_id: string | null }>(sql`
+    db.execute<{ package_id: string; title: string; slug: string; qty: number; unit: number; discount: number; condition: string; cover_style: string; cover_front_url: string | null; copy_id: string | null }>(sql`
       SELECT oi.package_id, oi.copy_id, e.title, e.slug, oi.qty, oi.unit_price_minor::float8 AS unit, oi.discount_minor::float8 AS discount,
-        l.condition::text AS condition, e.cover_style::text AS cover_style
+        l.condition::text AS condition, e.cover_style::text AS cover_style, e.cover_front_url
       FROM order_items oi JOIN order_packages op ON op.id = oi.package_id JOIN listings l ON l.id = oi.listing_id
       JOIN editions e ON e.id = l.edition_id WHERE op.order_id = ${o.id} ORDER BY e.title`),
     db.execute<{ package_id: string; status: string; location: string | null; at: string }>(sql`
@@ -94,7 +94,7 @@ export async function getOrder(userId: string, number: string): Promise<OrderDet
       events: events.filter((e) => e.package_id === p.id).map((e) => ({ status: e.status, location: e.location, at: e.at })),
       items: items
         .filter((i) => i.package_id === p.id)
-        .map((i) => ({ title: i.title, slug: i.slug, qty: i.qty, unitPriceMinor: Number(i.unit), discountMinor: Number(i.discount), condition: i.condition, coverStyle: i.cover_style, copyId: i.copy_id })),
+        .map((i) => ({ title: i.title, slug: i.slug, qty: i.qty, unitPriceMinor: Number(i.unit), discountMinor: Number(i.discount), condition: i.condition, coverStyle: i.cover_style, coverFrontUrl: i.cover_front_url, copyId: i.copy_id })),
     })),
   };
 }

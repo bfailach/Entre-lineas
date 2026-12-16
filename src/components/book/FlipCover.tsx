@@ -18,14 +18,16 @@ export function FlipCover({ title, front, back }: { title: string; front: ReactN
 
   const btn = (on: boolean) =>
     cx(
-      "min-h-11 border border-ink-blue px-4 text-xs uppercase tracking-[0.12em]",
+      "min-h-11 border border-ink-blue px-3 text-xs uppercase tracking-[0.1em] sm:px-4 sm:tracking-[0.12em]",
       on ? "bg-ink-blue text-paper" : "bg-paper text-ink-blue",
     );
 
   return (
     <div>
       <div
-        className="flip-stage mx-auto aspect-[2/3] w-full max-w-[340px] touch-pan-y select-none"
+        className={cx("flip-stage mx-auto aspect-[2/3] w-full max-w-[340px] touch-pan-y select-none", drag === null ? "cursor-grab" : "cursor-grabbing")}
+        // Images and text would otherwise start the browser's own drag and cancel ours.
+        onDragStart={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           start.current = { x: e.clientX, base };
@@ -67,7 +69,7 @@ export function FlipCover({ title, front, back }: { title: string; front: ReactN
           </div>
         </div>
       </div>
-      <div role="group" aria-label={t("coverSide")} className="mt-5 flex justify-center gap-2">
+      <div role="group" aria-label={t("coverSide")} className="mt-5 flex flex-wrap justify-center gap-2">
         <button type="button" aria-pressed={side === "front"} onClick={() => setSide("front")} className={btn(side === "front")}>
           {t("front")}
         </button>

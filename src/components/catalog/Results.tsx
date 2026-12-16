@@ -1,5 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Book3D } from "@/components/book/Book3D";
+import { Rating } from "@/components/book/Rating";
+import { inLocale } from "@/lib/catalog/localize";
 import { Tag } from "@/components/ui/Tag";
 import { Link } from "@/i18n/navigation";
 import type { CatalogItem } from "@/lib/catalog/queries";
@@ -9,27 +11,30 @@ export function CoverGrid({ items, saleFor }: { items: CatalogItem[]; saleFor: (
   const t = useTranslations();
   const locale = useLocale();
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4">
       {items.map((b) => {
         const sale = saleFor(b);
+        const title = inLocale(locale, b.title, b.titleEs);
+        const authors = inLocale(locale, b.authors, b.authorsEs);
         return (
           <li key={b.id}>
             <article className="relative text-xs leading-normal text-ink">
               <div className="relative">
-                <Book3D title={b.title} author={b.authors ?? undefined} publisher={b.publisher} style={b.coverStyle} imageUrl={b.coverFrontUrl} pages={b.pages} />
+                <Book3D title={title} author={authors ?? undefined} publisher={b.publisher} style={b.coverStyle} imageUrl={b.coverFrontUrl} pages={b.pages} />
                 {sale && <Tag tone="sale" className="absolute left-1 top-3 z-10">{t("Catalog.sale", { percent: sale })}</Tag>}
               </div>
               <h2 className="mt-2.5 text-sm font-semibold">
                 <Link href={`/books/${b.slug}`} className="text-ink no-underline after:absolute after:inset-0 hover:underline">
-                  {b.title}
+                  {title}
                 </Link>
               </h2>
-              {b.authors && <p>{b.authors}</p>}
-              <p className="text-ink-blue" aria-label={t("Common.ratingAria", { rating: b.ratingAvg.toFixed(1), count: b.ratingCount })}>
-                ★ {b.ratingAvg.toFixed(1)}
-                {b.hasUsed && ` · ${t("Condition.used")}`}
-                {b.maxReaders > 0 && ` ✎${b.maxReaders}`}
-              </p>
+              {authors && <p>{authors}</p>}
+              <Rating avg={b.ratingAvg} count={b.ratingCount} className="mt-1" />
+              {(b.hasUsed || b.maxReaders > 0) && (
+                <p className="mt-0.5 text-ink-blue">
+                  {[b.hasUsed && t("Condition.used"), b.maxReaders > 0 && `✎${b.maxReaders}`].filter(Boolean).join(" · ")}
+                </p>
+              )}
               <p className="mt-1 text-[0.9375rem]">
                 <b>{t("Common.from", { price: formatMoney(b.minPriceMinor, "COP", locale) })}</b>{" "}
                 <span className="text-xs">{t("Common.offers", { count: b.offerCount })}</span>

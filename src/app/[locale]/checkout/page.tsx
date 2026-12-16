@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { MergeGuestCart } from "@/components/commerce/MergeGuestCart";
+import { PlacePicker } from "@/components/commerce/PlacePicker";
 import { OrderSummary } from "@/components/commerce/Summary";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { FieldError, TextField } from "@/components/ui/Field";
@@ -14,6 +15,7 @@ import { getSession } from "@/lib/auth/session";
 import { getCartQuote, readGuestCart } from "@/lib/commerce/cart";
 import { HOLD_MINUTES } from "@/lib/commerce/orders";
 import { decryptField } from "@/lib/crypto";
+import { inLocale } from "@/lib/catalog/localize";
 import { formatMoney } from "@/lib/money";
 import { activeProvider } from "@/lib/payments";
 import { placeOrderAction, saveAddress } from "./actions";
@@ -113,16 +115,10 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/[locale]/c
               <form action={saveAddress} className="mt-4 grid gap-4 sm:grid-cols-2">
                 <TextField label={t("recipient")} name="recipientName" autoComplete="name" required minLength={2} maxLength={120} defaultValue={session.user.name} error={error === "recipientName" ? t("error.recipientName") : undefined} className="sm:col-span-2" />
                 <TextField label={t("street")} name="street" autoComplete="street-address" required minLength={5} maxLength={200} hint={t("streetHint")} error={error === "street" ? t("error.street") : undefined} className="sm:col-span-2" />
-                <TextField label={t("city")} name="city" autoComplete="address-level2" required list="co-cities" error={error === "city" ? t("error.city") : undefined} />
-                <TextField label={t("region")} name="region" autoComplete="address-level1" />
+                <PlacePicker cityError={error === "city" ? t("error.city") : undefined} />
                 <TextField label={t("postalCode")} name="postalCode" autoComplete="postal-code" inputMode="numeric" pattern="\d{6}" required hint={t("postalHint")} error={error === "postalCode" ? t("error.postalCode") : undefined} />
                 <TextField label={t("phone")} name="phone" type="tel" autoComplete="tel" required error={error === "phone" ? t("error.phone") : undefined} />
                 <TextField label={t("label")} name="label" maxLength={40} hint={t("labelHint")} className="sm:col-span-2" />
-                <datalist id="co-cities">
-                  {["Bogotá", "Medellín", "Cali", "Barranquilla", "Cartagena", "Bucaramanga", "Pereira", "Manizales", "Santa Marta", "Villavicencio", "Pasto", "Armenia"].map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
                 <p className="text-[0.6875rem] leading-normal sm:col-span-2">{t("addressPrivacy")}</p>
                 <div className="flex flex-wrap gap-3 sm:col-span-2">
                   <Button type="submit">{t("saveAddress")}</Button>
@@ -151,7 +147,7 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/[locale]/c
                     {pkg.lines.map((l) => (
                       <li key={l.listingId} className="flex justify-between gap-3">
                         <span>
-                          {l.title} × {l.buyQty || l.qty}
+                          {inLocale(locale, l.title, l.titleEs)} × {l.buyQty || l.qty}
                           {!l.available && <span className="ml-2 text-stamp">({tc("unavailable")})</span>}
                         </span>
                         <span>{m(l.lineTotalMinor)}</span>

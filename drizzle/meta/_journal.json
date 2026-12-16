@@ -43,6 +43,13 @@
       "when": 1797370981584,
       "tag": "0005_phase5_support",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797443929653,
+      "tag": "0006_localized_catalog",
+      "breakpoints": true
     }
   ]
 }

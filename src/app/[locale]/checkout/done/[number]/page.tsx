@@ -45,7 +45,7 @@ async function Done({ params }: { params: PageProps<"/[locale]/checkout/done/[nu
 
   return (
     <section aria-labelledby="done-h" className="border border-ink-blue bg-paper p-8 text-center">
-      {paid && <Stamp tone="red" rotate={-8} className="mx-auto">{t("stamp")}</Stamp>}
+      {paid && <Stamp tone="red" rotate={-8} size={112} mark="✓" ring={`${t("stamp")} ✦ ${number} ✦`} className="mx-auto">{t("stamp")}</Stamp>}
       <h1 id="done-h" className="mt-4 text-[2rem] font-medium">{paid ? t("paidTitle") : pending ? t("pendingTitle") : t("failedTitle")}</h1>
       <p className="mt-3 text-sm" role="status">
         {paid ? t("paidLead", { number, total }) : pending ? t("pendingLead", { number }) : t("failedLead", { number })}

@@ -64,6 +64,8 @@ export const publishers = pgTable("publishers", {
 export const authors = pgTable("authors", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+  /** How Spanish readers know the name (Platón, Homero), when it differs. */
+  nameEs: text("name_es"),
   slug: text("slug").notNull().unique(),
   bioEn: text("bio_en"),
   bioEs: text("bio_es"),
@@ -152,6 +154,8 @@ export const editions = pgTable(
     isbn13: text("isbn13").notNull().unique(),
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
+    /** The title Spanish readers know the book by, shown on /es when it differs. */
+    titleEs: text("title_es"),
     subtitle: text("subtitle"),
     language: text("language").notNull(),
     format: bookFormat("format").notNull(),
@@ -163,6 +167,8 @@ export const editions = pgTable(
     /** Back-cover copy is real text so screen readers can read the flip side. */
     backCoverText: text("back_cover_text"),
     backCoverQuote: text("back_cover_quote"),
+    backCoverTextEs: text("back_cover_text_es"),
+    backCoverQuoteEs: text("back_cover_quote_es"),
     classification: text("classification"),
     ratingAvg: real("rating_avg").notNull().default(0),
     ratingCount: integer("rating_count").notNull().default(0),

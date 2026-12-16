@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { BookShelf } from "@/components/book/BookCard";
 import { Cover } from "@/components/book/Cover";
@@ -15,9 +15,10 @@ export default function HomePage() {
 
 function Home() {
   const t = useTranslations("Home");
+  const es = useLocale() === "es";
   return (
     <main className="mx-auto max-w-[1320px] px-4 pb-10 pt-10 md:px-8">
-      <section aria-labelledby="hero" className="grid items-center gap-10 md:grid-cols-[1.3fr_1fr]">
+      <section aria-labelledby="hero" className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[1.3fr_1fr]">
         <div>
           <p className="text-xs uppercase tracking-[0.16em] text-stamp">{t("eyebrow")}</p>
           <h1 id="hero" className="mt-3 text-[2.25rem] font-medium leading-[1.05] md:text-[2.75rem]">
@@ -32,11 +33,11 @@ function Home() {
           </div>
         </div>
         <div aria-hidden="true" className="relative mx-auto flex w-full max-w-sm items-end gap-3">
-          <div className="w-1/3 -rotate-3"><Cover title="The Republic" publisher="Ed. Maré" author="Plato" style="blue" imageUrl={coverFor("the-republic")} /></div>
+          <div className="w-1/3 -rotate-3"><Cover title={es ? "La República" : "The Republic"} publisher="Ed. Maré" author={es ? "Platón" : "Plato"} style="blue" imageUrl={coverFor("the-republic")} /></div>
           <div className="w-1/3"><Cover title="Frankenstein" publisher="Ed. Maré" author="Mary Shelley" style="red" imageUrl={coverFor("frankenstein")} /></div>
           <div className="w-1/3 rotate-2"><Cover title="Don Quijote de la Mancha" publisher="La Otra" author="Miguel de Cervantes" style="sky" imageUrl={coverFor("don-quijote-de-la-mancha")} /></div>
-          <Stamp tone="red" rotate={-10} size={72} className="absolute -bottom-10 -left-8 bg-ground">
-            ✎
+          <Stamp tone="red" rotate={-10} size={86} shape="seal" mark="✎" className="absolute -bottom-10 -left-8">
+            Ex libris
           </Stamp>
         </div>
       </section>
