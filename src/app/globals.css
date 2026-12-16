@@ -112,6 +112,10 @@ a:hover {
 .on-dark :focus-visible {
   outline-color: var(--color-paper);
 }
+/* The logo's red margin line, lightened so it reads on navy. */
+.on-dark {
+  --logo-accent: #f0897c;
+}
 }
 
 /* Halftone dots used on generated covers. */
