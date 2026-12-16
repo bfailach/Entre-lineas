@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Cover } from "@/components/book/Cover";
-import { Stamp } from "@/components/ui/Stamp";
+import { Stamp, stampLook } from "@/components/ui/Stamp";
 import type { Receipt } from "@/lib/reader/receipts";
 
 /** The order slip as printed: books, stamps and totals. No prices, no address. */
@@ -53,7 +53,7 @@ export async function ReceiptSlip({ r }: { r: Receipt }) {
           <ul className="mt-3 flex flex-wrap gap-4">
             {r.stamps.map((s, i) => (
               <li key={s.code}>
-                <Stamp tone={i === 0 ? "red" : "blue"} rotate={i % 2 ? 7 : -7} size={84} className="bg-paper px-1.5">
+                <Stamp tone={i === 0 ? "red" : "blue"} rotate={i % 2 ? 7 : -7} size={88} {...stampLook(s.code, s.kind)}>
                   {locale === "es" ? s.labelEs : s.labelEn}
                 </Stamp>
               </li>

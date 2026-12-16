@@ -22,7 +22,9 @@ export type CatalogItem = {
   id: string;
   slug: string;
   title: string;
+  titleEs: string | null;
   authors: string | null;
+  authorsEs: string | null;
   publisher: string | null;
   pages: number | null;
   coverStyle: CoverStyle;
@@ -98,7 +100,9 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
     id: string;
     slug: string;
     title: string;
+    title_es: string | null;
     authors: string | null;
+    authors_es: string | null;
     publisher: string | null;
     pages: number | null;
     cover_style: CoverStyle;
@@ -133,12 +137,15 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
       WHERE ${sql.join(listingWhere, sql` AND `)}
       GROUP BY l.edition_id
     )
-    SELECT e.id, e.slug, e.title, e.pages, e.cover_style, e.cover_front_url,
+    SELECT e.id, e.slug, e.title, e.title_es, e.pages, e.cover_style, e.cover_front_url,
       e.rating_avg::float8 AS rating_avg, e.rating_count,
       p.name AS publisher,
       (SELECT string_agg(a.name, ', ' ORDER BY wa.position)
          FROM work_authors wa JOIN authors a ON a.id = wa.author_id
         WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
+      (SELECT string_agg(COALESCE(a.name_es, a.name), ', ' ORDER BY wa.position)
+         FROM work_authors wa JOIN authors a ON a.id = wa.author_id
+        WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors_es,
       o.min_price, o.offer_count, o.has_new, o.has_used, o.max_readers, o.min_days,
       count(*) OVER ()::int AS total
     FROM editions e
@@ -158,7 +165,9 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
       id: r.id,
       slug: r.slug,
       title: r.title,
+      titleEs: r.title_es,
       authors: r.authors,
+      authorsEs: r.authors_es,
       publisher: r.publisher,
       pages: r.pages,
       coverStyle: r.cover_style,

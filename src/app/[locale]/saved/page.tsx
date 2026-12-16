@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Cover } from "@/components/book/Cover";
+import { inLocale } from "@/lib/catalog/localize";
 import { PicksShelf } from "@/components/reader/PicksShelf";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
@@ -90,9 +91,9 @@ async function Saved({ searchParams }: { searchParams: PageProps<"/[locale]/save
             </div>
           ) : (
             <ul className="mt-5 grid gap-4">
-              {data.items.map((b) => (
+              {data.items.map((raw) => ({ ...raw, title: inLocale(locale, raw.title, raw.titleEs) })).map((b) => (
                 <li key={b.editionId} className="grid grid-cols-[64px_1fr] gap-4 border border-ink-blue bg-card p-4 sm:grid-cols-[64px_1fr_auto]">
-                  <Cover title={b.title} style={b.coverStyle} />
+                  <Cover size="xs" title={b.title} style={b.coverStyle} imageUrl={b.coverFrontUrl} />
                   <div className="min-w-0 text-sm">
                     <Link href={`/books/${b.slug}`} className="font-semibold">{b.title}</Link>
                     {b.author && <p className="text-xs">{b.author}</p>}

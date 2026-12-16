@@ -81,7 +81,7 @@ async function Order({ params }: { params: PageProps<"/[locale]/account/orders/[
                 <ul className="grid gap-3">
                   {p.items.map((it) => (
                     <li key={it.slug} className="grid grid-cols-[48px_1fr_auto] items-start gap-3 text-sm">
-                      <Cover title={it.title} style={it.coverStyle as CoverStyle} />
+                      <Cover size="xs" title={it.title} style={it.coverStyle as CoverStyle} imageUrl={it.coverFrontUrl} />
                       <span>
                         <Link href={`/books/${it.slug}`}>{it.title}</Link>
                         <span className="block text-xs">{tc(it.condition as "new")} · × {it.qty}</span>

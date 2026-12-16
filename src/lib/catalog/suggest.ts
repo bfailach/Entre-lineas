@@ -5,8 +5,8 @@ import { foldSql, fuzzy } from "./fuzzy";
 import { searchTokens, toPrefixTsQuery } from "./search";
 
 export type Suggestions = {
-  books: { slug: string; title: string; authors: string | null }[];
-  authors: { slug: string; name: string }[];
+  books: { slug: string; title: string; titleEs: string | null; authors: string | null; authorsEs: string | null }[];
+  authors: { slug: string; name: string; nameEs: string | null }[];
   publishers: { slug: string; name: string }[];
 };
 
@@ -21,10 +21,12 @@ export async function suggest(q: string): Promise<Suggestions> {
 
   return fuzzy(async (tx) => {
     const [books, authors, publishers] = await Promise.all([
-      tx.execute<{ slug: string; title: string; authors: string | null }>(sql`
-        SELECT e.slug, e.title,
+      tx.execute<{ slug: string; title: string; titleEs: string | null; authors: string | null; authorsEs: string | null }>(sql`
+        SELECT e.slug, e.title, e.title_es AS "titleEs",
           (SELECT string_agg(a.name, ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
-            WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors
+            WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
+          (SELECT string_agg(COALESCE(a.name_es, a.name), ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
+            WHERE wa.work_id = e.work_id AND wa.role = 'author') AS "authorsEs"
         FROM editions e
         WHERE e.search_vector @@ to_tsquery('simple', ${tsq}) OR ${folded} <% e.search_text
         ORDER BY
@@ -32,10 +34,11 @@ export async function suggest(q: string): Promise<Suggestions> {
           ts_rank(e.search_vector, to_tsquery('simple', ${tsq})) + word_similarity(${folded}, e.search_text) DESC,
           e.rating_count DESC
         LIMIT 5`),
-      tx.execute<{ slug: string; name: string }>(sql`
-        SELECT slug, name FROM authors
+      tx.execute<{ slug: string; name: string; nameEs: string | null }>(sql`
+        SELECT slug, name, name_es AS "nameEs" FROM authors
         WHERE ${foldSql(sql`name`)} LIKE ${like} OR word_similarity(${folded}, ${foldSql(sql`name`)}) >= 0.5
-        ORDER BY word_similarity(${folded}, ${foldSql(sql`name`)}) DESC, name
+          OR ${foldSql(sql`COALESCE(name_es, '')`)} LIKE ${like}
+        ORDER BY greatest(word_similarity(${folded}, ${foldSql(sql`name`)}), word_similarity(${folded}, ${foldSql(sql`COALESCE(name_es, '')`)})) DESC, name
         LIMIT 3`),
       tx.execute<{ slug: string; name: string }>(sql`
         SELECT slug, name FROM publishers

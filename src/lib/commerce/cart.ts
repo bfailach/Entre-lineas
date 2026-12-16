@@ -107,6 +107,9 @@ type LineRow = {
   edition_id: string;
   edition_slug: string;
   title: string;
+  title_es: string | null;
+  cover_front_url: string | null;
+  authors: string | null;
   cover_style: string;
   condition: string;
   price_minor: number;
@@ -121,7 +124,10 @@ type LineRow = {
 };
 
 const lineSelect = sql`
-  l.id AS listing_id, e.id AS edition_id, e.slug AS edition_slug, e.title, e.cover_style::text AS cover_style,
+  l.id AS listing_id, e.id AS edition_id, e.slug AS edition_slug, e.title, e.title_es, e.cover_front_url,
+  e.cover_style::text AS cover_style,
+  (SELECT string_agg(a.name, ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
+    WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
   l.condition::text AS condition, l.price_minor::float8 AS price_minor, l.currency, l.stock, l.status::text AS status,
   l.handling_days, s.id AS seller_id, s.display_name AS seller_name, s.city AS seller_city,
   COALESCE((SELECT array_agg(c.slug) FROM work_categories wc JOIN categories c ON c.id = wc.category_id
@@ -133,6 +139,9 @@ function toLine(r: LineRow): QuoteLine {
     editionId: r.edition_id,
     editionSlug: r.edition_slug,
     title: r.title,
+    titleEs: r.title_es,
+    coverFrontUrl: r.cover_front_url,
+    authors: r.authors,
     coverStyle: r.cover_style,
     condition: r.condition,
     priceMinor: Number(r.price_minor),

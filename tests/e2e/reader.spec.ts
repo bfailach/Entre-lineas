@@ -78,7 +78,8 @@ async function buy(page: Page, listingId: string) {
   await expect(page).toHaveURL(/\/en\/checkout/);
   // A new reader has no address yet.
   await page.getByLabel("Street address").fill("Calle 85 # 11-53, Apto 402");
-  await page.getByLabel("City").fill("Bogotá");
+  await page.getByLabel("Department").selectOption("Bogotá D.C.");
+  await page.getByLabel("City", { exact: true }).selectOption("Bogotá");
   await page.getByLabel("Postal code").fill("110221");
   await page.getByLabel("Phone for the carrier").fill("+57 300 555 0101");
   await page.getByRole("button", { name: "Save address" }).click();
