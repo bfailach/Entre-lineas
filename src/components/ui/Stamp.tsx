@@ -7,8 +7,8 @@ export type StampShape = "round" | "seal" | "postage" | "oval";
 const MARKS: Record<string, { shape: StampShape; mark: string }> = {
   "WELCOME-26": { shape: "round", mark: "✦" },
   "SECOND-LIFE": { shape: "seal", mark: "↻" },
-  "BETWEEN-LINES": { shape: "postage", mark: "✎" },
-  "MARGIN-WRITER": { shape: "oval", mark: "✒" },
+  "BETWEEN-LINES": { shape: "postage", mark: "¶" },
+  "MARGIN-WRITER": { shape: "oval", mark: "❦" },
   CRITIC: { shape: "seal", mark: "★" },
   POET: { shape: "postage", mark: "❧" },
 };
@@ -62,7 +62,7 @@ export function Stamp({
   shape?: StampShape;
   /** Small capitals around the edge (round and seal shapes). */
   ring?: string;
-  /** A glyph above the label, like ✎ or ★. */
+  /** A glyph above the label, like ¶ or ★. */
   mark?: string;
   className?: string;
 }) {

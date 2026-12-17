@@ -123,7 +123,7 @@
     "format": "Formato",
     "new": "Nuevo",
     "used": "Usado",
-    "marginalia": "Con notas al margen ✎",
+    "marginalia": "Con notas al margen",
     "signed": "Firmado / primera edición",
     "conditionUsed": "Estado (usados)",
     "arrivesBy": "Llega (Bogotá)",
@@ -149,7 +149,7 @@
     "next": "Siguiente →",
     "page": "Página {page}",
     "currentPage": "Página {page}, página actual",
-    "notesMark": "✎{count}",
+    "notesMark": "notas de {count, plural, one {# lector} other {# lectores}}",
     "arrivesSoon": "Llega en {days, plural, one {# día} other {# días}}",
     "sale": "−{percent}%",
     "didYouMean": "¿Quisiste decir <link>{q}</link>?"
@@ -180,7 +180,7 @@
     "orderWithin": "Pide en las próximas {hours} h {minutes} min",
     "soldBy": "Vendido por",
     "promoApplied": "{name} aplicado",
-    "notesInCopy": "✎ Este ejemplar trae notas de {count, plural, one {# lector} other {# lectores}}.",
+    "notesInCopy": "Este ejemplar trae notas de {count, plural, one {# lector} other {# lectores}}.",
     "previewNotes": "Verlas",
     "addToCart": "Añadir al carrito",
     "buyNow": "Comprar ya",
@@ -195,7 +195,7 @@
     "colPrice": "Precio",
     "signedCopy": "Firmado",
     "firstEdition": "Primera edición",
-    "readersNotes": "✎ {readers, plural, one {# lector} other {# lectores}} · {notes, plural, one {# nota} other {# notas}}",
+    "readersNotes": "{readers, plural, one {# lector} other {# lectores}} · {notes, plural, one {# nota} other {# notas}}",
     "marginaliaTitle": "Notas al margen en el ejemplar de {seller}",
     "marginaliaLead": "Lectores anteriores dejaron {count, plural, one {# nota} other {# notas}}. Las recibirás dentro del libro y en tu cuenta. Puedes sumar las tuyas para el próximo lector o mantenerlas privadas.",
     "noteMeta": "P. {page} · Lector {reader} · {year}",
@@ -211,7 +211,8 @@
     "editionTitle": "Esta edición, en {language}, se titula “{title}”.",
     "soldOut": "Agotado",
     "addedShort": "Agregado.",
-    "cardCopy": "{condition} · {price}"
+    "cardCopy": "{condition} · {price}",
+    "withNotes": "con notas"
   },
   "Author": {
     "books": "Libros de {name}",

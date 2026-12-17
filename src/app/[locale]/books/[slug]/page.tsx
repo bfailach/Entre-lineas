@@ -70,7 +70,7 @@ async function BookLoader({ params, searchParams }: { params: PageProps<"/[local
     return {
       id: o.id,
       kindLabel: o.condition === "new" ? t("Condition.new") : t("Condition.used"),
-      conditionLabel: o.condition === "new" ? [t(`Format.${book.format}`), ...extras.slice(0, 1)].join(" · ") : [t(`Condition.${o.condition}`), o.readers > 0 ? "✎" : null].filter(Boolean).join(" · "),
+      conditionLabel: o.condition === "new" ? [t(`Format.${book.format}`), ...extras.slice(0, 1)].join(" · ") : [t(`Condition.${o.condition}`), o.readers > 0 ? t("Book.withNotes") : null].filter(Boolean).join(" · "),
       isUsed: o.condition !== "new",
       price: formatMoney(price.priceMinor, o.currency, locale),
       originalPrice: price.discountMinor > 0 ? formatMoney(o.priceMinor, o.currency, locale) : null,

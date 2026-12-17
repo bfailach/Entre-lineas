@@ -24,13 +24,13 @@ test("filters narrow results and chips remove them", async ({ page }) => {
   await page.goto("/en/books");
   const status = page.getByRole("status").filter({ hasText: "prices in COP" });
   const all = Number((await status.textContent())!.match(/\d+/)![0]);
-  await page.getByRole("checkbox", { name: "Has marginalia ✎" }).check();
+  await page.getByRole("checkbox", { name: "Has marginalia" }).check();
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/notes=1/);
   const filtered = Number((await status.textContent())!.match(/\d+/)![0]);
   expect(filtered).toBeGreaterThan(0);
   expect(filtered).toBeLessThan(all);
-  await page.getByRole("link", { name: "Remove filter: Has marginalia ✎" }).click();
+  await page.getByRole("link", { name: "Remove filter: Has marginalia" }).click();
   await expect(status).toContainText(String(all));
 });
 
