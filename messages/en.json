@@ -123,7 +123,7 @@
     "format": "Format",
     "new": "New",
     "used": "Used",
-    "marginalia": "Has marginalia ✎",
+    "marginalia": "Has marginalia",
     "signed": "Signed / first edition",
     "conditionUsed": "Condition (used)",
     "arrivesBy": "Arrives by (Bogotá)",
@@ -149,7 +149,7 @@
     "next": "Next →",
     "page": "Page {page}",
     "currentPage": "Page {page}, current page",
-    "notesMark": "✎{count}",
+    "notesMark": "notes from {count, plural, one {# reader} other {# readers}}",
     "arrivesSoon": "Arrives in {days, plural, one {# day} other {# days}}",
     "sale": "−{percent}%",
     "didYouMean": "Did you mean <link>{q}</link>?"
@@ -180,7 +180,7 @@
     "orderWithin": "Order within {hours} h {minutes} min",
     "soldBy": "Sold by",
     "promoApplied": "{name} applied",
-    "notesInCopy": "✎ This copy carries notes from {count, plural, one {# reader} other {# readers}}.",
+    "notesInCopy": "This copy carries notes from {count, plural, one {# reader} other {# readers}}.",
     "previewNotes": "Preview them",
     "addToCart": "Add to cart",
     "buyNow": "Buy now",
@@ -195,7 +195,7 @@
     "colPrice": "Price",
     "signedCopy": "Signed",
     "firstEdition": "First edition",
-    "readersNotes": "✎ {readers, plural, one {# reader} other {# readers}} · {notes, plural, one {# note} other {# notes}}",
+    "readersNotes": "{readers, plural, one {# reader} other {# readers}} · {notes, plural, one {# note} other {# notes}}",
     "marginaliaTitle": "Marginalia in {seller}'s copy",
     "marginaliaLead": "Previous readers left {count, plural, one {# note} other {# notes}}. You'll receive them inside the book and in your account. You can add your own for the next reader, or keep yours private.",
     "noteMeta": "P. {page} · Reader {reader} · {year}",
@@ -211,7 +211,8 @@
     "editionTitle": "This edition, in {language}, is titled “{title}”.",
     "soldOut": "Out of stock",
     "addedShort": "Added.",
-    "cardCopy": "{condition} · {price}"
+    "cardCopy": "{condition} · {price}",
+    "withNotes": "with notes"
   },
   "Author": {
     "books": "Books by {name}",
