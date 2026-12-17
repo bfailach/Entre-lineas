@@ -49,7 +49,7 @@ function Home() {
       </section>
 
       <Suspense fallback={null}>
-        <PicksShelf className="mt-16" />
+        <PicksShelf className="mt-16" buy />
       </Suspense>
 
       <Suspense fallback={<ShelfSkeleton />}>
@@ -85,7 +85,7 @@ function ShelvesView({ newest, withNotes }: Awaited<ReturnType<typeof getHomeShe
           <h2 id="new" className="text-[1.625rem] font-medium">{t("newArrivals")}</h2>
           <Link href={{ pathname: "/books", query: { sort: "newest" } }} className="text-sm">{t("seeAll")}</Link>
         </div>
-        <div className="mt-5"><BookShelf books={newest} /></div>
+        <div className="mt-5"><BookShelf books={newest} buy /></div>
       </section>
       <section aria-labelledby="notes" className="mt-16 border border-ink-blue bg-paper p-6">
         <div className="flex items-baseline justify-between gap-4">
@@ -93,7 +93,7 @@ function ShelvesView({ newest, withNotes }: Awaited<ReturnType<typeof getHomeShe
           <Link href={{ pathname: "/books", query: { notes: "1" } }} className="text-sm">{t("seeAll")}</Link>
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t("marginaliaLead")}</p>
-        <div className="mt-5"><BookShelf books={withNotes} pick="notes" /></div>
+        <div className="mt-5"><BookShelf books={withNotes} pick="notes" buy /></div>
       </section>
     </>
   );
