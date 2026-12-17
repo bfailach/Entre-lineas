@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import type { CoverStyle } from "@/components/book/palette";
+import type { CardOffer, OfferPick } from "./offer-pick";
 
 export type BookOffer = {
   id: string;
@@ -319,10 +320,17 @@ export type EditionCard = {
   ratingCount: number;
   hasUsed: boolean;
   readers: number;
+  /** The copy the card's buttons buy: the cheapest, or with pick "notes" the one with the most readers. */
+  offer: CardOffer | null;
 };
 
 /** Small edition cards for shelves (home, author, publisher pages). */
-export async function editionCards(where: ReturnType<typeof sql>, limit = 24, orderBy = sql`e.rating_count DESC`): Promise<EditionCard[]> {
+export async function editionCards(
+  where: ReturnType<typeof sql>,
+  limit = 24,
+  orderBy = sql`e.rating_count DESC`,
+  pick?: OfferPick,
+): Promise<EditionCard[]> {
   const rows = await db.execute<{
     work_id: string;
     slug: string;
@@ -338,6 +346,10 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
     rating_count: number;
     has_used: boolean | null;
     readers: number;
+    offer_id: string | null;
+    offer_price: number | null;
+    offer_condition: CardOffer["condition"] | null;
+    offer_readers: number | null;
   }>(sql`
     SELECT e.work_id, e.slug, e.title, e.title_es, e.cover_style, e.cover_front_url,
       e.rating_avg::float8 AS rating_avg, e.rating_count, p.name AS publisher,
@@ -345,7 +357,8 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
         WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
       (SELECT string_agg(COALESCE(a.name_es, a.name), ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
         WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors_es,
-      o.min_price, o.has_used, COALESCE(o.readers, 0)::int AS readers
+      o.min_price, o.has_used, COALESCE(o.readers, 0)::int AS readers,
+      b.id AS offer_id, b.price_minor::float8 AS offer_price, b.condition AS offer_condition, b.readers AS offer_readers
     FROM editions e
     LEFT JOIN publishers p ON p.id = e.publisher_id
     LEFT JOIN LATERAL (
@@ -356,6 +369,15 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
       FROM listings l JOIN sellers s ON s.id = l.seller_id
       WHERE l.edition_id = e.id AND l.status = 'active' AND l.stock > 0 AND s.verification_status = 'verified'
     ) o ON TRUE
+    LEFT JOIN LATERAL (
+      SELECT l.id, l.price_minor, l.condition,
+        (SELECT count(DISTINCT mn.reader_seq) FROM copies c JOIN margin_notes mn ON mn.copy_id = c.id
+          WHERE c.listing_id = l.id AND mn.visibility = 'public' AND mn.moderation_status = 'approved')::int AS readers
+      FROM listings l JOIN sellers s ON s.id = l.seller_id
+      WHERE l.edition_id = e.id AND l.status = 'active' AND l.stock > 0 AND s.verification_status = 'verified'
+      ORDER BY ${pick === "notes" ? sql`readers DESC,` : pick === "used" ? sql`(l.condition = 'new'),` : sql``} l.price_minor, (l.condition = 'new') DESC, l.id
+      LIMIT 1
+    ) b ON TRUE
     WHERE ${where}
     ORDER BY ${orderBy}
     LIMIT ${limit}`);
@@ -374,6 +396,10 @@ export async function editionCards(where: ReturnType<typeof sql>, limit = 24, or
     ratingCount: r.rating_count,
     hasUsed: !!r.has_used,
     readers: r.readers,
+    offer:
+      r.offer_id && r.offer_price != null && r.offer_condition
+        ? { id: r.offer_id, priceMinor: r.offer_price, condition: r.offer_condition, readers: r.offer_readers ?? 0 }
+        : null,
   }));
 }
 
@@ -387,6 +413,8 @@ export async function getHomeShelves() {
       sql`EXISTS (SELECT 1 FROM listings l JOIN copies c ON c.listing_id = l.id JOIN margin_notes mn ON mn.copy_id = c.id
         WHERE l.edition_id = e.id AND l.status = 'active' AND mn.moderation_status = 'approved' AND mn.visibility = 'public')`,
       6,
+      undefined,
+      "notes",
     ),
   ]);
   return { newest, withNotes };
