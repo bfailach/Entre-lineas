@@ -27,18 +27,18 @@ export function BookCard({ book, headingLevel = 3, pick, buy = false }: { book: 
       <Rating avg={book.ratingAvg} count={book.ratingCount} className="mt-1" />
       <p className="mt-1 text-[0.8125rem]">
         {book.minPriceMinor != null ? t("Common.from", { price: formatMoney(book.minPriceMinor, "COP", locale) }) : "—"}
-        {book.hasUsed && <span className="text-ink-blue"> · {t("Condition.used")}{book.readers > 0 ? ` ✎${book.readers}` : ""}</span>}
+        {book.hasUsed && <span className="text-ink-blue"> · {t("Condition.used")}{book.readers > 0 ? ` · ${t("Catalog.notesMark", { count: book.readers })}` : ""}</span>}
       </p>
       {buy && <CardBuy listingId={book.offer?.id ?? null} copy={book.offer ? copyLabel(t, locale, book.offer) : null} title={title} />}
     </article>
   );
 }
 
-/** "Used, like new · $18.000 · ✎2": which copy the card's buttons buy. */
+/** "Used, like new · $18.000 · notes from 2 readers": which copy the card's buttons buy. */
 export function copyLabel(t: ReturnType<typeof useTranslations>, locale: string, offer: CardOffer) {
   const condition = offer.condition === "new" ? t("Condition.new") : `${t("Condition.used")}, ${t(`Condition.${offer.condition}`).toLowerCase()}`;
   const label = t("Book.cardCopy", { condition, price: formatMoney(offer.priceMinor, "COP", locale) });
-  return offer.readers > 0 ? `${label} · ✎${offer.readers}` : label;
+  return offer.readers > 0 ? `${label} · ${t("Catalog.notesMark", { count: offer.readers })}` : label;
 }
 
 export function BookShelf({ books, label, pick, buy }: { books: EditionCard[]; label?: string; pick?: OfferPick; buy?: boolean }) {

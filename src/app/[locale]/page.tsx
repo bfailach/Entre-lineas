@@ -42,7 +42,7 @@ function Home() {
           <div className="w-1/3 -rotate-3"><Cover title={es ? "La República" : "The Republic"} publisher="Ed. Maré" author={es ? "Platón" : "Plato"} style="blue" imageUrl={coverFor("the-republic")} /></div>
           <div className="w-1/3"><Cover title="Frankenstein" publisher="Ed. Maré" author="Mary Shelley" style="red" imageUrl={coverFor("frankenstein")} /></div>
           <div className="w-1/3 rotate-2"><Cover title="Don Quijote de la Mancha" publisher="La Otra" author="Miguel de Cervantes" style="sky" imageUrl={coverFor("don-quijote-de-la-mancha")} /></div>
-          <Stamp tone="red" rotate={-10} size={86} shape="seal" mark="✎" className="absolute -bottom-10 -left-8">
+          <Stamp tone="red" rotate={-10} size={86} shape="seal" mark="❦" className="absolute -bottom-10 -left-8">
             Ex libris
           </Stamp>
         </div>
