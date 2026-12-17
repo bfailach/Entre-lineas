@@ -208,7 +208,10 @@
     "starsBar": "{stars} stars: {percent}%",
     "addedToCart": "Added to your cart.",
     "viewCart": "View cart",
-    "editionTitle": "This edition, in {language}, is titled “{title}”."
+    "editionTitle": "This edition, in {language}, is titled “{title}”.",
+    "soldOut": "Out of stock",
+    "addedShort": "Added.",
+    "cardCopy": "{condition} · {price}"
   },
   "Author": {
     "books": "Books by {name}",

@@ -32,3 +32,11 @@ export function initialOffer(offers: { id: string; isUsed: boolean; readers: num
   }
   return 0;
 }
+
+/** The one copy a book card's Add to cart and Buy now act on. */
+export type CardOffer = {
+  id: string;
+  priceMinor: number;
+  condition: "new" | "like_new" | "very_good" | "good" | "acceptable";
+  readers: number;
+};
