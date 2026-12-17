@@ -107,7 +107,7 @@ async function Saved({ searchParams }: { searchParams: PageProps<"/[locale]/save
                           {b.minUsedMinor !== null && <span>{t("usedFrom", { price: m(b.minUsedMinor) })}</span>}
                         </>
                       )}
-                      {b.withNotes && <span className="text-ink-blue"> · ✎ {t("withNotes")}</span>}
+                      {b.withNotes && <span className="text-ink-blue"> · {t("withNotes")}</span>}
                     </p>
                   </div>
                   <form action={itemAction} className="col-span-2 flex flex-wrap items-end gap-2 sm:col-span-1 sm:flex-col sm:items-stretch">

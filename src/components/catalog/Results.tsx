@@ -35,7 +35,7 @@ export function CoverGrid({ items, saleFor, pick }: { items: CatalogItem[]; sale
               <Rating avg={b.ratingAvg} count={b.ratingCount} className="mt-1" />
               {(b.hasUsed || b.maxReaders > 0) && (
                 <p className="mt-0.5 text-ink-blue">
-                  {[b.hasUsed && t("Condition.used"), b.maxReaders > 0 && `✎${b.maxReaders}`].filter(Boolean).join(" · ")}
+                  {[b.hasUsed && t("Condition.used"), b.maxReaders > 0 && t("Catalog.notesMark", { count: b.maxReaders })].filter(Boolean).join(" · ")}
                 </p>
               )}
               <p className="mt-1 text-[0.9375rem]">
