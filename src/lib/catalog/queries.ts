@@ -5,6 +5,7 @@ import { db } from "@/db";
 import type { CoverStyle } from "@/components/book/palette";
 import { foldText } from "@/lib/text";
 import { fuzzy } from "./fuzzy";
+import type { CardOffer } from "./offer-pick";
 import { toPrefixTsQuery } from "./search";
 import { PAGE_SIZE, type CatalogParams } from "./params";
 
@@ -37,6 +38,8 @@ export type CatalogItem = {
   hasUsed: boolean;
   maxReaders: number;
   minDays: number;
+  /** The copy the card's buttons buy: the cheapest that meets the filters, or the most-read for a notes view. */
+  offer: CardOffer;
 };
 
 export type CatalogResult = { items: CatalogItem[]; total: number; page: number; pageCount: number };
@@ -95,6 +98,7 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
     notes: sql`o.max_readers DESC, o.min_price ASC`,
   }[p.sort ?? "relevance"];
 
+  const byNotes = p.notes || p.sort === "notes";
   const offset = (p.page - 1) * PAGE_SIZE;
   const rows = await fuzzy((tx) => tx.execute<{
     id: string;
@@ -115,6 +119,10 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
     has_used: boolean;
     max_readers: number;
     min_days: number;
+    offer_id: string;
+    offer_price: number;
+    offer_condition: CardOffer["condition"];
+    offer_readers: number;
     total: number;
   }>(sql`
     WITH notes AS (
@@ -136,6 +144,15 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
       LEFT JOIN notes n ON n.listing_id = l.id
       WHERE ${sql.join(listingWhere, sql` AND `)}
       GROUP BY l.edition_id
+    ),
+    best AS (
+      SELECT DISTINCT ON (l.edition_id) l.edition_id, l.id, l.price_minor::float8 AS price_minor, l.condition,
+        COALESCE(n.readers, 0)::int AS readers
+      FROM listings l
+      JOIN sellers s ON s.id = l.seller_id
+      LEFT JOIN notes n ON n.listing_id = l.id
+      WHERE ${sql.join(listingWhere, sql` AND `)}
+      ORDER BY l.edition_id, ${byNotes ? sql`COALESCE(n.readers, 0) DESC,` : sql``} l.price_minor, (l.condition = 'new') DESC, l.id
     )
     SELECT e.id, e.slug, e.title, e.title_es, e.pages, e.cover_style, e.cover_front_url,
       e.rating_avg::float8 AS rating_avg, e.rating_count,
@@ -147,9 +164,11 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
          FROM work_authors wa JOIN authors a ON a.id = wa.author_id
         WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors_es,
       o.min_price, o.offer_count, o.has_new, o.has_used, o.max_readers, o.min_days,
+      b.id AS offer_id, b.price_minor AS offer_price, b.condition AS offer_condition, b.readers AS offer_readers,
       count(*) OVER ()::int AS total
     FROM editions e
     JOIN offers o ON o.edition_id = e.id
+    JOIN best b ON b.edition_id = e.id
     LEFT JOIN publishers p ON p.id = e.publisher_id
     WHERE ${sql.join(editionWhere, sql` AND `)}
     ORDER BY ${orderBy}, e.id
@@ -180,6 +199,7 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
       hasUsed: r.has_used,
       maxReaders: r.max_readers,
       minDays: r.min_days,
+      offer: { id: r.offer_id, priceMinor: r.offer_price, condition: r.offer_condition, readers: r.offer_readers },
     })),
   };
 }

@@ -1,5 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Book3D } from "@/components/book/Book3D";
+import { copyLabel } from "@/components/book/BookCard";
+import { CardBuy } from "@/components/book/CardBuy";
 import { Rating } from "@/components/book/Rating";
 import { inLocale } from "@/lib/catalog/localize";
 import { bookHref, type OfferPick } from "@/lib/catalog/offer-pick";
@@ -19,7 +21,7 @@ export function CoverGrid({ items, saleFor, pick }: { items: CatalogItem[]; sale
         const authors = inLocale(locale, b.authors, b.authorsEs);
         return (
           <li key={b.id}>
-            <article className="relative text-xs leading-normal text-ink">
+            <article className="relative flex h-full flex-col text-xs leading-normal text-ink">
               <div className="relative">
                 <Book3D title={title} author={authors ?? undefined} publisher={b.publisher} style={b.coverStyle} imageUrl={b.coverFrontUrl} pages={b.pages} />
                 {sale && <Tag tone="sale" className="absolute left-1 top-3 z-10">{t("Catalog.sale", { percent: sale })}</Tag>}
@@ -41,6 +43,7 @@ export function CoverGrid({ items, saleFor, pick }: { items: CatalogItem[]; sale
                 <span className="text-xs">{t("Common.offers", { count: b.offerCount })}</span>
               </p>
               <p>{t("Catalog.arrivesSoon", { days: Math.max(1, b.minDays) })}</p>
+              <CardBuy listingId={b.offer.id} copy={copyLabel(t, locale, b.offer)} title={title} />
             </article>
           </li>
         );
