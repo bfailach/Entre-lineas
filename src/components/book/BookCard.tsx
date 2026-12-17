@@ -27,7 +27,7 @@ export function BookCard({ book, headingLevel = 3, pick, buy = false }: { book: 
       <Rating avg={book.ratingAvg} count={book.ratingCount} className="mt-1" />
       <p className="mt-1 text-[0.8125rem]">
         {book.minPriceMinor != null ? t("Common.from", { price: formatMoney(book.minPriceMinor, "COP", locale) }) : "—"}
-        {book.hasUsed && <span className="text-ink-blue"> · {t("Condition.used")}{book.readers > 0 ? ` · ${t("Catalog.notesMark", { count: book.readers })}` : ""}</span>}
+        {book.hasUsed && <span className="text-ink-blue"> · {t("Condition.used")}{book.readers > 0 && !(buy && book.offer?.readers) ? ` · ${t("Catalog.notesMark", { count: book.readers })}` : ""}</span>}
       </p>
       {buy && <CardBuy listingId={book.offer?.id ?? null} copy={book.offer ? copyLabel(t, locale, book.offer) : null} title={title} />}
     </article>
