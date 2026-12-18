@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db";
 import { cartItems, carts } from "@/db/schema";
+import { serverCookie } from "@/lib/cookie-policy";
 import { getActivePromotions, loadActivePromotions } from "@/lib/catalog/queries";
 import { buildQuote, type Quote, type QuoteLine } from "./quote";
 
@@ -39,10 +40,7 @@ export async function writeGuestCart(lines: GuestLine[]) {
     return;
   }
   jar.set(GUEST_COOKIE, Buffer.from(JSON.stringify(lines.slice(0, MAX_LINES))).toString("base64url"), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
+    ...serverCookie,
     maxAge: 60 * 60 * 24 * 30,
   });
 }

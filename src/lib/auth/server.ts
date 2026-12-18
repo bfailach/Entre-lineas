@@ -8,6 +8,7 @@ import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { authCookieOptions } from "@/lib/auth/cookies";
 import { trustedIpHeaders } from "@/lib/client-ip";
 import { sendEmailNow } from "@/lib/email/outbox";
 
@@ -81,8 +82,7 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    useSecureCookies: process.env.NODE_ENV === "production",
-    cookiePrefix: "el",
+    ...authCookieOptions,
     // Rate limits key on the client's address. Only trust a header the host
     // itself sets: a client can send cf-connecting-ip to any site that is not
     // behind Cloudflare and dodge the sign-in limits with a new "address" each try.
