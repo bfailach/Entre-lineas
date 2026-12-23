@@ -18,3 +18,21 @@ export function suggestedWindow(date: string, leadDays = 3): { start: string; en
   const start = new Date(Date.parse(`${date}T12:00:00Z`) - leadDays * 86_400_000).toISOString().slice(0, 10);
   return { start, end: date };
 }
+
+/** How long before a special day the home page starts showing its books. */
+export const OCCASION_LEAD_DAYS = 35;
+
+/** First day (YYYY-MM-DD) the home page shows an occasion's books; the last is the day itself. */
+export function occasionStart(date: string): string {
+  return suggestedWindow(date, OCCASION_LEAD_DAYS).start;
+}
+
+/** The occasion the home page shows today: the nearest day that is close enough, or none. */
+export function currentOccasion<T extends SpecialDayLike>(days: T[], today: Date): (T & { date: string }) | null {
+  const bogotaToday = new Date(today.getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
+  const near = days
+    .map((d) => ({ ...d, date: nextOccurrence(d, today) }))
+    .filter((d): d is T & { date: string } => d.date !== null && occasionStart(d.date) <= bogotaToday)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return near[0] ?? null;
+}

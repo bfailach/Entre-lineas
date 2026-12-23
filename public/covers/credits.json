@@ -1,4 +1,11 @@
 {
+  "a-christmas-carol": {
+    "title": "Christmas",
+    "artist": "Samuel Palmer",
+    "year": "c. 1850",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/28875"
+  },
   "alice-s-adventures-in-wonderland": {
     "title": "Alice Liddell",
     "artist": "Lewis Carroll",
@@ -47,6 +54,13 @@
     "year": "1787",
     "license": "Public domain (CC0), The Metropolitan Museum of Art",
     "source": "https://www.metmuseum.org/art/collection/search/436105"
+  },
+  "little-women": {
+    "title": "Croquet Scene",
+    "artist": "Winslow Homer",
+    "year": "1866",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/44018"
   },
   "los-miserables": {
     "title": "The Barricade",
@@ -103,6 +117,13 @@
     "year": "1872",
     "license": "Public domain (CC0), The Metropolitan Museum of Art",
     "source": "https://www.metmuseum.org/art/collection/search/11307"
+  },
+  "the-nutcracker": {
+    "title": "The Christmas-Tree, from Harper's Weekly",
+    "artist": "Winslow Homer",
+    "year": "published December 25, 1858",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/158356"
   },
   "the-odyssey": {
     "title": "Penelope",

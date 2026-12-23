@@ -40,6 +40,7 @@ export function FiltersForm({ params, categories }: { params: CatalogParams; cat
   return (
     <form action={`/${locale}/books`} method="get" aria-label={t("filters")} className="px-4 pb-4 pt-1">
       {params.q && <input type="hidden" name="q" value={params.q} />}
+      {params.day && <input type="hidden" name="day" value={params.day} />}
       {params.sort && <input type="hidden" name="sort" value={params.sort} />}
       {params.view && <input type="hidden" name="view" value={params.view} />}
 

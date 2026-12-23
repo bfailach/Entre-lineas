@@ -95,6 +95,9 @@ async function main() {
     machiavelli: await author("Niccolò Machiavelli", "IT", 1469, "Florentine diplomat and political thinker. He wrote The Prince after being forced out of office in 1512.", "Diplomático y pensador político florentino. Escribió El príncipe tras perder su cargo en 1512."),
     dostoevsky: await author("Fyodor Dostoevsky", "RU", 1821, "Russian novelist whose books probe faith, guilt and freedom, from Crime and Punishment to The Brothers Karamazov.", "Novelista ruso cuyos libros exploran la fe, la culpa y la libertad, de Crimen y castigo a Los hermanos Karamázov."),
     bronte: await author("Emily Brontë", "GB", 1818, "English novelist and poet from Yorkshire. Wuthering Heights was her only novel.", "Novelista y poeta inglesa de Yorkshire. Cumbres borrascosas fue su única novela."),
+    dickens: await author("Charles Dickens", "GB", 1812, "English novelist and social critic, author of Oliver Twist, David Copperfield and Great Expectations.", "Novelista inglés y crítico social, autor de Oliver Twist, David Copperfield y Grandes esperanzas."),
+    alcott: await author("Louisa May Alcott", "US", 1832, "American novelist who drew on her own three sisters in Concord, Massachusetts, for Little Women.", "Novelista estadounidense que se inspiró en sus tres hermanas, en Concord (Massachusetts), para escribir Mujercitas."),
+    hoffmann: await author("E. T. A. Hoffmann", "DE", 1776, "German Romantic writer, composer and jurist, known for his fantastic tales.", "Escritor romántico, compositor y jurista alemán, conocido por sus cuentos fantásticos."),
     // Translators of the public-domain versions printed here.
     jowett: await author("Benjamin Jowett", "GB", 1817, "Oxford classicist whose translations of Plato (1871) are still widely read.", "Helenista de Oxford cuyas traducciones de Platón (1871) se siguen leyendo."),
     butler: await author("Samuel Butler", "GB", 1835, "English novelist who translated the Iliad and the Odyssey into plain prose.", "Novelista inglés que tradujo la Ilíada y la Odisea en prosa llana."),
@@ -147,6 +150,7 @@ async function main() {
     format?: "paperback" | "hardcover" | "pocket";
     lang?: string;
     rating: [number, number];
+    published?: string; // set for books added after the first 19, so the random numbers behind those stay the same
   };
   const books: BookSeed[] = [
     { title: "The Republic", authors: [A.plato, A.jowett], publisher: mare, style: "blue", pages: 412, year: 2025, original: "grc", ddc: "321.07", cats: [philosophy, history], rating: [4.6, 1284], lang: "en",
@@ -199,7 +203,7 @@ async function main() {
   ];
 
   const editionsBySlug: Record<string, { id: string; workId: string }> = {};
-  for (const b of books) {
+  const addBook = async (b: BookSeed) => {
     const [w] = await db
       .insert(s.works)
       .values({ title: b.title, originalLanguage: b.original, descriptionEn: b.descEn, descriptionEs: b.descEs, subjects: b.cats.map((c) => c.slug) })
@@ -224,7 +228,7 @@ async function main() {
         language: b.lang ?? "es",
         format: b.format ?? "paperback",
         pages: b.pages,
-        publishedOn: `${b.year}-0${1 + Math.floor(rnd() * 9)}-15`,
+        publishedOn: b.published ?? `${b.year}-0${1 + Math.floor(rnd() * 9)}-15`,
         coverStyle: b.style,
         coverFrontUrl: coverFor(slug),
         backCoverText: b.back ?? (b.lang === "en" ? b.descEn : b.descEs),
@@ -238,7 +242,8 @@ async function main() {
       })
       .returning();
     editionsBySlug[slug] = { id: e!.id, workId: w!.id };
-  }
+  };
+  for (const b of books) await addBook(b);
 
   /* Listings: four offers for The Republic (the book page mockup), then a spread for the rest. */
   const republic = editionsBySlug["the-republic"]!;
@@ -260,6 +265,23 @@ async function main() {
       if (rnd() > 0.5) notedListings.push(used.id);
     }
   }
+
+  /* Christmas classics, with fixed offers (also added to existing sample catalogs by migration 0009). */
+  const christmasBooks: BookSeed[] = [
+    { title: "A Christmas Carol", authors: [A.dickens], publisher: vertice, style: "deep", pages: 144, year: 2026, published: "2026-10-20", original: "en", ddc: "823.8", cats: [novels], rating: [4.8, 312], lang: "en",
+      descEn: "On Christmas Eve, the miser Ebenezer Scrooge is visited by the ghost of his old partner and then by three spirits. By morning he is another man. Dickens's 1843 tale.", descEs: "En Nochebuena, el avaro Ebenezer Scrooge recibe la visita del fantasma de su antiguo socio y luego la de tres espíritus. Al amanecer es otro hombre. El cuento de Dickens de 1843.",
+      back: "“I will honour Christmas in my heart, and try to keep it all the year.”" },
+    { title: "Little Women", authors: [A.alcott], publisher: otra, style: "red", pages: 528, year: 2026, published: "2026-10-12", original: "en", ddc: "813.4", cats: [novels, children], rating: [4.6, 274], format: "hardcover", lang: "en",
+      descEn: "Meg, Jo, Beth and Amy March grow up in Massachusetts while their father is away at war. It opens on a Christmas without presents. First published in 1868.", descEs: "Meg, Jo, Beth y Amy March crecen en Massachusetts mientras su padre está en la guerra. Empieza en una Navidad sin regalos. Publicada por primera vez en 1868.",
+      back: "“Christmas won't be Christmas without any presents,” grumbled Jo, lying on the rug." },
+    { title: "The Nutcracker", authors: [A.hoffmann], publisher: mare, style: "blue", pages: 112, year: 2026, published: "2026-10-05", original: "de", ddc: "833.6", cats: [children], rating: [4.5, 141], lang: "en",
+      descEn: "On Christmas Eve, Marie's new nutcracker comes to life to fight the seven-headed Mouse King. The 1816 tale behind Tchaikovsky's ballet.", descEs: "En Nochebuena, el cascanueces nuevo de Marie cobra vida para luchar contra el Rey de los Ratones, el de las siete cabezas. El cuento de 1816 que inspiró el ballet de Chaikovski." },
+  ];
+  for (const b of christmasBooks) await addBook(b);
+  await L(editionsBySlug["a-christmas-carol"]!.id, S.lengua.id, "new", 36000, { handlingDays: 1 });
+  await L(editionsBySlug["a-christmas-carol"]!.id, S.valen.id, "very_good", 19800, { handlingDays: 2 });
+  await L(editionsBySlug["little-women"]!.id, S.tinta.id, "new", 62000, { handlingDays: 1 });
+  await L(editionsBySlug["the-nutcracker"]!.id, S.mareDirect.id, "new", 29000, { handlingDays: 1 });
 
   /* Copies + marginalia */
   const noteBodies = [
@@ -313,7 +335,7 @@ async function main() {
     { code: "COMPLETIST", kind: "author", labelEn: "Three by one author", labelEs: "Tres de un autor", rule: { type: "author_count", count: 3 } },
     { code: "THREE-CITIES", kind: "behavior", labelEn: "Books from 3 cities", labelEs: "Libros de 3 ciudades", rule: { type: "cities", count: 3 } },
   ]).returning();
-  const [bookDay] = await db.insert(s.specialDays).values([
+  const days = await db.insert(s.specialDays).values([
     { slug: "world-book-day", nameEn: "World Book Day", nameEs: "Día del Idioma y del Libro", month: 4, day: 23 },
     { slug: "filbo-2027", nameEn: "Bogotá Book Fair (FILBo)", nameEs: "Feria del Libro de Bogotá (FILBo)", onDate: "2027-04-21" },
     { slug: "christmas", nameEn: "Christmas", nameEs: "Navidad", month: 12, day: 25 },
@@ -326,6 +348,15 @@ async function main() {
     { slug: "halloween", nameEn: "Halloween", nameEs: "Halloween", month: 10, day: 31 },
     { slug: "black-friday-2027", nameEn: "Black Friday", nameEs: "Black Friday", onDate: "2027-11-26" },
   ]).returning();
+  const bookDay = days.find((d) => d.slug === "world-book-day");
+  // Books for the home page's occasion panel; admins change them in /admin/occasions.
+  const picks: Record<string, string[]> = {
+    christmas: ["a-christmas-carol", "little-women", "the-nutcracker", "alice-s-adventures-in-wonderland", "pride-and-prejudice", "los-miserables"],
+    "back-to-school-2027": ["maria", "don-quijote-de-la-mancha", "the-odyssey", "hamlet", "frankenstein", "the-republic"],
+  };
+  for (const [day, slugs] of Object.entries(picks)) {
+    await db.insert(s.occasionPicks).values(slugs.map((slug, position) => ({ specialDayId: days.find((d) => d.slug === day)!.id, editionId: editionsBySlug[slug]!.id, position })));
+  }
   const now = new Date();
   await db.insert(s.promotions).values([
     {
@@ -358,7 +389,7 @@ async function main() {
 
   await client.unsafe("REFRESH MATERIALIZED VIEW search_lexicon");
   await client.unsafe("ANALYZE");
-  console.log(`Seeded ${books.length} books${bulk ? ` + ${bulk} synthetic editions` : ""}.`);
+  console.log(`Seeded ${books.length + christmasBooks.length} books${bulk ? ` + ${bulk} synthetic editions` : ""}.`);
   await client.end();
 }
 
