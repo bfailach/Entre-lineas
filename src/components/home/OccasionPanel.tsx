@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { HomeOccasion } from "@/lib/catalog/home";
 import { inLocale } from "@/lib/catalog/localize";
 import { formatMoney } from "@/lib/money";
-import { Bow, Holly, SnowDrift, StringLights } from "./Festive";
+import { Bow, Holly, StringLights } from "./Festive";
 
 /** Occasions with their own words; any other special day uses the general ones with its name. */
 function copyKey(slug: string) {
@@ -26,14 +26,9 @@ export function OccasionPanel({ occasion }: { occasion: HomeOccasion }) {
   return (
     <section
       aria-labelledby="occasion"
-      className={cx("on-dark relative isolate grid items-center gap-7 overflow-hidden p-6 text-paper md:grid-cols-[1fr_1.7fr] md:p-8 lg:max-xl:grid-cols-[1fr_2.1fr] lg:max-xl:gap-5 lg:max-xl:px-6", festive ? "festive pb-16 pt-16 md:pb-16 md:pt-[4.25rem]" : "bg-deep")}
+      className={cx("on-dark relative isolate grid items-center gap-7 overflow-hidden p-6 text-paper md:grid-cols-[1fr_1.7fr] md:p-8 lg:max-xl:grid-cols-[1fr_2.1fr] lg:max-xl:gap-5 lg:max-xl:px-6", festive ? "festive pt-16 md:pt-[4.25rem]" : "bg-deep")}
     >
-      {festive && (
-        <>
-          <StringLights />
-          <SnowDrift />
-        </>
-      )}
+      {festive && <StringLights />}
       <div>
         <p className={cx("flex items-center gap-2 text-xs uppercase tracking-[0.16em]", festive ? "text-[#f6cf6b]" : "text-sky")}>
           {festive && <Holly />}

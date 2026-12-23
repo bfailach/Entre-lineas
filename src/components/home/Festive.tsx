@@ -29,16 +29,6 @@ export function StringLights() {
   );
 }
 
-/** Snow along the bottom edge. */
-export function SnowDrift() {
-  return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-12 w-full" viewBox="0 0 1000 60" preserveAspectRatio="none">
-      <path d="M0 34C120 4 230 12 360 32s230 22 350 2 200-22 290 4v22H0z" fill="#cfe0dc" opacity="0.55" />
-      <path d="M0 48C150 20 280 28 420 42s260 10 360-4 160-10 220 4v18H0z" fill="var(--color-paper)" />
-    </svg>
-  );
-}
-
 export function Holly() {
   return (
     <svg aria-hidden="true" width="30" height="20" viewBox="0 0 30 20">
