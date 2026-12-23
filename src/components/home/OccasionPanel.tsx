@@ -30,7 +30,7 @@ export function OccasionPanel({ occasion }: { occasion: HomeOccasion }) {
     >
       {festive && <StringLights />}
       <div>
-        <p className={cx("flex items-center gap-2 text-xs uppercase tracking-[0.16em]", festive ? "text-[#f6cf6b]" : "text-sky")}>
+        <p className={cx("flex items-center gap-2 text-xs uppercase tracking-[0.16em]", festive ? "text-butter" : "text-sky")}>
           {festive && <Holly />}
           {t("occasionEyebrow")}
         </p>
@@ -42,7 +42,7 @@ export function OccasionPanel({ occasion }: { occasion: HomeOccasion }) {
           href={{ pathname: "/books", query: { day: occasion.slug } }}
           className={cx(
             "mt-5 inline-flex min-h-11 items-center px-4 text-xs font-medium uppercase tracking-[0.12em] no-underline",
-            festive ? "bg-[#f6cf6b] text-[#0f3325] hover:bg-paper hover:text-[#0f3325]" : "bg-paper text-deep hover:bg-sky hover:text-deep",
+            festive ? "bg-butter text-[#0f3325] hover:bg-paper hover:text-[#0f3325]" : "bg-paper text-deep hover:bg-sky hover:text-deep",
           )}
         >
           {t("occasionSeeAll")}
@@ -58,7 +58,7 @@ export function OccasionPanel({ occasion }: { occasion: HomeOccasion }) {
           const title = inLocale(locale, b.title, b.titleEs);
           return (
             <li key={b.slug} className={cx("relative", festive && (i % 2 ? "sm:rotate-[1.2deg]" : "sm:-rotate-[1.2deg]"))}>
-              <div className="relative">
+              <div className="relative w-[88%]">
                 <Cover size="xs" title={title} style={b.coverStyle} imageUrl={b.coverFrontUrl} />
                 {festive && <Bow className="absolute -top-3 left-1/2 w-12 -translate-x-1/2" />}
               </div>

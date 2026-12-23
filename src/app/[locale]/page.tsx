@@ -113,7 +113,7 @@ function ShelvesView({ best, newest, withNotes, categories }: Omit<HomeData, "oc
             <li key={c.id}>
               <Link
                 href={{ pathname: "/books", query: { cat: c.slug } }}
-                className="flex h-full min-h-14 items-center justify-center border border-ink-blue bg-sky px-3 py-2 text-center text-sm text-deep no-underline hover:bg-ink-blue hover:text-paper"
+                className="flex h-full min-h-14 items-center justify-center border border-hairline bg-paper px-3 py-2 text-center text-sm font-medium text-ink-blue no-underline hover:border-ink-blue hover:text-deep hover:underline"
               >
                 {es ? c.nameEs : c.nameEn}
               </Link>
