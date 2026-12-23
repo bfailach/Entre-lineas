@@ -20,6 +20,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
           tabs={[
             { href: "/admin", label: t("overviewTab") },
             { href: "/admin/promotions", label: t("promotionsTab") },
+            { href: "/admin/occasions", label: t("occasionsTab") },
             { href: "/admin/moderation", label: t("moderationTab") },
             { href: "/admin/payouts", label: t("payoutsTab") },
             { href: "/admin/sellers", label: t("sellersTab") },

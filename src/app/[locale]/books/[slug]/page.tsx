@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/books/[s
 
 export default function BookPage({ params, searchParams }: PageProps<"/[locale]/books/[slug]">) {
   return (
-    <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-5 md:px-8">
+    <main className="mx-auto max-w-[1680px] px-4 pb-20 pt-5 md:px-8">
       <Suspense fallback={<BookFallback />}>
         <BookLoader params={params} searchParams={searchParams} />
       </Suspense>

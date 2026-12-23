@@ -39,4 +39,7 @@ export const editionsEs: Record<string, EditionEs> = {
   "the-divine-comedy": { title: "La divina comedia" },
   "the-prince": { title: "El príncipe" },
   "crime-and-punishment": { title: "Crimen y castigo" },
+  "a-christmas-carol": { title: "Canción de Navidad", back: "“Honraré la Navidad en mi corazón y procuraré conservarla todo el año.”" },
+  "little-women": { title: "Mujercitas", back: "“La Navidad no será Navidad sin regalos”, refunfuñó Jo, tendida en la alfombra." },
+  "the-nutcracker": { title: "El cascanueces" },
 };

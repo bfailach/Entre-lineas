@@ -141,7 +141,13 @@ for (const [slug, src] of Object.entries(sources)) {
     continue;
   }
   const buf = await download(art.urls);
-  await sharp(buf).resize(600, 900, { fit: "cover", position: sharp.strategy.attention }).jpeg({ quality: 82, mozjpeg: true }).toFile(new URL(`${slug}.jpg`, out).pathname);
+  let picture = sharp(buf);
+  if (src.crop) {
+    const { width, height } = await picture.metadata();
+    const [left, top, w, h] = src.crop;
+    picture = picture.extract({ left: Math.round(left * width), top: Math.round(top * height), width: Math.round(w * width), height: Math.round(h * height) });
+  }
+  await picture.resize(600, 900, { fit: "cover", position: sharp.strategy.attention }).jpeg({ quality: 82, mozjpeg: true }).toFile(new URL(`${slug}.jpg`, out).pathname);
   credits[slug] = { ...art.credit, ...(src.title && { title: src.title }), ...(src.year && { year: src.year }) };
   console.log(`✓ ${slug}: ${credits[slug].title}, ${credits[slug].artist} (${credits[slug].license})`);
   await save();

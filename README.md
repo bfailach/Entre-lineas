@@ -49,6 +49,7 @@ It is a full-stack application: catalog and search, a cart that splits orders in
 
 **For readers**
 - Catalog search that forgives typos and missing accents, with “Did you mean”, suggestions as you type, and filters by format, condition, arrival date, price and copies with notes.
+- A home page that follows the calendar: books for the nearest special day (Christmas gets its own festive panel), the best sellers of the last 30 days, or reader favorites while there are few sales, and shelves that don't repeat a book.
 - Book pages with a cover you can flip to read the back, a choice of copies, and an arrival date for your city.
 - Cart and checkout that split an order into one package per seller, each with its own shipping cost and arrival estimate.
 - Saved books, shareable lists, and price and stock alerts by email.
@@ -60,7 +61,7 @@ It is a full-stack application: catalog and search, a cart that splits orders in
 - Payouts held until a package ships, then released after a hold period.
 
 **For the people running the store**
-- An admin panel with sales at a glance, a promotions builder with a calendar of special days, a moderation queue for reviews and margin notes, seller verification, payouts, and support hand-offs from the assistant.
+- An admin panel with sales at a glance, a promotions builder with a calendar of special days, the books the home page shows for each of those days, a moderation queue for reviews and margin notes, seller verification, payouts, and support hand-offs from the assistant.
 
 **Throughout**
 - Every page in English and Spanish, with the language in the URL.
@@ -120,7 +121,7 @@ git clone https://github.com/bfailach/entre-lineas.git && cd entre-lineas
 cp .env.example .env.local        # then fill BETTER_AUTH_SECRET and FIELD_ENCRYPTION_KEY
 npm install
 npm run db:migrate                # creates every table, constraint and trigger
-npm run db:seed                   # demo catalog: 19 classics, fictional sellers and readers
+npm run db:seed                   # demo catalog: 22 classics, fictional sellers and readers
 npm run dev                       # http://localhost:3000
 ```
 
@@ -174,7 +175,7 @@ docs/                      deployment guide and screenshots
 
 ## Sample catalog and cover art
 
-The seed loads 19 public-domain classics (The Republic, The Odyssey, Don Quijote, María and others) with their real authors and translators; imprints, sellers and readers are made up. Cover art comes from public-domain paintings, prints and photographs on Wikimedia Commons and in the Metropolitan Museum of Art's open-access collection. `node scripts/covers/fetch.mjs` keeps an image only if its source marks it public domain or CC0, crops it to 600×900, and records the credit in `public/covers/credits.json`, which the book page shows under the cover. `npx tsx scripts/cover-thumbs.ts` then makes the smaller versions the catalog grid loads.
+The seed loads 22 public-domain classics (The Republic, The Odyssey, Don Quijote, María and others) with their real authors and translators; imprints, sellers and readers are made up. Cover art comes from public-domain paintings, prints and photographs on Wikimedia Commons and in the open-access collections of the Metropolitan Museum of Art and the Art Institute of Chicago. `node scripts/covers/fetch.mjs` keeps an image only if its source marks it public domain or CC0, crops it to 600×900, and records the credit in `public/covers/credits.json`, which the book page shows under the cover. `npx tsx scripts/cover-thumbs.ts` then makes the smaller versions the catalog grid loads.
 
 ## Roadmap
 

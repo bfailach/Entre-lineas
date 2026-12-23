@@ -4,7 +4,7 @@ import { toQuery, type CatalogParams } from "@/lib/catalog/params";
 
 type Chip = { label: string; next: Partial<CatalogParams> };
 
-export function ActiveFilterChips({ params, categoryName }: { params: CatalogParams; categoryName?: string }) {
+export function ActiveFilterChips({ params, categoryName, dayName }: { params: CatalogParams; categoryName?: string; dayName?: string }) {
   const t = useTranslations("Catalog");
   const tc = useTranslations("Condition");
   const tk = useTranslations("SellerKind");
@@ -19,6 +19,7 @@ export function ActiveFilterChips({ params, categoryName }: { params: CatalogPar
     ...(p.min ? [{ label: `≥ $${p.min.toLocaleString("es-CO")}`, next: { ...p, min: undefined } }] : []),
     ...(p.max ? [{ label: `≤ $${p.max.toLocaleString("es-CO")}`, next: { ...p, max: undefined } }] : []),
     ...(p.cat ? [{ label: categoryName ?? p.cat, next: { ...p, cat: undefined } }] : []),
+    ...(p.day ? [{ label: dayName ?? p.day, next: { ...p, day: undefined } }] : []),
     ...p.seller.map((x) => ({ label: tk(x), next: { ...p, seller: p.seller.filter((y) => y !== x) } })),
     ...p.lang.map((x) => ({ label: tl(x), next: { ...p, lang: p.lang.filter((y) => y !== x) } })),
     ...(p.rating ? [{ label: p.rating === "4" ? t("rating4") : t("rating3"), next: { ...p, rating: undefined } }] : []),

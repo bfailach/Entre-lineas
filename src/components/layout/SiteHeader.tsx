@@ -16,7 +16,7 @@ export async function SiteHeader() {
   const locale = await getLocale();
   const [promo] = await getActivePromotions();
   const navLink = "text-paper no-underline hover:text-sky hover:underline";
-  const cartClass = "flex items-center border border-ink-blue bg-ink-blue px-3 py-2 text-paper no-underline hover:bg-deep hover:text-paper";
+  const iconLink = "relative flex size-11 items-center justify-center text-ink-blue no-underline hover:bg-sky";
 
   return (
     <>
@@ -29,7 +29,7 @@ export async function SiteHeader() {
           <Countdown endsAt={promo.endsAt.toISOString()} />
         </aside>
       )}
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 md:gap-x-6 border-b border-hairline px-4 py-3 md:gap-y-4 md:px-8 md:py-4">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 md:gap-x-6 border-b border-hairline px-4 py-3 md:gap-y-4 md:py-4 bar">
         <PhoneMenu />
         <Link href="/" className="-ml-2 flex items-center gap-2.5 no-underline md:ml-0" aria-label={`Entre líneas, ${tc("home")}`}>
           <LogoMark />
@@ -40,7 +40,7 @@ export async function SiteHeader() {
           <br />
           Bogotá 110111
         </p>
-        <form role="search" action={`/${locale}/books`} method="get" className="order-last flex min-w-0 flex-[1_1_100%] border border-ink-blue bg-paper md:order-none md:flex-[1_1_360px]">
+        <form role="search" action={`/${locale}/books`} method="get" className="order-last flex min-w-0 flex-[1_1_100%] border border-ink-blue bg-paper md:order-none md:flex-[1_1_200px]">
           <label htmlFor="hdr-type" className="sr-only">
             {t("searchIn")}
           </label>
@@ -57,22 +57,26 @@ export async function SiteHeader() {
             </svg>
           </button>
         </form>
-        <nav aria-label={t("account")} className="ml-auto flex items-center gap-4 text-xs uppercase tracking-[0.1em] md:ml-0">
+        <nav aria-label={t("account")} className="ml-auto flex items-center gap-1 md:-mr-3 text-xs uppercase tracking-[0.1em] md:ml-0">
           {/* On phones the language switch lives in the menu. */}
-          <div className="hidden md:block">
+          <div className="mr-3 hidden md:block">
             <Suspense fallback={<LocaleSwitcherPlain />}>
               <LocaleSwitcherWithQuery />
             </Suspense>
           </div>
-          <Link href="/saved" className="hidden no-underline md:inline">{t("saved")}</Link>
-          <AccountLink className="hidden no-underline md:inline" />
-          <Suspense fallback={<CartLinkFallback className={cartClass} />}>
-            <CartLink className={cartClass} />
+          <Link href="/saved" title={t("saved")} aria-label={t("saved")} className={`${iconLink} max-md:hidden`}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 3.5h12v17l-6-4.5-6 4.5z" />
+            </svg>
+          </Link>
+          <AccountLink icon className={`${iconLink} max-md:hidden`} />
+          <Suspense fallback={<CartLinkFallback className={iconLink} />}>
+            <CartLink className={iconLink} />
           </Suspense>
         </nav>
       </header>
       {/* On phones these are in the menu. */}
-      <nav aria-label={t("categories")} className="on-dark hidden flex-wrap gap-x-5 gap-y-1.5 bg-deep px-8 py-2.5 text-xs uppercase tracking-[0.1em] md:flex">
+      <nav aria-label={t("categories")} className="on-dark hidden flex-wrap gap-x-5 gap-y-1.5 bar bg-deep py-2.5 text-xs uppercase tracking-[0.1em] md:flex">
         <Link href="/books" className={navLink}>
           ☰ {t("allBooks")}
         </Link>

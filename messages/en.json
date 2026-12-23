@@ -101,7 +101,23 @@
     "unique2Title": "A reader card with stamps",
     "unique2": "Authors, genres and fairs stamp your card and unlock rewards.",
     "unique3Title": "An order slip, not a receipt",
-    "unique3": "Each order prints your reading stats like a library slip."
+    "unique3": "Each order prints your reading stats like a library slip.",
+    "occasionEyebrow": "For the occasion",
+    "occasion": {
+      "christmasTitle": "Books to give this Christmas",
+      "christmasLead": "Tales for Christmas Eve, and classics that last long after the tree comes down.",
+      "schoolTitle": "Back to school with the classics",
+      "schoolLead": "The books teachers ask for, new or already underlined by someone who passed.",
+      "otherTitle": "Books for {day}",
+      "otherLead": "Our picks for the date, new and used."
+    },
+    "occasionSeeAll": "See all the picks",
+    "occasionLate": "Some orders placed now may arrive after {date}. Each book's page shows its arrival date.",
+    "bestSellers": "Best sellers this month",
+    "bestSellersLead": "The books readers bought most in the last 30 days.",
+    "favorites": "Reader favorites",
+    "favoritesLead": "Books our readers rate highly.",
+    "subjects": "Browse by subject"
   },
   "Catalog": {
     "title": "Catalog",
@@ -152,7 +168,8 @@
     "notesMark": "notes from {count, plural, one {# reader} other {# readers}}",
     "arrivesSoon": "Arrives in {days, plural, one {# day} other {# days}}",
     "sale": "−{percent}%",
-    "didYouMean": "Did you mean <link>{q}</link>?"
+    "didYouMean": "Did you mean <link>{q}</link>?",
+    "dayTitle": "{day}: our picks"
   },
   "Book": {
     "coverArt": "Cover art: {title}, by {artist} ({license}).",
@@ -942,7 +959,27 @@
     "supportTurns": "Messages",
     "supportResolve": "Mark answered",
     "supportAnonymous": "Not signed in",
-    "supportView": "Read the conversation"
+    "supportView": "Read the conversation",
+    "occasionsTab": "Occasions",
+    "occasionsTitle": "Books for the occasion",
+    "occasionsLead": "Pick books for each special day. The home page shows them from 35 days before until the day itself, then moves on to the next day that has books.",
+    "picksCount": "{count, plural, =0 {no books} one {# book} other {# books}}",
+    "occasionLive": "On the home page now",
+    "occasionFrom": "Can show from {date}",
+    "occasionEmpty": "No books picked yet, so the home page skips this day.",
+    "occasionHeading": "Books for {day}",
+    "occasionHelp": "The home page shows the first four that are for sale; “See all the picks” lists every one.",
+    "pickAddLabel": "Add a book by title or ISBN",
+    "pickAdd": "Add",
+    "pickRemove": "Remove",
+    "pickRemoveFor": "Remove {title}",
+    "pickUpFor": "Move {title} up",
+    "pickNotForSale": "no copies for sale, so it's hidden",
+    "pickError": {
+      "notFound": "No book has that exact title or ISBN.",
+      "already": "That book is already on the list.",
+      "full": "The list is full. Remove a book first."
+    }
   },
   "Help": {
     "title": "Help",
