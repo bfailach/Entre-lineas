@@ -89,8 +89,8 @@ export async function SiteHeader() {
         <Link href={{ pathname: "/books", query: { notes: "1" } }} className={navLink}>
           {t("withNotes")}
         </Link>
-        <Link href="/sell" className="ml-auto hidden bg-sky px-2 py-0.5 text-deep no-underline hover:text-deep hover:underline md:inline">
-          {t("sell")} →
+        <Link href="/sell" className="ml-auto hidden bg-butter px-2 py-0.5 text-deep no-underline hover:text-deep hover:underline md:inline">
+          {t("sell")}
         </Link>
       </nav>
     </>
