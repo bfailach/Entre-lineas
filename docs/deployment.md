@@ -4,7 +4,7 @@ The [README](../README.md) covers a first local run. This page covers the rest: 
 
 ## Buying and selling locally
 
-Checkout works with no payment keys: `PAYMENTS_PROVIDER=test` (the default) sends you to a practice page where you approve or decline. Production refuses it unless `ALLOW_TEST_PAYMENTS=true`, which also has to be set to run the e2e tests against `npm run start`.
+Checkout works with no payment keys: `PAYMENTS_PROVIDER=test` (the default) sends you to a practice page where you approve or decline. Production refuses it unless `ALLOW_TEST_PAYMENTS=true`, which also has to be set, with `ALLOW_TEST_SMS=true`, to build and run the e2e tests against `npm run start`.
 
 To see the seller panel, create an account at `/sign-in`, then add it to a seeded shop:
 
@@ -31,6 +31,16 @@ The assistant at `/help` works with no AI key: it recognizes order, shipping, re
 1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
 3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
+
+## Password reset by phone
+
+Readers save and confirm a Colombian mobile under **Account → Security → Recovery phone**, and can then reset a forgotten password with a texted code at `/sign-in/forgot`. Email reset works for everyone, with or without a phone.
+
+1. Create a [Twilio](https://www.twilio.com) account and get an SMS-capable number. For Colombia an international number works (carriers show a short code as the sender); names as senders are not supported.
+2. In Twilio's Messaging geo permissions, allow Colombia and nothing else.
+3. Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (the number, or a Messaging Service SID), then redeploy: the sign-in pages read them at build time.
+
+Until those are set, production hides the phone options. Numbers and codes are keyed with `FIELD_ENCRYPTION_KEY`; changing that key disconnects saved phones.
 
 ## Deploy on Vercel (testing setup)
 

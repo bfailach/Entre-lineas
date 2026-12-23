@@ -9,8 +9,9 @@ import { twoFactor } from "better-auth/plugins/two-factor";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { authCookieOptions } from "@/lib/auth/cookies";
+import { recoveryPhone } from "@/lib/auth/recovery-phone-plugin";
 import { trustedIpHeaders } from "@/lib/client-ip";
-import { sendEmailNow } from "@/lib/email/outbox";
+import { deliverQueuedEmails, enqueueEmail, sendEmailNow } from "@/lib/email/outbox";
 
 const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 const google =
@@ -56,6 +57,18 @@ export const auth = betterAuth({
       const locale = (user as { locale?: string }).locale === "es" ? "es" : "en";
       after(() => sendEmailNow(user.email, "password_reset", locale, { name: user.name, url }).catch((e) => console.error("[password reset email]", e)));
     },
+    // Tell the owner, whichever way the reset came in: a stolen phone line or mailbox shows up here.
+    onPasswordReset: async ({ user }) => {
+      const locale = (user as { locale?: string }).locale === "es" ? "es" : "en";
+      after(async () => {
+        try {
+          await enqueueEmail(db, user.email, "security_notice", locale, { name: user.name, kind: "password_changed" });
+          await deliverQueuedEmails();
+        } catch (e) {
+          console.error("[password changed email]", e);
+        }
+      });
+    },
   },
   socialProviders: google ? { google } : {},
   session: {
@@ -77,6 +90,10 @@ export const auth = betterAuth({
       "/sign-up/email": { window: 60, max: 3 },
       "/request-password-reset": { window: 15 * 60, max: 3 },
       "/reset-password": { window: 60, max: 5 },
+      "/recovery-phone/add": { window: 15 * 60, max: 5 },
+      "/recovery-phone/confirm": { window: 60, max: 5 },
+      "/recovery-phone/forgot": { window: 15 * 60, max: 3 },
+      "/recovery-phone/verify": { window: 60, max: 5 },
       "/two-factor/verify-totp": { window: 60, max: 5 },
       "/two-factor/verify-backup-code": { window: 60, max: 5 },
     },
@@ -99,6 +116,7 @@ export const auth = betterAuth({
       allowPasswordless: true,
       backupCodeOptions: { amount: 10, length: 10 },
     }),
+    recoveryPhone(),
     ...(process.env.CHECK_PWNED_PASSWORDS === "true" ? [haveIBeenPwned()] : []),
     nextCookies(), // must stay last
   ],

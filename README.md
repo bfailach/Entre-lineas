@@ -53,7 +53,7 @@ It is a full-stack application: catalog and search, a cart that splits orders in
 - Cart and checkout that split an order into one package per seller, each with its own shipping cost and arrival estimate.
 - Saved books, shareable lists, and price and stock alerts by email.
 - Reviews marked “Verified purchase”, margin notes on the used copies you own, a reader card that collects stamps, and a shareable receipt for each order.
-- Sign-in with passkeys, or email and password with authenticator-app 2-step checks, backup codes and password reset.
+- Sign-in with passkeys, or email and password with authenticator-app 2-step checks, backup codes, and password reset by email or by a code texted to a recovery phone.
 
 **For sellers**
 - A seller panel to list books by ISBN, set price, stock and condition, and ship packages with a carrier and tracking number.
@@ -77,6 +77,7 @@ It is a full-stack application: catalog and search, a cart that splits orders in
 | Auth | Better Auth: passkeys, email and password, TOTP 2-step with backup codes, database-backed rate limits |
 | Payments | Hosted checkout from Wompi or Mercado Pago, plus a practice provider for testing |
 | Email | Resend, through a transactional outbox with retries |
+| Text messages | Twilio, for password reset codes (optional) |
 | Assistant | Rule-based answers, or Claude with tool use when `ANTHROPIC_API_KEY` is set |
 | i18n | next-intl, messages in `messages/en.json` and `messages/es.json` |
 | Tests | Vitest (unit and database integrity), Playwright end to end with axe accessibility checks |
@@ -101,10 +102,10 @@ flowchart LR
 
 ## Security
 
-- Passkeys and TOTP 2-step; passwords of 12 characters or more, optionally checked against known breaches; one-hour, single-use password reset links that sign the account out everywhere.
+- Passkeys and TOTP 2-step; passwords of 12 characters or more, optionally checked against known breaches; one-hour, single-use password reset links that sign the account out everywhere. Texted reset codes last 10 minutes, take 5 guesses and work once, and only go to a phone confirmed from inside the account.
 - Sign-in, sign-up, 2-step and reset endpoints are rate-limited in the database, keyed on an address only the host can set.
 - Strict security headers and a Content Security Policy (`next.config.ts`). Card data never reaches the app: buyers pay on the provider's page.
-- Addresses and phone numbers are encrypted at the field level with AES-256-GCM (`src/lib/crypto.ts`).
+- Addresses and phone numbers are encrypted at the field level with AES-256-GCM (`src/lib/crypto.ts`); recovery phones are looked up by a keyed hash.
 - Webhooks verify the provider's signature, check the amount, and are de-duplicated, so a replayed notification changes nothing.
 - The ledger and audit log are append-only at the database level. Admin and seller rights are re-read from the database on every action.
 - Catalog filters are parsed against an allow-list before they reach SQL, and all SQL is parameterized.
@@ -124,7 +125,7 @@ npm run db:seed                   # demo catalog: 19 classics, fictional sellers
 npm run dev                       # http://localhost:3000
 ```
 
-Checkout works without payment keys: it ends on a practice page where you approve or decline. Emails are printed to the console until `RESEND_API_KEY` and `EMAIL_FROM` are set.
+Checkout works without payment keys: it ends on a practice page where you approve or decline. Emails are printed to the console until `RESEND_API_KEY` and `EMAIL_FROM` are set, and so are text messages until the `TWILIO_…` keys are.
 
 To try the seller and admin panels, create an account at `/sign-in`, then:
 
