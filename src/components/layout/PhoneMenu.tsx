@@ -70,7 +70,7 @@ export function PhoneMenu() {
               <li>
                 <AccountLink className={item} onClick={close} />
               </li>
-              {link("/sell", `${th("sell")} →`)}
+              {link("/sell", th("sell"))}
             </ul>
           </nav>
           {/* A click on either language follows a link, so the panel closes with it. */}
