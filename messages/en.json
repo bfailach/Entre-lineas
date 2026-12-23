@@ -272,7 +272,25 @@
     "resetDone": "Your password is changed, and you were signed out everywhere else. Sign in with the new one.",
     "resetInvalid": "This link has expired or was already used. Ask for a new one.",
     "askAgain": "Ask for a new link",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "resetBy": "How to reset it",
+    "byEmail": "By email",
+    "byPhone": "By phone",
+    "phone": "Mobile phone",
+    "phoneHint": "Colombian mobile, e.g. 300 123 4567",
+    "phoneLead": "Enter the recovery phone you saved in your account and we'll text you a 6-digit code.",
+    "sendCode": "Text me a code",
+    "phoneInvalid": "Enter a Colombian mobile number: 10 digits, starting with 3.",
+    "codeSent": "If that number is an account's recovery phone, a code is on its way. It works for 10 minutes.",
+    "noCode": "No text? The number has to be saved and confirmed in your account first. You can also reset by email.",
+    "codeInvalid": "That code is wrong or has expired. Check it, or ask for a new one.",
+    "checkCode": "Check the code",
+    "changePhone": "Use another number or ask again",
+    "tooMany": "Too many tries. Wait a few minutes and try again.",
+    "resetExpired": "This took too long and the code no longer works. Start again.",
+    "startAgain": "Start again",
+    "tryAgain": "Something went wrong. Please try again.",
+    "passwordLeaked": "That password appears in a known data breach. Choose a different one."
   },
   "Account": {
     "title": "Your account",
@@ -312,7 +330,18 @@
     "sellerPanel": "Seller panel",
     "readerCard": "Reader card",
     "copies": "Your used copies",
-    "adminPanel": "Admin panel"
+    "adminPanel": "Admin panel",
+    "recoveryPhone": "Recovery phone",
+    "recoveryPhoneOff": "Add your mobile and you can reset a forgotten password with a texted code. We only use it for that.",
+    "recoveryPhoneOn": "Forgotten passwords can be reset with a code texted to {phone}.",
+    "sendPhoneCode": "Text me a code",
+    "replacePhone": "Change number",
+    "cancel": "Cancel",
+    "phoneCodeSent": "We texted a 6-digit code to that number. It works for 10 minutes.",
+    "savePhone": "Save this phone",
+    "wrongPassword": "That password isn't right.",
+    "notFresh": "For your safety, sign out and in again, then add the phone.",
+    "tooManyCodes": "Too many tries. Wait a while and try again."
   },
   "NotFound": {
     "title": "This page is not on our shelves",
@@ -588,7 +617,12 @@
     "resetHeading": "Choose a new password",
     "resetLead": "Hi {name}, someone asked to reset the password for your Entre líneas account. If it was you, use the button below within an hour.",
     "resetButton": "Choose a new password",
-    "resetFooter": "If you didn't ask for this, ignore this email: your password stays the same."
+    "resetFooter": "If you didn't ask for this, ignore this email: your password stays the same.",
+    "phoneAddedHeading": "A recovery phone was added",
+    "phoneAddedLead": "Hi {name}, the number {phone} can now reset your Entre líneas password with a texted code.",
+    "passwordChangedHeading": "Your password was changed",
+    "passwordChangedLead": "Hi {name}, your Entre líneas password was just reset, and every device was signed out.",
+    "securityFooter": "If this wasn't you, reset your password by email right away and remove any recovery phone you don't recognize from your account."
   },
   "Saved": {
     "title": "Saved books",
@@ -1012,5 +1046,8 @@
     "fromEn": "Translated from English",
     "fromEs": "Translated from Spanish",
     "showOriginal": "Show original"
+  },
+  "Sms": {
+    "code": "Entre lineas: your code is {code}. It expires in 10 minutes. Never share it with anyone."
   }
 }
