@@ -23,7 +23,7 @@ export function BestBooks({ best }: { best: Home["best"] }) {
       <ol className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-5">
         {best.books.map((b, i) => (
           <li key={b.slug} className="relative flex gap-4 border border-hairline bg-paper p-3 text-xs text-ink sm:p-4">
-            <div className="w-16 shrink-0 sm:w-24">
+            <div className="w-14 shrink-0 sm:w-20">
               <Cover size="xs" title={b.title} style={b.coverStyle} imageUrl={b.coverFrontUrl} />
             </div>
             <div className="flex min-w-0 flex-col">

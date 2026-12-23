@@ -8,7 +8,7 @@ import { CardBuy } from "./CardBuy";
 import { Cover } from "./Cover";
 import { Rating } from "./Rating";
 
-/** With `buy`, the card carries Add to cart and Buy now (home shelves); elsewhere it is a link only. */
+/** With `buy`, the card carries Add to cart and Buy now (home shelves), and the cover is a little smaller; elsewhere it is a link only. */
 export function BookCard({ book, headingLevel = 3, pick, buy = false }: { book: EditionCard; headingLevel?: 2 | 3; pick?: OfferPick; buy?: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -17,7 +17,9 @@ export function BookCard({ book, headingLevel = 3, pick, buy = false }: { book: 
   const authors = inLocale(locale, book.authors, book.authorsEs);
   return (
     <article className="relative flex h-full flex-col text-xs leading-normal text-ink">
-      <Cover title={title} author={authors ?? undefined} publisher={book.publisher} style={book.coverStyle} imageUrl={book.coverFrontUrl} />
+      <div className={buy ? "w-[85%]" : undefined}>
+        <Cover title={title} author={authors ?? undefined} publisher={book.publisher} style={book.coverStyle} imageUrl={book.coverFrontUrl} />
+      </div>
       <H className="mt-2.5 text-sm font-semibold">
         <Link href={bookHref(book.slug, pick)} className="text-ink no-underline after:absolute after:inset-0 hover:underline">
           {title}
