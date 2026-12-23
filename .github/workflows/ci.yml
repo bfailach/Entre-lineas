@@ -34,8 +34,6 @@ jobs:
       CRON_SECRET: ci-only-cron-secret
       # Checkout runs against the practice payment provider in CI.
       ALLOW_TEST_PAYMENTS: "true"
-      # Texted codes are stored but not sent in CI.
-      ALLOW_TEST_SMS: "true"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4

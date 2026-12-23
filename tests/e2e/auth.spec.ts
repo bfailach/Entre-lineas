@@ -126,6 +126,11 @@ test("forgot password: ask for a link, choose a new password, sign in with it", 
   await page.getByRole("button", { name: "Save the new password" }).click();
   await expect(page.getByText(/Your password is changed/)).toBeVisible();
 
+  // The owner is told by email.
+  const db = postgres(process.env.DATABASE_URL!, { max: 1 });
+  await expect.poll(async () => (await db`SELECT 1 FROM email_outbox WHERE to_email = ${email} AND template = 'password_changed'`).length).toBe(1);
+  await db.end();
+
   // The link works once.
   await page.goto(`/en/sign-in/reset?token=${token}`);
   await page.getByLabel("New password", { exact: true }).filter({ visible: true }).fill("third password that is long");

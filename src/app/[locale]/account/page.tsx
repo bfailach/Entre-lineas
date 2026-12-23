@@ -4,16 +4,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { ReaderSettingsForm } from "@/components/account/ReaderSettingsForm";
-import { RecoveryPhoneSection } from "@/components/account/RecoveryPhone";
 import { PasskeysSection, SignOutButton, TwoFactorSection } from "@/components/account/SecurityPanel";
 import { db } from "@/db";
 import { userSettings } from "@/db/schema";
 import { redirect } from "@/i18n/navigation";
 import { isAdmin } from "@/lib/admin/guard";
-import { maskedRecoveryPhone } from "@/lib/auth/recovery-phone";
 import { getSession } from "@/lib/auth/session";
 import { defaultReaderSettings } from "@/lib/reader-settings";
-import { smsAvailable } from "@/lib/sms";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Account");
@@ -35,7 +32,7 @@ async function Account() {
   const locale = await getLocale();
   if (!session) return redirect({ href: "/sign-in", locale });
   const t = await getTranslations("Account");
-  const [saved, admin, phone] = await Promise.all([db.query.userSettings.findFirst({ where: eq(userSettings.userId, session.user.id) }), isAdmin(session.user.id), maskedRecoveryPhone(session.user.id)]);
+  const [saved, admin] = await Promise.all([db.query.userSettings.findFirst({ where: eq(userSettings.userId, session.user.id) }), isAdmin(session.user.id)]);
   const settings = saved
     ? { textScale: saved.textScale, highContrast: saved.highContrast, dyslexiaFont: saved.dyslexiaFont, reduceMotion: saved.reduceMotion }
     : defaultReaderSettings;
@@ -64,7 +61,6 @@ async function Account() {
         <h2 id="sec" className="text-xl font-medium">{t("security")}</h2>
         <PasskeysSection />
         <TwoFactorSection enabled={Boolean(session.user.twoFactorEnabled)} />
-        {(phone || smsAvailable()) && <RecoveryPhoneSection phone={phone} />}
       </section>
       <section aria-labelledby="rs" className={`mt-8 ${box}`}>
         <h2 id="rs" className="text-xl font-medium">{t("readerSettings")}</h2>
