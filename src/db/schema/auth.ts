@@ -11,11 +11,9 @@ import {
   integer,
   pgEnum,
   pgTable,
-  smallint,
   text,
   timestamp,
   uniqueIndex,
-  uuid,
 } from "drizzle-orm/pg-core";
 
 export const userRole = pgEnum("user_role", ["customer", "seller", "admin"]);
@@ -133,37 +131,6 @@ export const twoFactors = pgTable(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
   },
   (t) => [index("two_factors_user_idx").on(t.userId), index("two_factors_secret_idx").on(t.secret)],
-);
-
-/** A verified mobile number that can reset the account's password (src/lib/auth/recovery-phone.ts). */
-export const recoveryPhones = pgTable("recovery_phones", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  /** Keyed hash, to find the account from a number. One account per number. */
-  phoneHash: text("phone_hash").notNull().unique(),
-  phoneCiphertext: text("phone_ciphertext").notNull(),
-  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
-});
-
-/** Codes texted to add a recovery phone or reset a password. Kept two days for the daily limit. */
-export const phoneCodes = pgTable(
-  "phone_codes",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    purpose: text("purpose", { enum: ["add", "reset"] }).notNull(),
-    phoneHash: text("phone_hash").notNull(),
-    phoneCiphertext: text("phone_ciphertext").notNull(),
-    codeHash: text("code_hash").notNull(),
-    attempts: smallint("attempts").notNull().default(0),
-    usedAt: timestamp("used_at", { withTimezone: true }),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [index("phone_codes_user_idx").on(t.userId, t.createdAt), index("phone_codes_phone_idx").on(t.phoneHash, t.createdAt)],
 );
 
 /** Database-backed rate limiting for sign-in and other sensitive endpoints. */

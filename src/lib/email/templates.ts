@@ -20,8 +20,8 @@ export type EmailPayloads = {
   seller_payout: { sellerName: string; netMinor: number; currency: string; orders: string[]; reference: string; panelUrl: string };
   /** Sent at once, never queued: the link carries a one-hour token that should not sit in the database. */
   password_reset: { name: string; url: string };
-  /** Tells the owner about a change to how the account is protected. `phone` is masked. */
-  security_notice: { name: string; kind: "password_changed" } | { name: string; kind: "phone_added"; phone: string };
+  /** Tells the owner their password was reset. */
+  password_changed: { name: string };
 };
 export type EmailTemplate = keyof EmailPayloads;
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -126,14 +126,13 @@ export function renderEmail<T extends EmailTemplate>(template: T, locale: string
         text: `${lead}\n\n${p.url}\n\n${t("resetFooter")}`,
       };
     }
-    case "security_notice": {
-      const p = payload as EmailPayloads["security_notice"];
-      const lead = p.kind === "phone_added" ? t("phoneAddedLead", { name: p.name, phone: p.phone }) : t("passwordChangedLead", { name: p.name });
-      const heading = p.kind === "phone_added" ? t("phoneAddedHeading") : t("passwordChangedHeading");
+    case "password_changed": {
+      const p = payload as EmailPayloads["password_changed"];
+      const lead = t("changedLead", { name: p.name });
       return {
-        subject: heading,
-        html: layout(loc, heading, `<p>${esc(lead)}</p><p style="font-size:12px">${esc(t("securityFooter"))}</p>`),
-        text: `${lead}\n\n${t("securityFooter")}`,
+        subject: t("changedHeading"),
+        html: layout(loc, t("changedHeading"), `<p>${esc(lead)}</p><p style="font-size:12px">${esc(t("changedFooter"))}</p>`),
+        text: `${lead}\n\n${t("changedFooter")}`,
       };
     }
   }

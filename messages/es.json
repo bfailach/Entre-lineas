@@ -273,22 +273,7 @@
     "resetInvalid": "Este enlace venció o ya se usó. Pide uno nuevo.",
     "askAgain": "Pedir un enlace nuevo",
     "backToSignIn": "Volver a iniciar sesión",
-    "resetBy": "Cómo restablecerla",
-    "byEmail": "Por correo",
-    "byPhone": "Por celular",
-    "phone": "Celular",
-    "phoneHint": "Celular colombiano, p. ej. 300 123 4567",
-    "phoneLead": "Escribe el celular de recuperación que guardaste en tu cuenta y te enviaremos un código de 6 dígitos por mensaje de texto.",
-    "sendCode": "Enviar el código",
-    "phoneInvalid": "Escribe un celular colombiano: 10 dígitos que empiezan por 3.",
-    "codeSent": "Si ese número es el celular de recuperación de una cuenta, el código va en camino. Sirve durante 10 minutos.",
-    "noCode": "¿No llega el mensaje? El número debe estar guardado y confirmado en tu cuenta. También puedes restablecerla por correo.",
-    "codeInvalid": "Ese código no es correcto o ya venció. Revísalo o pide uno nuevo.",
-    "checkCode": "Verificar el código",
-    "changePhone": "Usar otro número o pedir otro código",
     "tooMany": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
-    "resetExpired": "Pasó mucho tiempo y el código ya no sirve. Empieza de nuevo.",
-    "startAgain": "Empezar de nuevo",
     "tryAgain": "Algo salió mal. Inténtalo de nuevo.",
     "passwordLeaked": "Esa contraseña aparece en una filtración de datos conocida. Elige otra."
   },
@@ -330,18 +315,7 @@
     "sellerPanel": "Panel de vendedor",
     "readerCard": "Carné de lector",
     "copies": "Tus ejemplares usados",
-    "adminPanel": "Administración",
-    "recoveryPhone": "Celular de recuperación",
-    "recoveryPhoneOff": "Agrega tu celular y podrás restablecer una contraseña olvidada con un código por mensaje de texto. Solo lo usamos para eso.",
-    "recoveryPhoneOn": "Si olvidas tu contraseña, puedes restablecerla con un código enviado al {phone}.",
-    "sendPhoneCode": "Enviar el código",
-    "replacePhone": "Cambiar número",
-    "cancel": "Cancelar",
-    "phoneCodeSent": "Enviamos un código de 6 dígitos a ese número. Sirve durante 10 minutos.",
-    "savePhone": "Guardar este celular",
-    "wrongPassword": "Esa contraseña no es correcta.",
-    "notFresh": "Por seguridad, cierra sesión, vuelve a ingresar y agrega el celular.",
-    "tooManyCodes": "Demasiados intentos. Espera un rato e inténtalo de nuevo."
+    "adminPanel": "Administración"
   },
   "NotFound": {
     "title": "Esta página no está en nuestros estantes",
@@ -618,11 +592,9 @@
     "resetLead": "Hola, {name}: alguien pidió restablecer la contraseña de tu cuenta de Entre líneas. Si fuiste tú, usa el botón de abajo antes de una hora.",
     "resetButton": "Elegir una contraseña nueva",
     "resetFooter": "Si no lo pediste, ignora este correo: tu contraseña sigue igual.",
-    "phoneAddedHeading": "Se agregó un celular de recuperación",
-    "phoneAddedLead": "Hola, {name}: el número {phone} ya puede restablecer tu contraseña de Entre líneas con un código por mensaje de texto.",
-    "passwordChangedHeading": "Tu contraseña cambió",
-    "passwordChangedLead": "Hola, {name}: tu contraseña de Entre líneas se acaba de restablecer y se cerró la sesión en todos los dispositivos.",
-    "securityFooter": "Si no fuiste tú, restablece tu contraseña por correo de inmediato y quita de tu cuenta cualquier celular de recuperación que no reconozcas."
+    "changedHeading": "Tu contraseña cambió",
+    "changedLead": "Hola, {name}: tu contraseña de Entre líneas se acaba de restablecer y se cerró la sesión en todos los dispositivos.",
+    "changedFooter": "Si no fuiste tú, cambia la contraseña de tu correo y luego restablece esta de nuevo."
   },
   "Saved": {
     "title": "Libros guardados",
@@ -1046,8 +1018,5 @@
     "fromEn": "Traducción del inglés",
     "fromEs": "Traducción del español",
     "showOriginal": "Ver original"
-  },
-  "Sms": {
-    "code": "Entre lineas: tu codigo es {code}. Vence en 10 minutos. No lo compartas con nadie."
   }
 }
