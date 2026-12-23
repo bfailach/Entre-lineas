@@ -63,6 +63,14 @@ const schema = z.object({
       const s = Array.isArray(v) ? v[0] : v;
       return s && /^[a-z0-9-]{1,60}$/.test(s) ? s : undefined;
     }),
+  /** A special day's slug: only the books picked for it. */
+  day: z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((v) => {
+      const s = Array.isArray(v) ? v[0] : v;
+      return s && /^[a-z0-9-]{1,60}$/.test(s) ? s : undefined;
+    }),
   sort: one(SORTS),
   view: one(["stack", "covers"] as const),
   page: z
@@ -96,6 +104,7 @@ export function toQuery(p: Partial<CatalogParams>): string {
   if (p.lang?.length) out.set("lang", p.lang.join(","));
   if (p.rating) out.set("rating", p.rating);
   if (p.cat) out.set("cat", p.cat);
+  if (p.day) out.set("day", p.day);
   if (p.sort && p.sort !== "relevance") out.set("sort", p.sort);
   if (p.view && p.view !== "stack") out.set("view", p.view);
   if (p.page && p.page > 1) out.set("page", String(p.page));

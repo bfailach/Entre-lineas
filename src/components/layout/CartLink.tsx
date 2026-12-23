@@ -9,26 +9,31 @@ export async function CartLink({ className }: { className?: string }) {
   const session = await getSession();
   const n = await cartCount(session?.user.id ?? null);
   return (
-    <Link href="/cart" className={className}>
-      {/* Phones: a bag with the count; wider screens: "Cart · n". */}
-      <span aria-hidden="true" className="flex items-center gap-1.5 md:hidden">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 4h2.5l2.2 11h10.6L20.5 7.5H6.4M9.5 19.5h.01M17 19.5h.01" />
-        </svg>
-        {n}
-      </span>
-      <span className="sr-only md:hidden">{t("cart")} · {n}</span>
-      <span className="hidden md:inline">{t("cart")} · {n}</span>
-      <span className="sr-only"> {t("cartCount", { count: n })}</span>
+    <Link href="/cart" className={className} title={t("cart")}>
+      <CartIcon />
+      {n > 0 && (
+        <span aria-hidden="true" className="absolute right-0 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-sale px-1 text-[0.6875rem] font-semibold leading-none tracking-normal text-paper">
+          {n}
+        </span>
+      )}
+      <span className="sr-only">{t("cart")} · {n} {t("cartCount", { count: n })}</span>
     </Link>
+  );
+}
+
+function CartIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 4h2.5l2.2 11h10.6L20.5 7.5H6.4M9.5 19.5h.01M17 19.5h.01" />
+    </svg>
   );
 }
 
 export async function CartLinkFallback({ className }: { className?: string }) {
   const t = await getTranslations("Header");
   return (
-    <Link href="/cart" className={className}>
-      {t("cart")}
+    <Link href="/cart" className={className} aria-label={t("cart")}>
+      <CartIcon />
     </Link>
   );
 }

@@ -86,6 +86,12 @@ export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
       WHERE wc.work_id = e.work_id AND (c.slug = ${p.cat} OR pc.slug = ${p.cat}))`);
   }
 
+  if (p.day) {
+    editionWhere.push(sql`EXISTS (
+      SELECT 1 FROM occasion_picks op JOIN special_days sd ON sd.id = op.special_day_id
+      WHERE op.edition_id = e.id AND sd.slug = ${p.day})`);
+  }
+
   const rank = p.q
     ? sql`(${tsq ? sql`ts_rank(e.search_vector, to_tsquery('simple', ${tsq}))` : sql`0`} + word_similarity(${foldText(p.q)}, e.search_text))`
     : sql`(e.rating_count)`;
@@ -209,6 +215,15 @@ export async function getCategories() {
   cacheLife("hours");
   cacheTag("categories");
   return db.query.categories.findMany({ orderBy: (c, { asc }) => [asc(c.position), asc(c.nameEn)] });
+}
+
+/** A special day's names, for the catalog view of its books. */
+export async function getSpecialDay(slug: string): Promise<{ slug: string; nameEn: string; nameEs: string } | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  const [d] = await db.execute<{ slug: string; name_en: string; name_es: string }>(sql`SELECT slug, name_en, name_es FROM special_days WHERE slug = ${slug}`);
+  return d ? { slug: d.slug, nameEn: d.name_en, nameEs: d.name_es } : null;
 }
 
 export type ActivePromotion = {

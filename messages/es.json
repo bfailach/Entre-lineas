@@ -101,7 +101,23 @@
     "unique2Title": "Un carné de lector con sellos",
     "unique2": "Autores, géneros y ferias sellan tu carné y desbloquean premios.",
     "unique3Title": "Una ficha de préstamo, no un recibo",
-    "unique3": "Cada pedido imprime tus estadísticas de lectura como una ficha de biblioteca."
+    "unique3": "Cada pedido imprime tus estadísticas de lectura como una ficha de biblioteca.",
+    "occasionEyebrow": "Para la ocasión",
+    "occasion": {
+      "christmasTitle": "Libros para regalar en Navidad",
+      "christmasLead": "Cuentos para la Nochebuena y clásicos que duran mucho más que el árbol.",
+      "schoolTitle": "De vuelta a clases con los clásicos",
+      "schoolLead": "Los libros que piden los profes, nuevos o ya subrayados por alguien que pasó la materia.",
+      "otherTitle": "Libros para {day}",
+      "otherLead": "Nuestra selección para la fecha, nuevos y usados."
+    },
+    "occasionSeeAll": "Ver toda la selección",
+    "occasionLate": "Algunos pedidos hechos ahora pueden llegar después del {date}. La página de cada libro muestra su fecha de llegada.",
+    "bestSellers": "Los más vendidos del mes",
+    "bestSellersLead": "Los libros que más compraron los lectores en los últimos 30 días.",
+    "favorites": "Favoritos de los lectores",
+    "favoritesLead": "Libros con muy buenas calificaciones de nuestros lectores.",
+    "subjects": "Explora por tema"
   },
   "Catalog": {
     "title": "Catálogo",
@@ -152,7 +168,8 @@
     "notesMark": "notas de {count, plural, one {# lector} other {# lectores}}",
     "arrivesSoon": "Llega en {days, plural, one {# día} other {# días}}",
     "sale": "−{percent}%",
-    "didYouMean": "¿Quisiste decir <link>{q}</link>?"
+    "didYouMean": "¿Quisiste decir <link>{q}</link>?",
+    "dayTitle": "{day}: nuestra selección"
   },
   "Book": {
     "coverArt": "Arte de cubierta: {title}, de {artist} ({license}).",
@@ -942,7 +959,27 @@
     "supportTurns": "Mensajes",
     "supportResolve": "Marcar como respondida",
     "supportAnonymous": "Sin sesión",
-    "supportView": "Leer la conversación"
+    "supportView": "Leer la conversación",
+    "occasionsTab": "Ocasiones",
+    "occasionsTitle": "Libros para la ocasión",
+    "occasionsLead": "Elige libros para cada día especial. La página de inicio los muestra desde 35 días antes hasta ese día, y luego pasa al siguiente día que tenga libros.",
+    "picksCount": "{count, plural, =0 {sin libros} one {# libro} other {# libros}}",
+    "occasionLive": "Ahora en la página de inicio",
+    "occasionFrom": "Puede salir desde el {date}",
+    "occasionEmpty": "Aún no hay libros elegidos, así que la página de inicio omite este día.",
+    "occasionHeading": "Libros para {day}",
+    "occasionHelp": "La página de inicio muestra los primeros cuatro que estén a la venta; “Ver toda la selección” los lista todos.",
+    "pickAddLabel": "Agrega un libro por título o ISBN",
+    "pickAdd": "Agregar",
+    "pickRemove": "Quitar",
+    "pickRemoveFor": "Quitar {title}",
+    "pickUpFor": "Subir {title}",
+    "pickNotForSale": "sin ejemplares a la venta, por eso no se muestra",
+    "pickError": {
+      "notFound": "Ningún libro tiene ese título exacto o ISBN.",
+      "already": "Ese libro ya está en la lista.",
+      "full": "La lista está llena. Quita un libro primero."
+    }
   },
   "Help": {
     "title": "Ayuda",

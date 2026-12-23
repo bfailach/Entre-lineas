@@ -43,7 +43,7 @@ export function copyLabel(t: ReturnType<typeof useTranslations>, locale: string,
 
 export function BookShelf({ books, label, pick, buy }: { books: EditionCard[]; label?: string; pick?: OfferPick; buy?: boolean }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-6">
+    <ul aria-label={label} className={`grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-6 lg:max-2xl:[&>li:nth-child(n+7)]:hidden ${books.length > 6 ? "2xl:grid-cols-8" : ""}`}>
       {books.map((b) => (
         <li key={b.slug}>
           <BookCard book={b} pick={pick} buy={buy} />

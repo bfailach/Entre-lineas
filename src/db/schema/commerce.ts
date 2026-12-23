@@ -64,6 +64,22 @@ export const specialDays = pgTable("special_days", {
   onDate: date("on_date"),
 });
 
+/** Books an admin picked for a special day; the home page shows them as the day comes near. */
+export const occasionPicks = pgTable(
+  "occasion_picks",
+  {
+    specialDayId: uuid("special_day_id")
+      .notNull()
+      .references(() => specialDays.id, { onDelete: "cascade" }),
+    editionId: uuid("edition_id")
+      .notNull()
+      .references(() => editions.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull().default(0),
+    createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.specialDayId, t.editionId] }), index("occasion_picks_edition_idx").on(t.editionId)],
+);
+
 export const discountType = pgEnum("discount_type", ["percent", "fixed"]);
 export const promotionScope = pgEnum("promotion_scope", [
   "all",

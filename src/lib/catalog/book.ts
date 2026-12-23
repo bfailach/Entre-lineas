@@ -402,20 +402,3 @@ export async function editionCards(
         : null,
   }));
 }
-
-export async function getHomeShelves() {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("catalog");
-  const [newest, withNotes] = await Promise.all([
-    editionCards(sql`TRUE`, 6, sql`e.published_on DESC NULLS LAST`),
-    editionCards(
-      sql`EXISTS (SELECT 1 FROM listings l JOIN copies c ON c.listing_id = l.id JOIN margin_notes mn ON mn.copy_id = c.id
-        WHERE l.edition_id = e.id AND l.status = 'active' AND mn.moderation_status = 'approved' AND mn.visibility = 'public')`,
-      6,
-      undefined,
-      "notes",
-    ),
-  ]);
-  return { newest, withNotes };
-}

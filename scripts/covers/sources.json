@@ -1,5 +1,5 @@
 {
-  "_about": "Public-domain artworks used as cover art, by edition slug. Each entry names one source: 'files' (Wikimedia Commons file names, first public-domain one wins, 'search' as fallback), 'aic' (Art Institute of Chicago artwork id; its image server may refuse scripts) or 'met' (Metropolitan Museum object id). 'title' and 'year' override the credit text. Run: node scripts/covers/fetch.mjs",
+  "_about": "Public-domain artworks used as cover art, by edition slug. Each entry names one source: 'files' (Wikimedia Commons file names, first public-domain one wins, 'search' as fallback), 'aic' (Art Institute of Chicago artwork id; its image server may refuse scripts) or 'met' (Metropolitan Museum object id). 'crop' [left, top, width, height], as fractions of the picture, keeps one part of it. 'title' and 'year' override the credit text. Run: node scripts/covers/fetch.mjs",
   "the-republic": {
     "files": [
       "Sanzio 01.jpg"
@@ -64,5 +64,27 @@
   },
   "alice-s-adventures-in-wonderland": {
     "met": 306205
+  },
+  "a-christmas-carol": {
+    "aic": 28875,
+    "crop": [
+      0.154,
+      0.09,
+      0.644,
+      0.818
+    ]
+  },
+  "little-women": {
+    "aic": 44018
+  },
+  "the-nutcracker": {
+    "aic": 158356,
+    "crop": [
+      0.109,
+      0.585,
+      0.322,
+      0.345
+    ],
+    "title": "The Christmas-Tree, from Harper's Weekly"
   }
 }
