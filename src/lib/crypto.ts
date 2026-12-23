@@ -1,5 +1,5 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 
 /**
  * Field-level encryption for addresses, phone numbers and tax IDs
@@ -27,6 +27,14 @@ export function decryptField(token: string): string {
   const decipher = createDecipheriv("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(ct, "base64url")), decipher.final()]).toString("utf8");
+}
+
+/**
+ * Keyed hash for looking up a value that is stored encrypted. Unlike a plain
+ * hash, short inputs (phone numbers, 6-digit codes) can't be guessed without the key.
+ */
+export function blindIndex(purpose: string, value: string): string {
+  return createHmac("sha256", key()).update(`${purpose}\0${value}`).digest("base64url");
 }
 
 export function sha256(s: string): string {
