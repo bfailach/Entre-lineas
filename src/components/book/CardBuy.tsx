@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { cx } from "@/components/ui/cx";
 
 const btn =
-  "inline-flex min-h-10 items-center justify-center border px-2 py-2 text-[0.6875rem] font-medium uppercase leading-tight tracking-[0.08em] no-underline cursor-pointer transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-ink-blue/60";
+  "inline-flex min-h-10 items-center justify-center border py-2 text-[0.6875rem] font-medium uppercase leading-tight tracking-[0.08em] no-underline cursor-pointer transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-ink-blue/60";
 
 /**
  * Add to cart and Buy now on a book card, for one copy the server picked (the cheapest, or the
@@ -36,7 +36,7 @@ export function CardBuy({ listingId, copy, title }: { listingId: string | null; 
             <path d="M3 4h2.5l2.2 11h10.6L20.5 7.5H6.4M9.5 19.5h.01M17 19.5h.01" />
           </svg>
         </button>
-        <button type="submit" name="intent" value="buy" disabled={off} aria-label={`${t("buyNow")}: ${title}`} className={cx(btn, "min-w-0 flex-1 border-stamp bg-stamp text-paper hover:brightness-95 hover:text-paper")}>
+        <button type="submit" name="intent" value="buy" disabled={off} aria-label={`${t("buyNow")}: ${title}`} className={cx(btn, "min-w-0 flex-1 whitespace-nowrap px-1 border-stamp bg-stamp text-paper hover:brightness-95 hover:text-paper")}>
           {t("buyNow")}
         </button>
       </div>

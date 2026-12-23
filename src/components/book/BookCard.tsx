@@ -8,7 +8,7 @@ import { CardBuy } from "./CardBuy";
 import { Cover } from "./Cover";
 import { Rating } from "./Rating";
 
-/** With `buy`, the card carries Add to cart and Buy now (home shelves), and the cover is a little smaller; elsewhere it is a link only. */
+/** With `buy`, the card carries Add to cart and Buy now (home shelves); elsewhere it is a link only. */
 export function BookCard({ book, headingLevel = 3, pick, buy = false }: { book: EditionCard; headingLevel?: 2 | 3; pick?: OfferPick; buy?: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -17,9 +17,7 @@ export function BookCard({ book, headingLevel = 3, pick, buy = false }: { book: 
   const authors = inLocale(locale, book.authors, book.authorsEs);
   return (
     <article className="relative flex h-full flex-col text-xs leading-normal text-ink">
-      <div className={buy ? "w-[85%]" : undefined}>
-        <Cover title={title} author={authors ?? undefined} publisher={book.publisher} style={book.coverStyle} imageUrl={book.coverFrontUrl} />
-      </div>
+      <Cover title={title} author={authors ?? undefined} publisher={book.publisher} style={book.coverStyle} imageUrl={book.coverFrontUrl} />
       <H className="mt-2.5 text-sm font-semibold">
         <Link href={bookHref(book.slug, pick)} className="text-ink no-underline after:absolute after:inset-0 hover:underline">
           {title}
@@ -44,8 +42,11 @@ export function copyLabel(t: ReturnType<typeof useTranslations>, locale: string,
 }
 
 export function BookShelf({ books, label, pick, buy }: { books: EditionCard[]; label?: string; pick?: OfferPick; buy?: boolean }) {
+  const wide = books.length > 6;
+  // Home shelves (`buy`) get wider gaps for smaller books, so cover, text and buttons share the same edges.
+  const gap = buy ? `gap-x-[10%] sm:gap-x-[6%] lg:gap-x-[4%] ${wide ? "2xl:gap-x-[3%]" : ""}` : "gap-x-4 sm:gap-x-5";
   return (
-    <ul aria-label={label} className={`grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-6 lg:max-2xl:[&>li:nth-child(n+7)]:hidden ${books.length > 6 ? "2xl:grid-cols-8" : ""}`}>
+    <ul aria-label={label} className={`grid grid-cols-2 gap-y-7 ${gap} sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:max-2xl:[&>li:nth-child(n+7)]:hidden ${wide ? "2xl:grid-cols-8" : ""}`}>
       {books.map((b) => (
         <li key={b.slug}>
           <BookCard book={b} pick={pick} buy={buy} />
