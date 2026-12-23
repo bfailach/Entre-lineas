@@ -5,6 +5,7 @@ import { redirect } from "@/i18n/navigation";
 import { actionLocale } from "@/lib/action-locale";
 import { isAdmin } from "@/lib/admin/guard";
 import { decide } from "@/lib/admin/moderation";
+import { addPick, changePick, pickChange, pickInput, type AddPickResult } from "@/lib/admin/occasions";
 import { markFailed, markPaid, PayoutError, retryPayout } from "@/lib/admin/payouts";
 import { PromotionError, promotionInput, savePromotion, setPromotionActive } from "@/lib/admin/promotions";
 import { sellerTermsInput, setSellerStatus, setSellerTerms } from "@/lib/admin/sellers";
@@ -56,6 +57,30 @@ export async function togglePromotionAction(form: FormData) {
   if (!id.success) return;
   await setPromotionActive(adminId, id.data, form.get("to") === "on");
   updateTag("promotions");
+  updateTag("catalog");
+  refresh();
+}
+
+/* ── Occasions ── */
+
+export type AddPickState = { status: "idle" } | { status: "error"; reason: Exclude<AddPickResult, "added">; book: string };
+
+export async function addPickAction(_prev: AddPickState, form: FormData): Promise<AddPickState> {
+  const { id: adminId } = await admin();
+  const parsed = pickInput.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { status: "error", reason: "notFound", book: String(form.get("book") ?? "").slice(0, 200) };
+  const result = await addPick(adminId, parsed.data.day, parsed.data.book);
+  if (result !== "added") return { status: "error", reason: result, book: parsed.data.book };
+  updateTag("catalog");
+  refresh();
+  return { status: "idle" };
+}
+
+export async function changePickAction(form: FormData) {
+  const { id: adminId } = await admin();
+  const parsed = pickChange.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return;
+  await changePick(adminId, parsed.data);
   updateTag("catalog");
   refresh();
 }

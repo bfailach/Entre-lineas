@@ -9,7 +9,7 @@ import { CoverGrid } from "@/components/catalog/Results";
 import { SortSelect } from "@/components/catalog/SortSelect";
 import { Link } from "@/i18n/navigation";
 import { parseCatalogParams, toQuery, type CatalogParams } from "@/lib/catalog/params";
-import { getActivePromotions, getCategories, searchCatalog, type ActivePromotion, type CatalogItem, type CatalogResult } from "@/lib/catalog/queries";
+import { getActivePromotions, getCategories, getSpecialDay, searchCatalog, type ActivePromotion, type CatalogItem, type CatalogResult } from "@/lib/catalog/queries";
 import { didYouMean } from "@/lib/catalog/suggest";
 import { localeAlternates } from "@/lib/seo";
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/books">)
 
 export default function CatalogPage({ searchParams }: PageProps<"/[locale]/books">) {
   return (
-    <main className="mx-auto max-w-[1360px] px-4 pb-20 pt-6 md:px-8">
+    <main className="mx-auto max-w-[1680px] px-4 pb-20 pt-6 md:px-8">
       <Suspense fallback={<CatalogFallback />}>
         <Catalog searchParams={searchParams} />
       </Suspense>
@@ -30,13 +30,14 @@ export default function CatalogPage({ searchParams }: PageProps<"/[locale]/books
 
 async function Catalog({ searchParams }: { searchParams: PageProps<"/[locale]/books">["searchParams"] }) {
   const params = parseCatalogParams(await searchParams);
-  const [result, categories, promotions, suggestion] = await Promise.all([
+  const [result, categories, promotions, suggestion, day] = await Promise.all([
     searchCatalog(params),
     getCategories(),
     getActivePromotions(),
     params.q ? didYouMean(params.q) : null,
+    params.day ? getSpecialDay(params.day) : null,
   ]);
-  return <CatalogView params={params} result={result} categories={categories} promotions={promotions} suggestion={suggestion} />;
+  return <CatalogView params={params} result={result} categories={categories} promotions={promotions} suggestion={suggestion} day={day} />;
 }
 
 function saleFor(promotions: ActivePromotion[]) {
@@ -55,19 +56,22 @@ function CatalogView({
   categories,
   promotions,
   suggestion,
+  day,
 }: {
   params: CatalogParams;
   result: CatalogResult;
   categories: Awaited<ReturnType<typeof getCategories>>;
   promotions: ActivePromotion[];
   suggestion: string | null;
+  day: Awaited<ReturnType<typeof getSpecialDay>>;
 }) {
   const t = useTranslations("Catalog");
   const tc = useTranslations("Common");
   const locale = useLocale();
   const category = categories.find((c) => c.slug === params.cat);
   const categoryName = category ? (locale === "es" ? category.nameEs : category.nameEn) : undefined;
-  const title = params.q ? t("searchTitle", { q: params.q }) : (categoryName ?? t("title"));
+  const dayName = day ? (locale === "es" ? day.nameEs : day.nameEn) : undefined;
+  const title = params.q ? t("searchTitle", { q: params.q }) : (categoryName ?? (dayName ? t("dayTitle", { day: dayName }) : t("title")));
   return (
     <>
       <nav aria-label={tc("breadcrumb")} className="text-xs tracking-[0.08em]">
@@ -103,7 +107,7 @@ function CatalogView({
         </FilterPanel>
 
         <section aria-label={t("results_region")} className="min-w-0 flex-1">
-          <ActiveFilterChips params={params} categoryName={categoryName} />
+          <ActiveFilterChips params={params} categoryName={categoryName} dayName={dayName} />
           {result.items.length === 0 ? (
             <div className="border border-dashed border-ink-blue bg-paper p-8 text-center text-ink">
               <p className="text-base">{t("empty")}</p>

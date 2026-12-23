@@ -14,7 +14,7 @@ export function CoverGrid({ items, saleFor, pick }: { items: CatalogItem[]; sale
   const t = useTranslations();
   const locale = useLocale();
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4 2xl:grid-cols-5">
       {items.map((b) => {
         const sale = saleFor(b);
         const title = inLocale(locale, b.title, b.titleEs);

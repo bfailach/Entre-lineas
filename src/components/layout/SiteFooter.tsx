@@ -7,7 +7,7 @@ export async function SiteFooter() {
   const h = await getTranslations("Header");
   return (
     <footer className="on-dark mt-20 bg-deep px-4 pb-10 pt-10 text-paper md:px-8">
-      <div className="mx-auto grid max-w-[1320px] gap-8 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[1616px] gap-8 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2.5 text-lg font-semibold tracking-[0.06em]">
             <LogoMark size={28} /> ENTRE LÍNEAS
@@ -34,7 +34,7 @@ export async function SiteFooter() {
           </ul>
         </div>
       </div>
-      <p className="mx-auto mt-8 max-w-[1320px] border-t border-dashed border-paper/50 pt-4 text-[0.6875rem] uppercase tracking-[0.1em]">
+      <p className="mx-auto mt-8 max-w-[1616px] border-t border-dashed border-paper/50 pt-4 text-[0.6875rem] uppercase tracking-[0.1em]">
         {t("rights")}
       </p>
     </footer>

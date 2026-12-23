@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/authors/
 
 export default function AuthorPage({ params }: PageProps<"/[locale]/authors/[slug]">) {
   return (
-    <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-6 md:px-8">
+    <main className="mx-auto max-w-[1680px] px-4 pb-20 pt-6 md:px-8">
       <Suspense fallback={<div aria-busy="true" className="h-96 animate-pulse bg-paper" />}>
         <Loader params={params} />
       </Suspense>
