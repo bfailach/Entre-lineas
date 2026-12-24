@@ -1,11 +1,11 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checkbox, FieldError, TextField } from "@/components/ui/Field";
 import { cx } from "@/components/ui/cx";
 import { Link, useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth/client";
+import { authClient, PASSKEY_CHALLENGE } from "@/lib/auth/client";
 
 type Step = "form" | "totp" | "backup";
 
@@ -24,6 +24,7 @@ export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isIn = tab === "in";
+  const autofill = useRef<Promise<void>>(undefined);
 
   const done = () => {
     router.push(nextPath());
@@ -33,8 +34,15 @@ export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
   // Passkey autofill: browsers offer saved passkeys from the email field.
   useEffect(() => {
     if (typeof PublicKeyCredential === "undefined") return;
-    PublicKeyCredential.isConditionalMediationAvailable?.().then((ok) => {
-      if (ok) void authClient.signIn.passkey({ autoFill: true }).then((r) => r?.data && done());
+    // The button waits for this. Both share one challenge cookie and one browser
+    // prompt, so a click while the autofill was still starting could fail.
+    let ready = () => {};
+    autofill.current = new Promise((resolve) => (ready = resolve));
+    window.addEventListener(PASSKEY_CHALLENGE, () => ready(), { once: true });
+    setTimeout(() => ready(), 3000);
+    Promise.resolve(PublicKeyCredential.isConditionalMediationAvailable?.()).then((ok) => {
+      if (!ok) return ready();
+      void authClient.signIn.passkey({ autoFill: true }).then((r) => r?.data && done());
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -51,7 +59,10 @@ export function SignInPanel({ googleEnabled }: { googleEnabled: boolean }) {
 
   const onPasskey = () =>
     withBusy(async () => {
-      const r = await authClient.signIn.passkey();
+      await autofill.current;
+      let r = await authClient.signIn.passkey();
+      // The challenge was used up or replaced by the autofill request: one more try with a new one.
+      if (r?.error && ["AUTHENTICATION_FAILED", "CHALLENGE_NOT_FOUND"].includes((r.error as { code?: string }).code ?? "")) r = await authClient.signIn.passkey();
       if (r?.error || !r?.data) setError(t("passkeyError"));
       else done();
     });

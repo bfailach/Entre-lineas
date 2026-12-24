@@ -37,6 +37,7 @@ async function Overview() {
   const todo = [
     { href: "/admin/moderation", label: t("todoCases", { count: d.openCases }), urgent: d.openCases > 0 },
     { href: "/admin/payouts", label: t("todoPayouts", { count: d.payoutsDue.count, amount: m(d.payoutsDue.netMinor) }), urgent: d.payoutsDue.count > 0 },
+    { href: "/admin/payouts", label: t("todoRefunds", { count: d.refundsPending }), urgent: d.refundsPending > 0 },
     { href: "/admin/sellers", label: t("todoSellers", { count: d.sellersPending }), urgent: d.sellersPending > 0 },
     { href: "/admin/sellers", label: t("todoLate", { count: d.lateShipments, waiting: d.awaitingShipment }), urgent: d.lateShipments > 0 },
     { href: "/admin/promotions", label: t("todoPromotions", { live: d.promotionsLive, upcoming: d.promotionsUpcoming }), urgent: false },

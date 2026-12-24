@@ -8,7 +8,7 @@ import { awardStamps } from "@/lib/reader/stamps";
 export type QueueItem = {
   subjectType: "review" | "margin_note";
   subjectId: string;
-  reasons: { kind: "contains_link_or_contact" | "reported"; count: number }[];
+  reasons: { kind: "contains_link_or_contact" | "reported" | "edited_after_hidden"; count: number }[];
   firstAt: string;
   text: string;
   title: string | null;
@@ -22,12 +22,13 @@ export type QueueItem = {
 
 export async function moderationQueue(): Promise<QueueItem[]> {
   const rows = await db.execute<{
-    subject_type: "review" | "margin_note"; subject_id: string; link_cases: number; reports: number; first_at: string;
+    subject_type: "review" | "margin_note"; subject_id: string; link_cases: number; edits: number; reports: number; first_at: string;
     text: string | null; title: string | null; rating: number | null; page: number | null; status: string; author: string | null; book_title: string; book_slug: string;
   }>(sql`
     WITH open AS (
       SELECT subject_type, subject_id,
         count(*) FILTER (WHERE reason = 'contains_link_or_contact')::int AS link_cases,
+        count(*) FILTER (WHERE reason = 'edited_after_hidden')::int AS edits,
         count(*) FILTER (WHERE reason LIKE 'reported_by:%')::int AS reports,
         min(created_at)::text AS first_at
       FROM moderation_cases WHERE status IN ('open', 'in_review') GROUP BY subject_type, subject_id
@@ -45,6 +46,7 @@ export async function moderationQueue(): Promise<QueueItem[]> {
     subjectId: r.subject_id,
     reasons: [
       ...(r.link_cases ? [{ kind: "contains_link_or_contact" as const, count: r.link_cases }] : []),
+      ...(r.edits ? [{ kind: "edited_after_hidden" as const, count: r.edits }] : []),
       ...(r.reports ? [{ kind: "reported" as const, count: r.reports }] : []),
     ],
     firstAt: r.first_at,

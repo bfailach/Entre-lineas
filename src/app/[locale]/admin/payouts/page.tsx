@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/Button";
 import { FieldError, inputClass, labelClass } from "@/components/ui/Field";
 import { Link } from "@/i18n/navigation";
 import { adminPayouts, type AdminPayout, type PayoutFilter } from "@/lib/admin/payouts";
+import { pendingRefunds } from "@/lib/admin/refunds";
 import { formatMoney } from "@/lib/money";
-import { payoutStatusAction, payPayoutsAction } from "../actions";
+import { payoutStatusAction, payPayoutsAction, refundDoneAction } from "../actions";
 import { adminOrExit } from "../gate";
 
 export async function generateMetadata() {
@@ -28,7 +29,7 @@ async function Payouts({ searchParams }: { searchParams: PageProps<"/[locale]/ad
   await adminOrExit("/admin/payouts");
   const sp = await searchParams;
   const filter = FILTERS.includes(sp.show as PayoutFilter) ? (sp.show as PayoutFilter) : "due";
-  const [t, locale, rows] = await Promise.all([getTranslations("Admin"), getLocale(), adminPayouts(filter)]);
+  const [t, locale, rows, refunds] = await Promise.all([getTranslations("Admin"), getLocale(), adminPayouts(filter), pendingRefunds()]);
   const m = (n: number) => formatMoney(n, "COP", locale);
   const fmt = new Intl.DateTimeFormat(locale === "es" ? "es-CO" : "en-US", { dateStyle: "medium", timeZone: "America/Bogota" });
   const bySeller = new Map<string, AdminPayout[]>();
@@ -44,6 +45,37 @@ async function Payouts({ searchParams }: { searchParams: PageProps<"/[locale]/ad
         </p>
       )}
       {typeof sp.error === "string" && <FieldError>{t(`payoutErrors.${sp.error === "reference" ? "reference" : "none"}`)}</FieldError>}
+
+      {refunds.length > 0 && (
+        <section aria-labelledby="refunds-h" className="mt-6 border border-stamp bg-paper p-4">
+          <h2 id="refunds-h" className="text-lg font-medium">{t("refundsTitle", { count: refunds.length })}</h2>
+          <p className="mt-1 max-w-[70ch] text-sm">{t("refundsLead")}</p>
+          <ul className="mt-3 grid gap-3">
+            {refunds.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-end justify-between gap-3 border-t border-hairline pt-3 text-sm">
+                <div>
+                  <p><b>{r.orderNumber}</b> · <b>{formatMoney(r.amountMinor, r.currency, locale)}</b> · {r.buyerEmail}</p>
+                  <p className="mt-0.5 text-xs">
+                    {t(`refundReason.${r.reason === "amount_mismatch" ? "amount_mismatch" : "paid_after_cancellation"}`)}
+                    {" · "}
+                    {t("refundPayment", { provider: r.provider, reference: r.providerRef ?? "—" })}
+                    {" · "}
+                    {fmt.format(new Date(r.createdAt))}
+                  </p>
+                </div>
+                <form action={refundDoneAction} className="flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="refundId" value={r.id} />
+                  <label className={labelClass}>
+                    {t("refundRef")}
+                    <input name="reference" required minLength={3} maxLength={80} pattern="[\w./:\-]{3,80}" className={`${inputClass} mt-1.5`} />
+                  </label>
+                  <Button type="submit" variant="ghost" aria-label={t("refundDoneFor", { number: r.orderNumber })}>{t("refundDone")}</Button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <nav aria-label={t("payoutFilter")} className="mt-6 flex flex-wrap gap-2 text-xs uppercase tracking-[0.12em]">
         {FILTERS.map((f) => (

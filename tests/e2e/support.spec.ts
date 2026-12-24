@@ -63,8 +63,11 @@ test.describe("reader assistant", () => {
     await expect(page.getByRole("heading", { name: "Reader assistant" })).toBeVisible();
     const log = page.getByRole("log", { name: "Conversation with the assistant" });
 
-    await page.getByRole("button", { name: "How much is shipping?" }).click();
-    await expect(log).toContainText("ships free");
+    // The buttons do nothing until the page's script has loaded, so try again if the first click was too early.
+    await expect(async () => {
+      await page.getByRole("button", { name: "How much is shipping?" }).click();
+      await expect(log).toContainText("ships free", { timeout: 2000 });
+    }).toPass();
     await expect(log.getByRole("link", { name: "More on Shipping and arrival times" })).toBeVisible();
 
     await page.getByLabel("Your message").fill("Do you have The Odyssey?");
@@ -79,8 +82,10 @@ test.describe("reader assistant", () => {
 
   test("Spanish help page, in Spanish", async ({ page }) => {
     await page.goto("/es/help");
-    await page.getByRole("button", { name: "¿Cómo funcionan las devoluciones?" }).click();
-    await expect(page.getByRole("log")).toContainText("5 días hábiles");
+    await expect(async () => {
+      await page.getByRole("button", { name: "¿Cómo funcionan las devoluciones?" }).click();
+      await expect(page.getByRole("log")).toContainText("5 días hábiles", { timeout: 2000 });
+    }).toPass();
     await expect(page.getByRole("heading", { name: "Devoluciones" })).toBeVisible();
   });
 

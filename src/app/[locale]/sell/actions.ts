@@ -1,5 +1,5 @@
 "use server";
-import { and, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { refresh, revalidateTag } from "next/cache";
 import { actionLocale } from "@/lib/action-locale";
 import { z } from "zod";
@@ -9,7 +9,7 @@ import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { afterOrderChange } from "@/lib/commerce/after-commit";
 import { ShipError, shipPackage } from "@/lib/commerce/orders";
-import { CARRIERS, canEditListings, sellerContext } from "@/lib/commerce/seller";
+import { CARRIERS, canEditListings, sellerContext, updateListing } from "@/lib/commerce/seller";
 import { after } from "next/server";
 import { deliverQueuedEmails } from "@/lib/email/outbox";
 import { toMinor } from "@/lib/money";
@@ -52,6 +52,7 @@ const updateSchema = z.object({
   listingId: z.uuid(),
   price: z.coerce.number().int().min(1000).max(50_000_000),
   stock: z.coerce.number().int().min(0).max(9999),
+  seenStock: z.coerce.number().int().min(0).max(9999).optional(),
   status: statusEdit,
 });
 
@@ -59,17 +60,11 @@ export async function updateListingAction(form: FormData) {
   const { user, ctx, locale } = await seller(form, true);
   const parsed = updateSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return redirect({ href: { pathname: "/sell/listings", query: { error: "invalid" } }, locale });
-  const { listingId, price, stock, status } = parsed.data;
-  const current = await db.query.listings.findFirst({ where: and(eq(listings.id, listingId), eq(listings.sellerId, ctx.id)) });
-  if (!current) return redirect({ href: "/sell/listings", locale });
-  if (current.condition !== "new" && stock > 1) return redirect({ href: { pathname: "/sell/listings", query: { error: "usedStock" } }, locale });
-  const nextStatus = status === "active" && stock === 0 ? "sold_out" : status;
-  await db
-    .update(listings)
-    .set({ priceMinor: toMinor(price), stock, status: nextStatus, updatedAt: new Date() })
-    .where(and(eq(listings.id, listingId), eq(listings.sellerId, ctx.id)));
-  after(() => checkAlerts([current.editionId]).then(() => deliverQueuedEmails()).catch((e) => console.error("[alerts]", e)));
-  await db.insert(auditLog).values({ actorUserId: user.id, action: "listing.update", subjectType: "listing", subjectId: listingId, metadata: { price, stock, status: nextStatus, before: { price: current.priceMinor, stock: current.stock, status: current.status } } });
+  const { listingId, price, stock, seenStock, status } = parsed.data;
+  const result = await updateListing(user.id, ctx.id, { listingId, priceMinor: toMinor(price), stock, seenStock: seenStock ?? null, status });
+  if (result === "notFound") return redirect({ href: "/sell/listings", locale });
+  if (typeof result === "string") return redirect({ href: { pathname: "/sell/listings", query: { error: result } }, locale });
+  after(() => checkAlerts([result.editionId]).then(() => deliverQueuedEmails()).catch((e) => console.error("[alerts]", e)));
   revalidateTag("catalog", "max");
   refresh();
 }
