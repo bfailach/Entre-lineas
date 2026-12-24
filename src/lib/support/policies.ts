@@ -1,4 +1,5 @@
 import { aiEnabled } from "./ai/config";
+import { retentionDays } from "./retention-days";
 import { SHIPPING_RATES } from "@/lib/commerce/quote";
 import { formatMoney } from "@/lib/money";
 
@@ -15,6 +16,8 @@ const cop = (minor: number, locale: Locale) => formatMoney(minor, "COP", locale)
  * whether messages go to an external service.
  */
 export function policies(locale: Locale, externalAi = aiEnabled()): Policy[] {
+  const n = retentionDays();
+  const days = locale === "es" ? `${n} ${n === 1 ? "día" : "días"}` : `${n} ${n === 1 ? "day" : "days"}`;
   const r = SHIPPING_RATES;
   if (locale === "es") {
     return [
@@ -75,7 +78,7 @@ export function policies(locale: Locale, externalAi = aiEnabled()): Policy[] {
         title: "Privacidad",
         paragraphs: [
           "Tratamos tus datos según la Ley 1581 de 2012. Usamos tu dirección solo para entregar tus pedidos y no vendemos tus datos.",
-          "Lo que le escribes al asistente se guarda para poder ayudarte y mejorar el servicio.",
+          `Lo que le escribes al asistente se guarda para poder ayudarte y mejorar el servicio, y se borra ${days} después del último mensaje. Si pediste hablar con una persona, ese plazo empieza cuando te respondemos.`,
           ...(externalAi ? ["Las respuestas del asistente las escribe un servicio externo de inteligencia artificial. Ese servicio recibe tu mensaje, la conversación reciente y, si preguntas por un pedido, su número, sus libros y el estado del envío. No recibe tu nombre, tu correo, tu dirección ni datos de pago, salvo que los escribas en el chat."] : []),
         ],
       },
@@ -139,7 +142,7 @@ export function policies(locale: Locale, externalAi = aiEnabled()): Policy[] {
       title: "Privacy",
       paragraphs: [
         "We handle your data under Colombian law (Ley 1581 de 2012). We use your address only to deliver your orders and we don't sell your data.",
-        "What you write to the assistant is kept so we can help you and improve the service.",
+        `What you write to the assistant is kept so we can help you and improve the service, and deleted ${days} after the last message. If you asked for a person, that period starts when we answer you.`,
         ...(externalAi ? ["The assistant's replies are written by an external AI service. It receives your message, the recent conversation and, if you ask about an order, its number, its books and the shipping status. It doesn't receive your name, email, address or payment details unless you type them in the chat."] : []),
       ],
     },

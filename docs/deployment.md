@@ -24,7 +24,7 @@ Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` 
 
 ## The reader assistant
 
-The assistant at `/help` works without any AI service: it recognizes order, shipping, returns, payment and recommendation questions in English and Spanish and answers from the help topics (`src/lib/support/policies.ts`), the catalog and the signed-in reader's own orders. Readers who ask for a person show up in `/admin/support`. Conversations are kept in `bot_conversations`, with no expiry.
+The assistant at `/help` works without any AI service: it recognizes order, shipping, returns, payment and recommendation questions in English and Spanish and answers from the help topics (`src/lib/support/policies.ts`), the catalog and the signed-in reader's own orders. Readers who ask for a person show up in `/admin/support`. Conversations are kept in `bot_conversations`. The scheduled `/api/cron` call deletes them 90 days after the last message; `SUPPORT_RETENTION_DAYS` changes the period, and the privacy topic in `/help` shows the same number. A conversation waiting for a person stays until an admin marks it answered.
 
 ### Connecting a language model
 
@@ -44,7 +44,7 @@ To use another provider, write a file in `src/lib/support/ai/` that implements `
 
 1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
-3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
+3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, deletes old assistant conversations, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
 4. Check `/admin/payouts` for refunds to make. They appear when a buyer pays after the order was cancelled, or pays another amount. The app doesn't send refunds: make them in the provider's dashboard and record the reference.
 5. Refunds and chargebacks that start at the provider are written to `audit_log` as `payment.reversed_at_provider`. The app doesn't change the order or the seller's payout, so watch the provider's dashboard too.
 
