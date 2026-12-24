@@ -1,6 +1,6 @@
 import { config } from "dotenv";
 import postgres from "postgres";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/db", () => ({ db: {} })); // pure helpers only
 
@@ -9,6 +9,7 @@ import { searchTokens, toPrefixTsQuery } from "@/lib/catalog/search";
 import { allow } from "@/lib/support/bot";
 import { detectIntent } from "@/lib/support/intents";
 import { policies, policiesText } from "@/lib/support/policies";
+import { retentionDays } from "@/lib/support/retention-days";
 
 describe("search tokens", () => {
   it("folds accents and punctuation and keeps at most eight words", () => {
@@ -102,5 +103,22 @@ describe("policy answers", () => {
     expect(bestParagraphs(shipping, "How much is shipping?").join(" ")).toMatch(/ships free/);
     expect(bestParagraphs(policies("es")[0]!.paragraphs, "¿Cuánto cuesta el envío?").join(" ")).toMatch(/gratis/);
     expect(bestParagraphs(shipping, "Where do I see the tracking number?").join(" ")).toMatch(/tracking number/);
+  });
+});
+
+describe("how long conversations are kept", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("reads whole days and falls back to 90", () => {
+    for (const [value, days] of [["", 90], ["30", 30], [" 1 ", 1], ["0", 90], ["-5", 90], ["1.5", 90], ["forever", 90], ["99999", 90]] as const) {
+      vi.stubEnv("SUPPORT_RETENTION_DAYS", value);
+      expect(retentionDays(), value).toBe(days);
+    }
+  });
+
+  it("tells readers the same number, in both languages", () => {
+    vi.stubEnv("SUPPORT_RETENTION_DAYS", "45");
+    expect(policiesText("en")).toContain("deleted 45 days after the last message");
+    expect(policiesText("es")).toContain("se borra 45 días después del último mensaje");
   });
 });

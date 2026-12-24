@@ -58,7 +58,7 @@ The review environment can't reach Google Fonts, which the build downloads. The 
 1. **AI provider:** keep the adapter, replace it or remove it. Before using one with real customers, someone with legal knowledge should review sending their messages abroad (Ley 1581 de 2012).
 2. **Email verification.** It is off. Anyone can open an account with someone else's address and receive nothing in it, but could hold it before its owner arrives. Turn it on when email is ready.
 3. **Refunds and chargebacks** that start at the provider don't change the order or the payout. The policy (who pays, and what if the seller was already paid) has to be decided first.
-4. **How long to keep assistant conversations.** They have no expiry.
+4. **How long to keep assistant conversations.** 90 days after the last message, by default. Someone with legal knowledge should confirm the period; `SUPPORT_RETENTION_DAYS` changes it.
 5. **Mercado Pago retries.** A declined card cancels the order at once, even if the buyer is still on the payment page. A payment after that is refunded, not honoured.
 
 `npm audit` reports 4 moderate advisories in dependencies whose fix needs an incompatible version. None are high or critical.
