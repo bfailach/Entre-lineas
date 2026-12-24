@@ -1,3 +1,4 @@
+import { aiEnabled } from "./ai/config";
 import { SHIPPING_RATES } from "@/lib/commerce/quote";
 import { formatMoney } from "@/lib/money";
 
@@ -9,10 +10,11 @@ const cop = (minor: number, locale: Locale) => formatMoney(minor, "COP", locale)
 
 /**
  * The store's help topics, in both languages. They are the help page, the
- * answers the bot gives without an AI key, and what Claude is told when one
- * is set, so all three always say the same thing.
+ * assistant's rule-based answers, and what the language model is told when one
+ * is configured, so all three always say the same thing. The privacy topic says
+ * whether messages go to an external service.
  */
-export function policies(locale: Locale): Policy[] {
+export function policies(locale: Locale, externalAi = aiEnabled()): Policy[] {
   const r = SHIPPING_RATES;
   if (locale === "es") {
     return [
@@ -74,6 +76,7 @@ export function policies(locale: Locale): Policy[] {
         paragraphs: [
           "Tratamos tus datos según la Ley 1581 de 2012. Usamos tu dirección solo para entregar tus pedidos y no vendemos tus datos.",
           "Lo que le escribes al asistente se guarda para poder ayudarte y mejorar el servicio.",
+          ...(externalAi ? ["Las respuestas del asistente las escribe un servicio externo de inteligencia artificial. Ese servicio recibe tu mensaje, la conversación reciente y, si preguntas por un pedido, su número, sus libros y el estado del envío. No recibe tu nombre, tu correo, tu dirección ni datos de pago, salvo que los escribas en el chat."] : []),
         ],
       },
     ];
@@ -137,6 +140,7 @@ export function policies(locale: Locale): Policy[] {
       paragraphs: [
         "We handle your data under Colombian law (Ley 1581 de 2012). We use your address only to deliver your orders and we don't sell your data.",
         "What you write to the assistant is kept so we can help you and improve the service.",
+        ...(externalAi ? ["The assistant's replies are written by an external AI service. It receives your message, the recent conversation and, if you ask about an order, its number, its books and the shipping status. It doesn't receive your name, email, address or payment details unless you type them in the chat."] : []),
       ],
     },
   ];

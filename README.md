@@ -61,12 +61,12 @@ It is a full-stack application: catalog and search, a cart that splits orders in
 - Payouts held until a package ships, then released after a hold period.
 
 **For the people running the store**
-- An admin panel with sales at a glance, a promotions builder with a calendar of special days, the books the home page shows for each of those days, a moderation queue for reviews and margin notes, seller verification, payouts, and support hand-offs from the assistant.
+- An admin panel with sales at a glance, a promotions builder with a calendar of special days, the books the home page shows for each of those days, a moderation queue for reviews and margin notes, seller verification, payouts, refunds to make, and support hand-offs from the assistant.
 
 **Throughout**
 - Every page in English and Spanish, with the language in the URL.
-- Tested against WCAG 2.2 AA with axe on every key page, and reader settings for text size, high contrast, a more legible font and reduced motion.
-- A reader assistant that answers from the help topics, the catalog and the reader's own orders, with or without an AI key.
+- Checked with axe against its WCAG 2.2 AA rules on every key page (automatic checks only), and reader settings for text size, high contrast, a more legible font and reduced motion.
+- A reader assistant that answers from the help topics, the catalog and the reader's own orders. It works with written rules; a language model can be connected, and is optional.
 
 ## Tech stack
 
@@ -78,7 +78,7 @@ It is a full-stack application: catalog and search, a cart that splits orders in
 | Auth | Better Auth: passkeys, email and password, TOTP 2-step with backup codes, database-backed rate limits |
 | Payments | Hosted checkout from Wompi or Mercado Pago, plus a practice provider for testing |
 | Email | Resend, through a transactional outbox with retries |
-| Assistant | Rule-based answers, or Claude with tool use when `ANTHROPIC_API_KEY` is set |
+| Assistant | Rule-based answers, or an optional language model behind an adapter ([setup](docs/deployment.md#the-reader-assistant)) |
 | i18n | next-intl, messages in `messages/en.json` and `messages/es.json` |
 | Tests | Vitest (unit and database integrity), Playwright end to end with axe accessibility checks |
 | Hosting | Vercel and Neon Postgres; a static copy on GitHub Pages |
@@ -92,13 +92,13 @@ flowchart LR
   App -->|hosted checkout redirect| PSP[Wompi / Mercado Pago]
   PSP -->|signed webhook| App
   App -->|outbox| Resend[Resend email]
-  App -.->|optional| Claude[Claude API]
+  App -.->|optional| AI[Language model]
   Cron[GitHub Actions, every 5 min] -->|/api/cron| App
 ```
 
 **Data model in one paragraph.** A *work* is the abstract book; an *edition* is one ISBN with its covers and back-cover text; a *listing* is what a seller offers (condition, price in integer minor units, stock); a *copy* is one physical used book, and *margin notes* belong to the copy. Orders split into one *package per seller*, so each gets its own arrival estimate. Money moves through *payments*, *payouts* (held until shipment) and an append-only, double-entry *ledger* enforced by database triggers.
 
-**How a purchase works.** Checkout re-prices the cart inside one transaction with the listings locked, holds the stock for 30 minutes and sends the reader to the provider's hosted page. The order is marked paid only by a signed webhook whose amount matches to the centavo; the return URL is never trusted. A scheduled job releases stock from unpaid orders, retries emails and checks price alerts.
+**How a purchase works.** Checkout re-prices the cart inside one transaction with the listings locked, holds the stock for 30 minutes and sends the reader to the provider's hosted page. The order is marked paid only by a signed webhook whose amount matches to the centavo; the return URL is never trusted. If the money arrives after the order was cancelled, the app books it and asks the team for a refund in the admin panel. A scheduled job releases stock from unpaid orders, retries emails and checks price alerts.
 
 ## Security
 
@@ -107,6 +107,7 @@ flowchart LR
 - Strict security headers and a Content Security Policy (`next.config.ts`). Card data never reaches the app: buyers pay on the provider's page.
 - Addresses and phone numbers are encrypted at the field level with AES-256-GCM (`src/lib/crypto.ts`).
 - Webhooks verify the provider's signature, check the amount, and are de-duplicated, so a replayed notification changes nothing.
+- The assistant finds out who the reader is from the session, never from the conversation, and its tools only read that reader's orders. If a language model is connected, the help page says so and what it receives.
 - The ledger and audit log are append-only at the database level. Admin and seller rights are re-read from the database on every action.
 - Catalog filters are parsed against an allow-list before they reach SQL, and all SQL is parameterized.
 
@@ -136,6 +137,8 @@ npm run admin:grant -- you@example.com
 
 [docs/deployment.md](docs/deployment.md) covers the rest: the reader assistant, going live with Wompi or Mercado Pago, the Vercel and Neon setup, the scheduled job, and the static demo.
 
+[docs/engineering-review.md](docs/engineering-review.md) records the December 2026 review: what was found, what was checked and what still needs a decision.
+
 ## Scripts
 
 | Script | What it does |
@@ -146,7 +149,7 @@ npm run admin:grant -- you@example.com
 | `npm run db:seed` | Reset and load demo data (refuses to run with `NODE_ENV=production`); `-- --bulk=50000` adds 50,000 synthetic editions to test query speed |
 | `npm run seller:grant -- <email> <shop-slug> [role]` | Add an account to a shop's team |
 | `npm run admin:grant -- <email> [--revoke]` | Make an account an admin, or undo it |
-| `npm test` | Unit tests, plus database integrity tests when `DATABASE_URL` is set |
+| `npm test` | Unit tests, plus tests of orders, payments, stock and database rules when `DATABASE_URL` is set. They add test shops and buyers, so use a development database |
 | `npm run test:e2e` | Playwright against a production build (`npm run build` first) |
 | `npm run typecheck` / `lint` | TypeScript and ESLint |
 | `npm run demo:static` | Save the public pages as a static site (used by the Pages workflow) |
@@ -163,14 +166,14 @@ src/lib/commerce/          cart, quote (pricing, shipping, arrival per package),
 src/lib/payments/          provider adapters: practice, Wompi, Mercado Pago
 src/lib/reader/            saved lists, alerts, reviews, marginalia, stamps, receipts, recommendations
 src/lib/admin/             admin guard, dashboard, promotions, special days, moderation, payouts, sellers
-src/lib/support/           reader assistant: rules, Claude tools, help topics
+src/lib/support/           reader assistant: rules, help topics, and the optional model with its adapters in ai/
 src/lib/email/             outbox and English/Spanish templates
 src/components/            UI primitives, book covers and buy box, catalog, reader tools, layout
 src/db/schema/             data model (auth, catalog, marketplace, commerce)
 drizzle/                   SQL migrations, including the append-only and double-entry triggers
 messages/                  en.json, es.json
 tests/                     unit (Vitest) and end to end (Playwright with axe)
-docs/                      deployment guide and screenshots
+docs/                      deployment guide, engineering review and screenshots
 ```
 
 ## Sample catalog and cover art
@@ -180,7 +183,7 @@ The seed loads 22 public-domain classics (The Republic, The Odyssey, Don Quijote
 ## Roadmap
 
 - Live payments with Wompi and Mercado Pago (the adapters and webhooks are built; they need production keys).
-- Email verification at sign-up now that email delivery is set up.
+- Email verification at sign-up now that email delivery is set up. Until then, anyone can open an account with an address that isn't theirs.
 - Seller self-sign-up and onboarding (sellers are added by an admin for now).
 - A custom domain with a verified sending address.
 

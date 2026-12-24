@@ -419,7 +419,8 @@
       "street": "Enter the street address.",
       "city": "Enter the city.",
       "postalCode": "Enter a six-digit postal code.",
-      "phone": "Enter a phone number the carrier can call."
+      "phone": "Enter a phone number the carrier can call.",
+      "provider": "The payment page isn't available right now. Nothing was charged and your books are back in the cart. Try again in a few minutes."
     },
     "otherCity": "Other town…",
     "otherCityLabel": "Type the town or municipality"
@@ -574,7 +575,8 @@
       "isbn": "That ISBN-13 isn't valid.",
       "unknownIsbn": "We don't have that ISBN in the catalog yet.",
       "usedStock": "A used listing is one copy, so stock can only be 0 or 1.",
-      "notVerified": "Your shop isn't verified right now, so listings can't be published or changed. Write to us if you think this is a mistake."
+      "notVerified": "Your shop isn't verified right now, so listings can't be published or changed. Write to us if you think this is a mistake.",
+      "usedSold": "That copy has already been sold. To sell another one, create a new listing."
     }
   },
   "Email": {
@@ -979,7 +981,19 @@
       "notFound": "No book has that exact title or ISBN.",
       "already": "That book is already on the list.",
       "full": "The list is full. Remove a book first."
-    }
+    },
+    "editedAfterHidden": "Edited after being hidden",
+    "todoRefunds": "{count, plural, =0 {No refunds to make} one {# refund to make} other {# refunds to make}}",
+    "refundsTitle": "{count, plural, one {# refund to make} other {# refunds to make}}",
+    "refundsLead": "Money we received for an order that can't go ahead. Make the refund in the payment provider's dashboard, then record its reference here.",
+    "refundReason": {
+      "paid_after_cancellation": "Paid after the order was cancelled",
+      "amount_mismatch": "The amount paid isn't the order total"
+    },
+    "refundPayment": "payment {reference} at {provider}",
+    "refundRef": "Refund reference",
+    "refundDone": "Mark refunded",
+    "refundDoneFor": "Mark refunded: {number}"
   },
   "Help": {
     "title": "Help",
@@ -1043,7 +1057,9 @@
       "delivered": "delivered",
       "cancelled": "cancelled",
       "refunded": "refunded"
-    }
+    },
+    "tooMany": "You've sent a lot of messages in a short time. Wait a few minutes and try again, or look in the help topics.",
+    "helpTopics": "Help topics"
   },
   "Menu": {
     "open": "Menu",

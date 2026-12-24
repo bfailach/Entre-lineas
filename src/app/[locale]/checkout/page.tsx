@@ -35,7 +35,7 @@ export default function CheckoutPage({ searchParams }: PageProps<"/[locale]/chec
   );
 }
 
-const ERRORS = ["empty", "unavailable", "changed", "address", "tooMany", "recipientName", "street", "city", "postalCode", "phone"] as const;
+const ERRORS = ["empty", "unavailable", "changed", "address", "tooMany", "provider", "recipientName", "street", "city", "postalCode", "phone"] as const;
 
 async function Checkout({ searchParams }: { searchParams: PageProps<"/[locale]/checkout">["searchParams"] }) {
   const session = await getSession();

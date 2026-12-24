@@ -9,6 +9,7 @@ import { addPick, changePick, pickChange, pickInput, type AddPickResult } from "
 import { markFailed, markPaid, PayoutError, retryPayout } from "@/lib/admin/payouts";
 import { PromotionError, promotionInput, savePromotion, setPromotionActive } from "@/lib/admin/promotions";
 import { sellerTermsInput, setSellerStatus, setSellerTerms } from "@/lib/admin/sellers";
+import { markRefunded } from "@/lib/admin/refunds";
 import { getSession } from "@/lib/auth/session";
 import { markAnswered } from "@/lib/support/bot";
 import { deliverQueuedEmails } from "@/lib/email/outbox";
@@ -109,6 +110,7 @@ export async function payPayoutsAction(form: FormData) {
   const { id: adminId, locale } = await admin();
   const ids = form.getAll("payoutId").map(String).filter((v) => z.uuid().safeParse(v).success);
   const reference = String(form.get("reference") ?? "");
+  if (ids.length === 0) redirect({ href: { pathname: "/admin/payouts", query: { error: "none" } }, locale });
   try {
     const r = await markPaid(adminId, ids, reference);
     after(() => deliverQueuedEmails().catch((e) => console.error("[payout email]", e)));
@@ -126,6 +128,20 @@ export async function payoutStatusAction(form: FormData) {
   try {
     if (form.get("intent") === "retry") await retryPayout(adminId, id.data);
     else await markFailed(adminId, id.data, String(form.get("reason") ?? ""));
+  } catch (err) {
+    if (err instanceof PayoutError) redirect({ href: { pathname: "/admin/payouts", query: { error: err.code } }, locale });
+    throw err;
+  }
+  refresh();
+}
+
+/** Records a refund made in the payment provider's dashboard. */
+export async function refundDoneAction(form: FormData) {
+  const { id: adminId, locale } = await admin();
+  const id = z.uuid().safeParse(form.get("refundId"));
+  if (!id.success) return;
+  try {
+    await markRefunded(adminId, id.data, String(form.get("reference") ?? ""));
   } catch (err) {
     if (err instanceof PayoutError) redirect({ href: { pathname: "/admin/payouts", query: { error: err.code } }, locale });
     throw err;

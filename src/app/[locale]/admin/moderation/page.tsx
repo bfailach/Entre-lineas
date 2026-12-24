@@ -41,7 +41,7 @@ async function Moderation() {
                   {kind} · <Link href={`/books/${q.bookSlug}`}>{q.bookTitle}</Link>
                 </h2>
                 <p className="mt-1 text-[0.6875rem] uppercase tracking-[0.12em] text-ink-blue">
-                  {q.reasons.map((r) => (r.kind === "reported" ? t("reportedTimes", { count: r.count }) : t("heldForLinks"))).join(" · ")}
+                  {q.reasons.map((r) => (r.kind === "reported" ? t("reportedTimes", { count: r.count }) : r.kind === "edited_after_hidden" ? t("editedAfterHidden") : t("heldForLinks"))).join(" · ")}
                   {" · "}
                   {t("currently", { status: t(`subjectStatus.${q.status}` as "subjectStatus.pending") })}
                   {" · "}
