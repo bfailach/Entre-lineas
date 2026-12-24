@@ -43,10 +43,15 @@ function pick(obj: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), obj);
 }
 
+const SIGNED = ["transaction.id", "transaction.status", "transaction.amount_in_cents"];
+
 /** Verifies the checksum and maps a transaction.updated event. Returns null when invalid or irrelevant. */
 export function verifyWompiEvent(body: unknown, headerChecksum: string | null, secret: string): PaymentOutcome | null {
   const ev = body as WompiEvent;
-  if (!ev?.signature?.properties || typeof ev.timestamp !== "number") return null;
+  if (!Array.isArray(ev?.signature?.properties) || typeof ev.timestamp !== "number") return null;
+  // The event says which fields its checksum covers. The ones that decide what
+  // happened to the money have to be among them.
+  if (!SIGNED.every((p) => ev.signature!.properties.includes(p))) return null;
   const concatenated = ev.signature.properties.map((p) => String(pick(ev.data, p) ?? "")).join("");
   const expected = sha256(`${concatenated}${ev.timestamp}${secret}`);
   const given = (headerChecksum ?? ev.signature.checksum ?? "").toLowerCase();

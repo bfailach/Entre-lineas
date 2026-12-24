@@ -419,7 +419,8 @@
       "street": "Escribe la dirección.",
       "city": "Escribe la ciudad.",
       "postalCode": "Escribe un código postal de seis dígitos.",
-      "phone": "Escribe un teléfono al que pueda llamar la transportadora."
+      "phone": "Escribe un teléfono al que pueda llamar la transportadora.",
+      "provider": "La página de pago no está disponible en este momento. No se te cobró nada y tus libros volvieron al carrito. Intenta de nuevo en unos minutos."
     },
     "otherCity": "Otro municipio…",
     "otherCityLabel": "Escribe el municipio"
@@ -574,7 +575,8 @@
       "isbn": "Ese ISBN-13 no es válido.",
       "unknownIsbn": "Aún no tenemos ese ISBN en el catálogo.",
       "usedStock": "Una publicación usada es un solo ejemplar: las existencias solo pueden ser 0 o 1.",
-      "notVerified": "Tu tienda no está verificada en este momento, así que no puedes publicar ni cambiar publicaciones. Escríbenos si crees que es un error."
+      "notVerified": "Tu tienda no está verificada en este momento, así que no puedes publicar ni cambiar publicaciones. Escríbenos si crees que es un error.",
+      "usedSold": "Ese ejemplar ya se vendió. Para vender otro, crea una publicación nueva."
     }
   },
   "Email": {
@@ -979,7 +981,19 @@
       "notFound": "Ningún libro tiene ese título exacto o ISBN.",
       "already": "Ese libro ya está en la lista.",
       "full": "La lista está llena. Quita un libro primero."
-    }
+    },
+    "editedAfterHidden": "Editada después de ocultarla",
+    "todoRefunds": "{count, plural, =0 {Ningún reembolso por hacer} one {# reembolso por hacer} other {# reembolsos por hacer}}",
+    "refundsTitle": "{count, plural, one {# reembolso por hacer} other {# reembolsos por hacer}}",
+    "refundsLead": "Dinero que recibimos por un pedido que no puede continuar. Haz el reembolso en el panel del proveedor de pagos y registra aquí su referencia.",
+    "refundReason": {
+      "paid_after_cancellation": "Pagado después de cancelarse el pedido",
+      "amount_mismatch": "El valor pagado no es el total del pedido"
+    },
+    "refundPayment": "pago {reference} en {provider}",
+    "refundRef": "Referencia del reembolso",
+    "refundDone": "Marcar reembolsado",
+    "refundDoneFor": "Marcar reembolsado: {number}"
   },
   "Help": {
     "title": "Ayuda",
@@ -1043,7 +1057,9 @@
       "delivered": "entregado",
       "cancelled": "cancelado",
       "refunded": "reembolsado"
-    }
+    },
+    "tooMany": "Enviaste muchos mensajes en poco tiempo. Espera unos minutos e intenta de nuevo, o consulta los temas de ayuda.",
+    "helpTopics": "Temas de ayuda"
   },
   "Menu": {
     "open": "Menú",

@@ -117,6 +117,14 @@ describe("wompi", () => {
     e.data.transaction.amount_in_cents = 100;
     expect(verifyWompiEvent(e, null, "evsecret")).toBeNull();
   });
+  it("needs the id, the status and the amount to be covered by the checksum", () => {
+    const e = event("evsecret");
+    const tx = e.data.transaction;
+    e.signature.properties = ["transaction.id", "transaction.status"];
+    e.signature.checksum = createHash("sha256").update(`${tx.id}${tx.status}${e.timestamp}evsecret`).digest("hex");
+    expect(verifyWompiEvent(e, null, "evsecret")).toBeNull();
+    for (const bad of [null, "x", {}, { signature: {} }, { signature: { properties: "transaction.id" }, timestamp: 1 }]) expect(verifyWompiEvent(bad, null, "evsecret")).toBeNull();
+  });
   it("treats declined and voided as declined", () => {
     expect(verifyWompiEvent(event("s", "DECLINED"), null, "s")?.status).toBe("declined");
     expect(verifyWompiEvent(event("s", "VOIDED"), null, "s")?.status).toBe("declined");

@@ -23,7 +23,7 @@ export async function ownReview(userId: string, editionId: string): Promise<OwnR
   return r ? { rating: r.rating, title: r.title, body: r.body, verifiedPurchase: r.verified_purchase } : null;
 }
 
-/** Reviews with links in them wait for a moderator; everything else publishes at once. */
+/** Reviews with links or contact details wait for a moderator, and so does editing one that was taken down. The rest publish at once. */
 export function needsModeration(text: string): boolean {
   return /(https?:\/\/|www\.|\b[\w.+-]+@[\w-]+\.\w{2,}|\+?\d[\d\s-]{8,}\d)/i.test(text);
 }
@@ -33,7 +33,9 @@ export async function saveReview(userId: string, editionId: string, input: { rat
     const bought = await purchaseOf(userId, editionId, tx);
     const [prev] = await tx.execute<{ rating: number; status: string }>(sql`
       SELECT rating, status::text AS status FROM reviews WHERE user_id = ${userId} AND edition_id = ${editionId} FOR UPDATE`);
-    const status = needsModeration(`${input.title} ${input.body}`) ? "pending" : "published";
+    // Editing a review a moderator took down doesn't put it back up by itself.
+    const wasHidden = prev?.status === "hidden";
+    const status = wasHidden || needsModeration(`${input.title} ${input.body}`) ? "pending" : "published";
     const [row] = await tx.execute<{ id: string }>(sql`
       INSERT INTO reviews (user_id, edition_id, rating, title, body, language, verified_purchase, bought_condition, status)
       VALUES (${userId}, ${editionId}, ${input.rating}, ${input.title || null}, ${input.body || null}, ${input.language}, ${Boolean(bought)}, ${bought?.condition ?? null}, ${status})
@@ -42,7 +44,7 @@ export async function saveReview(userId: string, editionId: string, input: { rat
         verified_purchase = EXCLUDED.verified_purchase, bought_condition = EXCLUDED.bought_condition, status = EXCLUDED.status, updated_at = now()
       RETURNING id`);
     if (status === "pending") {
-      await tx.execute(sql`INSERT INTO moderation_cases (subject_type, subject_id, reason) VALUES ('review', ${row.id}, 'contains_link_or_contact')`);
+      await tx.execute(sql`INSERT INTO moderation_cases (subject_type, subject_id, reason) VALUES ('review', ${row.id}, ${wasHidden ? "edited_after_hidden" : "contains_link_or_contact"})`);
     }
     const was = prev?.status === "published" ? prev.rating : null;
     await adjustRating(tx, editionId, was, status === "published" ? input.rating : null);

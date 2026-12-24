@@ -105,11 +105,20 @@ export async function placeOrder(opts: {
   });
 }
 
-/** Puts held stock back for every item of an order. */
+/**
+ * Puts held stock back for every item of an order. The listings are locked in
+ * the same order as at checkout, so the two can't deadlock. A listing of a
+ * seller who is no longer verified comes back paused, not for sale.
+ */
 async function restock(tx: Tx, orderId: string) {
   await tx.execute(sql`
+    SELECT l.id FROM listings l JOIN order_items oi ON oi.listing_id = l.id JOIN order_packages op ON op.id = oi.package_id
+    WHERE op.order_id = ${orderId} ORDER BY l.id FOR UPDATE OF l`);
+  await tx.execute(sql`
     UPDATE listings l SET stock = l.stock + oi.qty,
-      status = CASE WHEN l.status = 'sold_out' THEN 'active'::listing_status ELSE l.status END,
+      status = CASE WHEN l.status <> 'sold_out' THEN l.status
+        WHEN (SELECT verification_status FROM sellers WHERE id = l.seller_id) = 'verified' THEN 'active'::listing_status
+        ELSE 'paused'::listing_status END,
       updated_at = now()
     FROM order_items oi JOIN order_packages op ON op.id = oi.package_id
     WHERE op.order_id = ${orderId} AND oi.listing_id = l.id`);
@@ -137,9 +146,26 @@ async function lockOrder(tx: Tx, orderId: string): Promise<OrderRow | undefined>
 
 export type SettleResult = "paid" | "cancelled" | "ignored" | "duplicate" | "mismatch" | "late";
 
+/** Books money we received but can't keep, and leaves the refund for the team (Admin → Payouts). */
+async function requestRefund(tx: Tx, order: OrderRow, paymentId: string, amountMinor: number, reason: "paid_after_cancellation" | "amount_mismatch") {
+  await tx.execute(sql`INSERT INTO refunds (payment_id, amount_minor, reason) VALUES (${paymentId}, ${amountMinor}, ${reason})`);
+  const txnId = randomUUID();
+  await tx.insert(ledgerEntries).values([
+    { txnId, account: "platform:psp_clearing", direction: "debit", amountMinor, currency: order.currency, orderId: order.id, memo: `payment ${paymentId}, ${reason}` },
+    { txnId, account: "platform:refunds_payable", direction: "credit", amountMinor, currency: order.currency, orderId: order.id },
+  ]);
+}
+
+/** Provider statuses that take money back after it was captured. */
+const REVERSED = new Set(["refunded", "charged_back", "voided"]);
+
 /**
  * Applies a verified payment outcome. Idempotent: a repeated or out-of-order
  * notification changes nothing. Every path is a single transaction.
+ *
+ * Money that arrives for an order that is already cancelled (the hold ran out,
+ * or an earlier attempt was declined and the buyer tried again on the
+ * provider's page) is never dropped: it is booked and a refund is requested.
  */
 export async function settlePayment(outcome: PaymentOutcome, rawEvent: unknown = outcome): Promise<SettleResult> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(outcome.paymentId)) return "ignored";
@@ -151,18 +177,33 @@ export async function settlePayment(outcome: PaymentOutcome, rawEvent: unknown =
       .returning({ id: webhookEvents.eventId });
     if (fresh.length === 0) return "duplicate";
 
-    const [pay] = await tx.execute<{ id: string; order_id: string; status: string; amount_minor: number; currency: string; provider: string }>(sql`
-      SELECT id, order_id, status::text AS status, amount_minor::float8 AS amount_minor, currency, provider::text AS provider
-      FROM payments WHERE id = ${outcome.paymentId}::uuid FOR UPDATE`);
-    if (!pay || pay.provider !== outcome.provider) return "ignored";
-    const order = await lockOrder(tx, pay.order_id);
+    // The order is locked before its payment, as in expireStaleOrders.
+    const [ref] = await tx.execute<{ order_id: string }>(sql`SELECT order_id FROM payments WHERE id = ${outcome.paymentId}::uuid AND provider = ${outcome.provider}`);
+    if (!ref) return "ignored";
+    const order = await lockOrder(tx, ref.order_id);
     if (!order) return "ignored";
+    const [pay] = await tx.execute<{ id: string; status: string; amount_minor: number; currency: string }>(sql`
+      SELECT id, status::text AS status, amount_minor::float8 AS amount_minor, currency FROM payments WHERE id = ${outcome.paymentId}::uuid FOR UPDATE`);
+
+    // Captured or refunded is final. Its reference identifies the money, so a late
+    // or out-of-order notification must not overwrite it.
+    if (["captured", "refunded", "partially_refunded"].includes(pay.status)) {
+      if (REVERSED.has(outcome.providerStatus.toLowerCase())) {
+        // Refunded, voided or charged back at the provider. What to do with the order
+        // and the seller's payout is a person's decision; leave a trace for them.
+        await tx.insert(auditLog).values({ action: "payment.reversed_at_provider", subjectType: "payment", subjectId: pay.id, metadata: { order: order.number, providerRef: outcome.providerRef, providerStatus: outcome.providerStatus, amount: outcome.amountMinor } });
+      } else if (outcome.status === "approved") {
+        await tx.insert(auditLog).values({ action: "payment.second_capture", subjectType: "payment", subjectId: pay.id, metadata: { order: order.number, providerRef: outcome.providerRef, amount: outcome.amountMinor } });
+      }
+      return "duplicate";
+    }
+    // Failed or expired: only an approval still matters, because it means money came in.
+    if (pay.status !== "pending" && outcome.status !== "approved") return "duplicate";
 
     await tx.execute(sql`UPDATE payments SET provider_ref = ${outcome.providerRef}, provider_status = ${outcome.providerStatus},
       method = COALESCE(${outcome.method ?? null}, method), updated_at = now() WHERE id = ${pay.id}`);
 
     if (outcome.status === "pending") return "ignored";
-    if (pay.status !== "pending") return "duplicate";
 
     if (outcome.status === "declined") {
       await tx.execute(sql`UPDATE payments SET status = 'failed' WHERE id = ${pay.id}`);
@@ -178,6 +219,7 @@ export async function settlePayment(outcome: PaymentOutcome, rawEvent: unknown =
     // Approved. The amount must match what we asked for, to the centavo.
     if (Number(pay.amount_minor) !== outcome.amountMinor || pay.currency !== outcome.currency) {
       await tx.execute(sql`UPDATE payments SET status = 'failed' WHERE id = ${pay.id}`);
+      if (outcome.amountMinor > 0 && pay.currency === outcome.currency) await requestRefund(tx, order, pay.id, outcome.amountMinor, "amount_mismatch");
       await tx.insert(auditLog).values({ action: "payment.amount_mismatch", subjectType: "payment", subjectId: pay.id, metadata: { expected: pay.amount_minor, got: outcome.amountMinor, currency: outcome.currency } });
       return "mismatch";
     }
@@ -186,7 +228,7 @@ export async function settlePayment(outcome: PaymentOutcome, rawEvent: unknown =
 
     if (order.status !== "pending_payment") {
       // Paid after the hold expired: the stock may be gone, so refund in full.
-      await tx.execute(sql`INSERT INTO refunds (payment_id, amount_minor, reason) VALUES (${pay.id}, ${outcome.amountMinor}, 'paid_after_expiry')`);
+      await requestRefund(tx, order, pay.id, outcome.amountMinor, "paid_after_cancellation");
       await tx.insert(auditLog).values({ action: "payment.late", subjectType: "order", subjectId: order.id, metadata: { paymentId: pay.id } });
       return "late";
     }
@@ -262,21 +304,55 @@ export async function settlePayment(outcome: PaymentOutcome, rawEvent: unknown =
   });
 }
 
-/** Cancels unpaid orders whose hold has run out and puts their stock back. */
+/** Cancels an order nobody paid for, frees its stock and tells the buyer (when asked to). */
+async function cancelUnpaid(tx: Tx, order: OrderRow, paymentTo: "expired" | "failed", notify: boolean) {
+  await tx.execute(sql`UPDATE orders SET status = 'cancelled', updated_at = now() WHERE id = ${order.id}`);
+  await tx.execute(sql`UPDATE order_packages SET status = 'cancelled', updated_at = now() WHERE order_id = ${order.id}`);
+  await tx.execute(sql`UPDATE payments SET status = ${paymentTo}::payment_status, updated_at = now() WHERE order_id = ${order.id} AND status = 'pending'`);
+  await restock(tx, order.id);
+  if (notify) await enqueueEmail(tx, order.email, "order_cancelled", order.locale, { name: order.name, orderNumber: order.number, reason: "expired", shopUrl: `${appUrl()}/${order.locale}/books` });
+}
+
+/**
+ * Cancels unpaid orders whose hold has run out and puts their stock back. One
+ * transaction per order: a problem with one doesn't undo the others.
+ */
 export async function expireStaleOrders(limit = 50): Promise<number> {
-  return db.transaction(async (tx) => {
-    const stale = await tx.execute<{ id: string }>(sql`
-      SELECT id FROM orders WHERE status = 'pending_payment' AND expires_at < now()
-      ORDER BY expires_at LIMIT ${limit} FOR UPDATE SKIP LOCKED`);
-    for (const { id } of stale) {
-      const order = (await lockOrder(tx, id))!;
-      await tx.execute(sql`UPDATE orders SET status = 'cancelled', updated_at = now() WHERE id = ${id}`);
-      await tx.execute(sql`UPDATE order_packages SET status = 'cancelled', updated_at = now() WHERE order_id = ${id}`);
-      await tx.execute(sql`UPDATE payments SET status = 'expired', updated_at = now() WHERE order_id = ${id} AND status = 'pending'`);
-      await restock(tx, id);
-      await enqueueEmail(tx, order.email, "order_cancelled", order.locale, { name: order.name, orderNumber: order.number, reason: "expired", shopUrl: `${appUrl()}/${order.locale}/books` });
+  const stale = await db.execute<{ id: string }>(sql`
+    SELECT id FROM orders WHERE status = 'pending_payment' AND expires_at < now() ORDER BY expires_at LIMIT ${limit}`);
+  let expired = 0;
+  for (const { id } of stale) {
+    try {
+      const done = await db.transaction(async (tx) => {
+        const order = await lockOrder(tx, id);
+        if (order?.status !== "pending_payment") return false; // paid or cancelled meanwhile
+        await cancelUnpaid(tx, order, "expired", true);
+        return true;
+      });
+      if (done) expired++;
+    } catch (err) {
+      console.error("[orders] could not expire", id, err);
     }
-    return stale.length;
+  }
+  return expired;
+}
+
+/**
+ * The payment page couldn't be opened: undo the order at once and put its
+ * lines back in the cart, instead of leaving the buyer with an empty cart and
+ * the stock held for half an hour.
+ */
+export async function abandonOrder(userId: string, orderId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    const order = await lockOrder(tx, orderId);
+    if (!order || order.user_id !== userId || order.status !== "pending_payment") return;
+    await cancelUnpaid(tx, order, "failed", false);
+    await tx.execute(sql`
+      INSERT INTO cart_items (cart_id, listing_id, qty)
+      SELECT c.id, oi.listing_id, oi.qty FROM order_items oi JOIN order_packages op ON op.id = oi.package_id JOIN carts c ON c.user_id = ${userId}
+      WHERE op.order_id = ${orderId}
+      ON CONFLICT (cart_id, listing_id) DO NOTHING`);
+    await tx.insert(auditLog).values({ actorUserId: userId, action: "order.abandon", subjectType: "order", subjectId: orderId, metadata: { reason: "payment_page_unavailable" } });
   });
 }
 

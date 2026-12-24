@@ -43,3 +43,7 @@ next-env.d.ts
 
 # static demo output
 /demo-out/
+
+# test output
+/test-results/
+/playwright-report/

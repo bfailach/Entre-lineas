@@ -1,9 +1,10 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { aiEnabled, claudeReply, type HistoryTurn } from "./claude";
+import { aiEnabled } from "./ai";
+import { modelReply, type HistoryTurn } from "./assistant";
 import type { Locale } from "./policies";
-import { ruleReply, type BotReply } from "./rules";
+import { ruleReply, tooManyReply, type BotReply } from "./rules";
 
 export const MAX_MESSAGE_LENGTH = 600;
 export const MAX_TURNS = 30;
@@ -14,6 +15,8 @@ export type BotResult = { conversationId: string; reply: BotReply; limited?: "tu
 /* A small per-address limit, per server process, so a script can't run up the AI bill. */
 const WINDOW_MS = 10 * 60_000;
 const PER_WINDOW = 20;
+/** Past this many messages in the window nothing is answered or stored, with or without AI. */
+const HARD_LIMIT = 100;
 const hits = new Map<string, number[]>();
 export function allow(key: string, now = Date.now()): boolean {
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
@@ -32,7 +35,7 @@ export function allow(key: string, now = Date.now()): boolean {
  * (on Vercel every cold start has its own memory). Uses the rate_limits table
  * that sign-in limits live in, under a "bot:" key.
  */
-export async function allowShared(key: string, now = Date.now()): Promise<boolean> {
+export async function countShared(key: string, now = Date.now()): Promise<number> {
   const k = `bot:${key}`;
   const [row] = await db.execute<{ count: number }>(sql`
     INSERT INTO rate_limits (id, key, count, last_request) VALUES (gen_random_uuid()::text, ${k}, 1, ${now})
@@ -40,7 +43,7 @@ export async function allowShared(key: string, now = Date.now()): Promise<boolea
       count = CASE WHEN rate_limits.last_request < ${now - WINDOW_MS} THEN 1 ELSE rate_limits.count + 1 END,
       last_request = CASE WHEN rate_limits.last_request < ${now - WINDOW_MS} THEN ${now} ELSE rate_limits.last_request END
     RETURNING count`);
-  return Number(row?.count ?? 0) <= PER_WINDOW;
+  return Number(row?.count ?? 0);
 }
 
 /**
@@ -56,6 +59,9 @@ export async function respond(opts: {
 }): Promise<BotResult> {
   const text = opts.text.trim().slice(0, MAX_MESSAGE_LENGTH);
   const ctx = { userId: opts.userId, locale: opts.locale };
+
+  const recent = await countShared(opts.clientKey);
+  if (recent > HARD_LIMIT) return { conversationId: opts.conversationId ?? "", reply: await tooManyReply(opts.locale), limited: "rate" };
 
   let conv: { id: string; user_id: string | null; messages: StoredMessage[] } | undefined;
   if (opts.conversationId && /^[0-9a-f-]{36}$/i.test(opts.conversationId)) {
@@ -75,12 +81,12 @@ export async function respond(opts: {
   if (turns >= MAX_TURNS) {
     limited = "turns";
     reply = await ruleReply("", ctx, { kind: "human" });
-  } else if (aiEnabled() && !(allow(opts.clientKey) && (await allowShared(opts.clientKey)))) {
+  } else if (aiEnabled() && !(allow(opts.clientKey) && recent <= PER_WINDOW)) {
     limited = "rate";
     reply = await ruleReply(text, ctx);
   } else {
     const history: HistoryTurn[] = conv.messages.map((m) => ({ role: m.role, text: m.text }));
-    reply = (aiEnabled() ? await claudeReply(history, text, ctx) : null) ?? (await ruleReply(text, ctx));
+    reply = (aiEnabled() ? await modelReply(history, text, ctx) : null) ?? (await ruleReply(text, ctx));
   }
 
   const now = new Date().toISOString();

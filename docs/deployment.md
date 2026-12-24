@@ -24,13 +24,29 @@ Emails are logged to the server console until `RESEND_API_KEY` and `EMAIL_FROM` 
 
 ## The reader assistant
 
-The assistant at `/help` works with no AI key: it recognizes order, shipping, returns, payment and recommendation questions in English and Spanish and answers from the help topics (`src/lib/support/policies.ts`), the catalog and the signed-in reader's own orders. Set `ANTHROPIC_API_KEY` to have Claude answer instead, with the same data as tools; if Claude fails or declines, the rule-based answer is used. Readers who ask for a person show up in `/admin/support`. Conversations are kept in `bot_conversations`.
+The assistant at `/help` works without any AI service: it recognizes order, shipping, returns, payment and recommendation questions in English and Spanish and answers from the help topics (`src/lib/support/policies.ts`), the catalog and the signed-in reader's own orders. Readers who ask for a person show up in `/admin/support`. Conversations are kept in `bot_conversations`, with no expiry.
+
+### Connecting a language model
+
+A model can write the answers instead, using the same data as tools. If it fails, takes too long or declines, the rule-based answer is used.
+
+| Variable | Use |
+| --- | --- |
+| `SUPPORT_AI_PROVIDER` | `none` keeps the rules even if a key is set. `anthropic` is the only adapter for now. Empty: the adapter whose key is set, if any |
+| `ANTHROPIC_API_KEY` | Key for the `anthropic` adapter. The provider charges for each message |
+| `SUPPORT_BOT_MODEL` | Model name for the adapter. Empty: its default |
+
+What leaves the store when a model is connected: the reader's message, up to 12 earlier messages of that conversation, the help topics, and the results of the tools the model asks for (books, and the number, titles, sellers and shipping status of the reader's own orders). The privacy topic in `/help` tells readers so. Before connecting one for real customers, check the provider's terms on data retention and the rules for sending personal data abroad under Ley 1581 de 2012; that needs a person with legal knowledge.
+
+To use another provider, write a file in `src/lib/support/ai/` that implements `ModelAdapter` (one function: a request with the instructions, tools and messages; an answer with text or tool calls) and add it to `config.ts` and `index.ts`. The instructions, the tools and their limits are in `assistant.ts` and don't change. If the `anthropic` adapter isn't needed any more, delete `ai/anthropic.ts` and run `npm uninstall @anthropic-ai/sdk`; the assistant goes on with the rules.
 
 ## Going live with payments
 
 1. Set `PAYMENTS_PROVIDER` to `wompi` or `mercadopago` and fill in that provider's keys (see `.env.example`).
 2. Point the provider's webhook at `$APP_URL/api/webhooks/wompi` or `/api/webhooks/mercadopago`. Orders are marked paid only by a verified webhook, never by the return URL.
 3. Schedule `GET /api/cron` every 5 minutes with `Authorization: Bearer $CRON_SECRET`. It cancels unpaid orders after their 30-minute stock hold, retries emails, checks price alerts (new listings also check them right away) and refreshes the word list behind “Did you mean”.
+4. Check `/admin/payouts` for refunds to make. They appear when a buyer pays after the order was cancelled, or pays another amount. The app doesn't send refunds: make them in the provider's dashboard and record the reference.
+5. Refunds and chargebacks that start at the provider are written to `audit_log` as `payment.reversed_at_provider`. The app doesn't change the order or the seller's payout, so watch the provider's dashboard too.
 
 ## Deploy on Vercel (testing setup)
 
