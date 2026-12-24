@@ -126,7 +126,9 @@ const lineSelect = sql`
   e.cover_style::text AS cover_style,
   (SELECT string_agg(a.name, ', ' ORDER BY wa.position) FROM work_authors wa JOIN authors a ON a.id = wa.author_id
     WHERE wa.work_id = e.work_id AND wa.role = 'author') AS authors,
-  l.condition::text AS condition, l.price_minor::float8 AS price_minor, l.currency, l.stock, l.status::text AS status,
+  l.condition::text AS condition, l.price_minor::float8 AS price_minor, l.currency, l.stock,
+  -- A shop that is suspended or not yet verified can't sell, whatever its listings say.
+  CASE WHEN s.verification_status = 'verified' THEN l.status::text ELSE 'paused' END AS status,
   l.handling_days, s.id AS seller_id, s.display_name AS seller_name, s.city AS seller_city,
   COALESCE((SELECT array_agg(c.slug) FROM work_categories wc JOIN categories c ON c.id = wc.category_id
     WHERE wc.work_id = e.work_id), '{}') AS category_slugs`;

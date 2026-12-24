@@ -23,7 +23,7 @@ export default function ListingsPage({ searchParams }: PageProps<"/[locale]/sell
   );
 }
 
-const ERRORS = ["invalid", "isbn", "unknownIsbn", "usedStock", "notVerified"] as const;
+const ERRORS = ["invalid", "isbn", "unknownIsbn", "usedStock", "usedSold", "notVerified"] as const;
 
 async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/sell/listings">["searchParams"] }) {
   const session = await getSession();
@@ -99,7 +99,7 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/s
               {rows.map((l) => {
                 const formId = `l-${l.id}`;
                 return (
-                  <tr key={l.id} className="border-t border-hairline align-top">
+                  <tr key={`${l.id}:${l.stock}`} className="border-t border-hairline align-top">
                     <th scope="row" className="p-2.5 font-normal">
                       <Link href={bookHref(l.slug, null, l.id)}>{l.title}</Link>
                       <span className="block text-xs">{l.isbn13}</span>
@@ -123,6 +123,7 @@ async function Listings({ searchParams }: { searchParams: PageProps<"/[locale]/s
                       {editable && (
                         <form id={formId} action={updateListingAction}>
                           <input type="hidden" name="listingId" value={l.id} />
+                          <input type="hidden" name="seenStock" value={l.stock} />
                           <input type="hidden" name="sellerId" value={ctx.id} />
                           <Button type="submit" variant="ghost" aria-label={t("saveFor", { title: l.title })}>{t("save")}</Button>
                         </form>

@@ -14,6 +14,7 @@ export async function mercadoPagoCheckout(req: CheckoutRequest): Promise<Checkou
   const token = requireEnv("MERCADOPAGO_ACCESS_TOKEN");
   const res = await fetch(`${API}/checkout/preferences`, {
     method: "POST",
+    signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Idempotency-Key": req.paymentId },
     body: JSON.stringify({
       items: [{ id: req.orderNumber, title: req.title, quantity: 1, currency_id: req.currency, unit_price: fromMinor(req.amountMinor, req.currency) }],
@@ -49,7 +50,7 @@ export function verifyMercadoPagoSignature(opts: { signature: string | null; req
 /** Reads the payment from Mercado Pago's API; the notification body itself is not trusted for status. */
 export async function fetchMercadoPagoPayment(id: string): Promise<PaymentOutcome | null> {
   const token = requireEnv("MERCADOPAGO_ACCESS_TOKEN");
-  const res = await fetch(`${API}/v1/payments/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(`${API}/v1/payments/${encodeURIComponent(id)}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) return null;
   const p = (await res.json()) as {
     id: number;

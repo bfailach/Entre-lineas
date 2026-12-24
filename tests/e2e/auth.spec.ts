@@ -59,6 +59,7 @@ test("sign up, turn on 2-step, sign in with password + code, add a passkey and s
 
   // Sign out, then password + TOTP
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/en$/); // signed out; leaving earlier would cancel the request
   await page.goto("/en/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
@@ -75,6 +76,7 @@ test("sign up, turn on 2-step, sign in with password + code, add a passkey and s
 
   // Sign out, then passkey
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/en$/); // signed out; leaving earlier would cancel the request
   await page.goto("/en/sign-in");
   await page.getByRole("button", { name: "Continue with a passkey" }).click();
   await expect(page.getByRole("heading", { name: "Hello, Test Reader" })).toBeVisible();

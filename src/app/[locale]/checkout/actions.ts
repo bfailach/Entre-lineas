@@ -8,7 +8,7 @@ import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { afterOrderChange } from "@/lib/commerce/after-commit";
 import { mergeGuestCart } from "@/lib/commerce/cart";
-import { CheckoutError, placeOrder, settlePayment } from "@/lib/commerce/orders";
+import { abandonOrder, CheckoutError, placeOrder, settlePayment } from "@/lib/commerce/orders";
 import { encryptField } from "@/lib/crypto";
 import { activeProvider, appUrl, startCheckout, testPaymentsAllowed } from "@/lib/payments";
 import { eq, and, sql } from "drizzle-orm";
@@ -88,17 +88,25 @@ export async function placeOrderAction(form: FormData) {
   }
   afterOrderChange();
 
-  const session = await startCheckout(provider, {
-    paymentId: placed.paymentId,
-    orderNumber: placed.orderNumber,
-    amountMinor: placed.quote.totalMinor,
-    currency: placed.quote.currency,
-    buyerEmail: user.email,
-    locale,
-    returnUrl: `${appUrl()}/${locale}/checkout/done/${placed.orderNumber}`,
-    notifyUrl: `${appUrl()}/api/webhooks/${provider}`,
-    title: `Entre líneas ${placed.orderNumber}`,
-  });
+  let session;
+  try {
+    session = await startCheckout(provider, {
+      paymentId: placed.paymentId,
+      orderNumber: placed.orderNumber,
+      amountMinor: placed.quote.totalMinor,
+      currency: placed.quote.currency,
+      buyerEmail: user.email,
+      locale,
+      returnUrl: `${appUrl()}/${locale}/checkout/done/${placed.orderNumber}`,
+      notifyUrl: `${appUrl()}/api/webhooks/${provider}`,
+      title: `Entre líneas ${placed.orderNumber}`,
+    });
+  } catch (err) {
+    console.error("[checkout] payment page unavailable", err);
+    await abandonOrder(user.id, placed.orderId);
+    afterOrderChange();
+    return back("provider");
+  }
   if (session.providerRef) await db.update(payments).set({ providerRef: session.providerRef }).where(eq(payments.id, placed.paymentId));
   nextRedirect(session.redirectUrl);
 }

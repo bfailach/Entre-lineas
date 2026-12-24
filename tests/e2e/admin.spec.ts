@@ -218,6 +218,33 @@ test("record a due payout: ledger, email and history", async ({ page }) => {
   await sql.end();
 });
 
+test("money that arrives after an order was cancelled: refund it and close the case", async ({ page }) => {
+  const sql = db();
+  const number = `EL-LATE-${Date.now().toString(36).toUpperCase()}`;
+  const [buyer] = await sql`INSERT INTO users (id, name, email) VALUES (${`l-${Date.now()}`}, 'Lola Late', ${`late-${Date.now()}@example.test`}) RETURNING id`;
+  const [order] = await sql`INSERT INTO orders (number, user_id, status, subtotal_minor, shipping_minor, total_minor, currency)
+    VALUES (${number}, ${buyer!.id}, 'cancelled', 4000000, 0, 4000000, 'COP') RETURNING id`;
+  const [pay] = await sql`INSERT INTO payments (order_id, provider, provider_ref, method, amount_minor, currency, status)
+    VALUES (${order!.id}, 'test', ${`tx-${number}`}, 'card', 4000000, 'COP', 'captured') RETURNING id`;
+  await sql`INSERT INTO refunds (payment_id, amount_minor, reason) VALUES (${pay!.id}, 4000000, 'paid_after_cancellation')`;
+  const txn = crypto.randomUUID();
+  await sql`INSERT INTO ledger_entries (txn_id, account, direction, amount_minor, currency, order_id) VALUES
+    (${txn}, 'platform:psp_clearing', 'debit', 4000000, 'COP', ${order!.id}), (${txn}, 'platform:refunds_payable', 'credit', 4000000, 'COP', ${order!.id})`;
+
+  await signUpAdmin(page, "Rita Refunds");
+  await page.goto("/en/admin/payouts");
+  const item = page.getByRole("listitem").filter({ hasText: number });
+  await expect(item).toContainText("Paid after the order was cancelled");
+  await expect(item).toContainText(`payment tx-${number} at test`);
+  await expectAccessible(page);
+  await item.getByLabel("Refund reference").fill("RF-2026-0001");
+  await item.getByRole("button", { name: `Mark refunded: ${number}` }).click();
+  await expect(page.getByText(number)).toHaveCount(0);
+  const [r] = await sql`SELECT r.status, r.provider_ref, p.status AS payment FROM refunds r JOIN payments p ON p.id = r.payment_id WHERE p.id = ${pay!.id}`;
+  expect(r).toMatchObject({ status: "completed", provider_ref: "RF-2026-0001", payment: "refunded" });
+  await sql.end();
+});
+
 test("verify a new shop, then suspend it", async ({ page }) => {
   const sql = db();
   await sql`UPDATE sellers SET verification_status = 'pending' WHERE slug = 'libreria-el-faro'`;

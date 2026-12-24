@@ -83,6 +83,37 @@ export async function sellerListings(sellerId: string, q = "", limit = 100): Pro
   return rows.map((r) => ({ id: r.id, title: r.title, slug: r.slug, isbn13: r.isbn13, condition: r.condition, priceMinor: Number(r.price), currency: r.currency, stock: r.stock, status: r.status, handlingDays: r.handling_days }));
 }
 
+export type ListingEdit = { listingId: string; priceMinor: number; stock: number; /** Stock the form showed when it was opened. */ seenStock: number | null; status: "active" | "paused" | "removed" };
+
+/**
+ * Saves a seller's edit. Books may sell between opening the form and saving
+ * it, so the stock typed is read as a change from what the form showed, not as
+ * the final number: otherwise saving only a new price would put sold copies
+ * back on sale. A used listing is one physical copy, so once it has been sold
+ * (or is held by an unpaid order) it can't be restocked.
+ */
+export async function updateListing(userId: string, sellerId: string, edit: ListingEdit): Promise<{ editionId: string } | "notFound" | "usedStock" | "usedSold"> {
+  return db.transaction(async (tx) => {
+    const [l] = await tx.execute<{ edition_id: string; condition: string; price: number; stock: number; status: string }>(sql`
+      SELECT edition_id, condition::text AS condition, price_minor::float8 AS price, stock, status::text AS status
+      FROM listings WHERE id = ${edit.listingId} AND seller_id = ${sellerId} FOR UPDATE`);
+    if (!l) return "notFound" as const;
+    const stock = Math.min(9999, Math.max(0, l.stock + edit.stock - (edit.seenStock ?? l.stock)));
+    if (l.condition !== "new" && stock > 1) return "usedStock" as const;
+    if (l.condition !== "new" && stock > l.stock) {
+      const [sold] = await tx.execute(sql`
+        SELECT 1 FROM order_items oi JOIN order_packages op ON op.id = oi.package_id JOIN orders o ON o.id = op.order_id
+        WHERE oi.listing_id = ${edit.listingId} AND o.status NOT IN ('cancelled', 'refunded') LIMIT 1`);
+      if (sold) return "usedSold" as const;
+    }
+    const status = edit.status === "active" && stock === 0 ? "sold_out" : edit.status;
+    await tx.execute(sql`UPDATE listings SET price_minor = ${edit.priceMinor}, stock = ${stock}, status = ${status}::listing_status, updated_at = now() WHERE id = ${edit.listingId}`);
+    await tx.execute(sql`INSERT INTO audit_log (actor_user_id, action, subject_type, subject_id, metadata)
+      VALUES (${userId}, 'listing.update', 'listing', ${edit.listingId}, ${JSON.stringify({ priceMinor: edit.priceMinor, stock, status, before: { priceMinor: Number(l.price), stock: l.stock, status: l.status } })}::jsonb)`);
+    return { editionId: l.edition_id };
+  });
+}
+
 export type SellerPayout = { id: string; orderNumber: string; grossMinor: number; commissionMinor: number; netMinor: number; currency: string; status: string; releaseAfter: string | null; createdAt: string };
 
 export async function sellerPayouts(sellerId: string, limit = 100): Promise<SellerPayout[]> {

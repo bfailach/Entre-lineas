@@ -21,6 +21,12 @@ async function translator(locale: Locale) {
   return createTranslator({ locale, messages, namespace: "Bot" });
 }
 
+/** For someone sending messages faster than a person would. */
+export async function tooManyReply(locale: Locale): Promise<BotReply> {
+  const t = await translator(locale);
+  return { text: t("tooMany"), links: [{ href: "/help", label: t("helpTopics") }] };
+}
+
 const COST = /\b(how much|cost|costs|price|fee|free|cuanto|cuesta|cuestan|costo|precio|valor|gratis|cobran)\b/;
 
 /** The two paragraphs of a help topic that best fit the question, in their original order. */
