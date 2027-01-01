@@ -29,7 +29,7 @@ function Radio({ name, value, checked, label }: { name: string; value: string; c
  * Plain GET form: works without JavaScript and keeps every filter in the URL,
  * so results are shareable. Filters apply on submit, never while typing.
  */
-export function FiltersForm({ params, categories }: { params: CatalogParams; categories: Category[] }) {
+export function FiltersForm({ params, city, categories }: { params: CatalogParams; city: string; categories: Category[] }) {
   const t = useTranslations("Catalog");
   const tc = useTranslations("Condition");
   const tk = useTranslations("SellerKind");
@@ -57,7 +57,7 @@ export function FiltersForm({ params, categories }: { params: CatalogParams; cat
         ))}
       </Group>
 
-      <Group legend={t("arrivesBy")}>
+      <Group legend={t("arrivesBy", { city })}>
         <Radio name="arrives" value="tomorrow" checked={params.arrives === "tomorrow"} label={t("arrivesTomorrow")} />
         <Radio name="arrives" value="3d" checked={params.arrives === "3d"} label={t("arrives3")} />
         <Radio name="arrives" value="" checked={!params.arrives} label={t("arrivesAny")} />

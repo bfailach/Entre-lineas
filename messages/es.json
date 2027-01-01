@@ -43,7 +43,6 @@
     "fr": "Francés"
   },
   "Header": {
-    "deliverTo": "Enviar a",
     "searchIn": "Buscar en",
     "all": "Todo",
     "new": "Nuevos",
@@ -95,13 +94,6 @@
     "marginalia": "Ejemplares que traen notas",
     "marginaliaLead": "Ejemplares usados con notas de lectores en los márgenes. Las recibes con el libro y puedes sumar las tuyas para el próximo lector.",
     "seeAll": "Ver todos",
-    "uniqueTitle": "Lo que hace distinto a Entre líneas",
-    "unique1Title": "Notas al margen que viajan",
-    "unique1": "Las notas pertenecen al ejemplar. Lee al Lector 1 y al Lector 2, y deja las tuyas.",
-    "unique2Title": "Un carné de lector con sellos",
-    "unique2": "Autores, géneros y ferias sellan tu carné y desbloquean premios.",
-    "unique3Title": "Una ficha de préstamo, no un recibo",
-    "unique3": "Cada pedido imprime tus estadísticas de lectura como una ficha de biblioteca.",
     "occasionEyebrow": "Para la ocasión",
     "occasion": {
       "christmasTitle": "Libros para regalar en Navidad",
@@ -117,7 +109,23 @@
     "bestSellersLead": "Los libros que más compraron los lectores en los últimos 30 días.",
     "favorites": "Favoritos de los lectores",
     "favoritesLead": "Libros con muy buenas calificaciones de nuestros lectores.",
-    "subjects": "Explora por tema"
+    "subjects": "Explora por tema",
+    "heroNote1": "leído junto a la ventana, y otra vez en marzo",
+    "heroNote2": "¡el león nunca se despierta!",
+    "heroAlt": "San Jerónimo escribe en su estudio con un león dormido a sus pies, grabado de Alberto Durero",
+    "notesAlt": "Un libro abierto con notas en los márgenes",
+    "sellTitle": "Pásale tus libros al próximo lector",
+    "sellLead": "Publica un libro que ya terminaste, con notas y todo.",
+    "paintings": "Pinturas, en orden: Édouard Manet, Jules Breton, Childe Hassam, Jacques-Louis David, Edgar Degas, Edward Potthast y Eugène Delacroix. Todas de dominio público.",
+    "subjectLine": {
+      "classic-novels": "Amor, monstruos y viajes larguísimos",
+      "poetry": "Homero, Dante y los cantos de en medio",
+      "spanish-language-classics": "De La Mancha al valle del Cauca",
+      "philosophy": "Discusiones que siguen abiertas",
+      "drama": "Se abre el telón",
+      "children": "Para leer en voz alta, y otra vez",
+      "history": "El poder y lo que cuesta"
+    }
   },
   "Catalog": {
     "title": "Catálogo",
@@ -142,7 +150,7 @@
     "marginalia": "Con notas al margen",
     "signed": "Firmado / primera edición",
     "conditionUsed": "Estado (usados)",
-    "arrivesBy": "Llega (Bogotá)",
+    "arrivesBy": "Llega ({city})",
     "arrivesTomorrow": "Mañana",
     "arrives3": "En 3 días",
     "arrivesAny": "Cuando sea",
@@ -193,7 +201,7 @@
     "published": "Publicado",
     "buyBox": "Compra",
     "arrives": "Llega {range}",
-    "deliverTo": "a Bogotá 110111",
+    "deliverTo": "a {place}",
     "orderWithin": "Pide en las próximas {hours} h {minutes} min",
     "soldBy": "Vendido por",
     "promoApplied": "{name} aplicado",
@@ -332,7 +340,8 @@
     "sellerPanel": "Panel de vendedor",
     "readerCard": "Carné de lector",
     "copies": "Tus ejemplares usados",
-    "adminPanel": "Administración"
+    "adminPanel": "Administración",
+    "addresses": "Tus direcciones"
   },
   "NotFound": {
     "title": "Esta página no está en nuestros estantes",
@@ -1071,5 +1080,38 @@
     "fromEn": "Traducción del inglés",
     "fromEs": "Traducción del español",
     "showOriginal": "Ver original"
+  },
+  "DeliverTo": {
+    "title": "Enviar a",
+    "where": "¿A dónde enviamos tus libros?",
+    "signInLead": "Ingresa para elegir una de tus direcciones guardadas.",
+    "signIn": "Ingresar",
+    "add": "Agregar una dirección",
+    "orCity": "o elige una ciudad",
+    "city": "Ciudad de entrega",
+    "mainCities": "Ciudades principales",
+    "use": "Usar",
+    "townHint": "¿Tu municipio no está? Elige el más cercano.",
+    "note": "Las fechas de llegada y el costo de envío dependen de esta elección, y el pago empieza con ella.",
+    "noteCity": "Las fechas de llegada y el costo de envío dependen de esta elección.",
+    "close": "Cerrar"
+  },
+  "HelpMenu": {
+    "title": "Ayuda",
+    "orders": "Tus pedidos",
+    "ordersHint": "Rastrea un paquete o mira un recibo",
+    "shipping": "Envíos y tiempos de entrega",
+    "shippingHint": "Costos, ciudades y fechas",
+    "returns": "Devoluciones",
+    "returnsHint": "Cómo devolver un libro",
+    "protection": "Protección al comprador",
+    "protectionHint": "Lo que cubrimos en cada pedido",
+    "assistant": "Pregúntale al asistente",
+    "assistantHint": "Respuestas sobre libros y pedidos, de día o de noche"
+  },
+  "Addresses": {
+    "title": "Tus direcciones",
+    "new": "Agregar una dirección",
+    "current": "Enviamos aquí por ahora"
   }
 }

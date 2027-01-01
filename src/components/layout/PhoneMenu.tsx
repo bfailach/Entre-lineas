@@ -1,8 +1,10 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { Suspense, useRef, type ReactNode } from "react";
+import { Fragment, Suspense, useRef, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { AccountLink } from "./AccountLink";
+import { HELP_LINKS } from "./help-links";
+import { Icon } from "./icons";
 import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
 
 /**
@@ -14,6 +16,7 @@ import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
 export function PhoneMenu() {
   const t = useTranslations("Menu");
   const th = useTranslations("Header");
+  const tp = useTranslations("HelpMenu");
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => ref.current?.close();
 
@@ -71,6 +74,13 @@ export function PhoneMenu() {
                 <AccountLink className={item} onClick={close} />
               </li>
               {link("/sell", th("sell"))}
+            </ul>
+            <h2 className="mt-7 text-xl font-medium">{tp("title")}</h2>
+            <ul className="mt-1">
+              {HELP_LINKS.map((l) => (
+                <Fragment key={l.key}>{link(l.href, <><Icon name={l.icon} className="mr-3" />{tp(l.key)}</>)}</Fragment>
+              ))}
+              {link("/help", <><Icon name="chat" className="mr-3" />{tp("assistant")}</>)}
             </ul>
           </nav>
           {/* A click on either language follows a link, so the panel closes with it. */}

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { localeAlternates } from "@/lib/seo";
 import { Suspense } from "react";
 import { BookShelf } from "@/components/book/BookCard";
-import { Cover } from "@/components/book/Cover";
-import { coverFor } from "@/lib/catalog/covers";
 import { PicksShelf } from "@/components/reader/PicksShelf";
 import { ButtonLink } from "@/components/ui/Button";
-import { Stamp } from "@/components/ui/Stamp";
 import { BestBooks } from "@/components/home/BestBooks";
+import { Art } from "@/components/home/Art";
+import { NotedBook } from "@/components/home/Illustrations";
 import { OccasionPanel } from "@/components/home/OccasionPanel";
-import { cx } from "@/components/ui/cx";
+import { SellBanner } from "@/components/home/SellBanner";
+import { SubjectWall } from "@/components/home/SubjectWall";
 import { Link } from "@/i18n/navigation";
 import { getHome, type Home as HomeData } from "@/lib/catalog/home";
 import { getCategories } from "@/lib/catalog/queries";
@@ -24,11 +24,11 @@ export default function HomePage() {
 }
 
 function Home() {
-  const t = useTranslations("Home");
   return (
     <main className="mx-auto max-w-[1680px] px-4 pb-10 pt-8 md:px-8 md:pt-10">
-      <Suspense fallback={<Top occasion={null} />}>
-        <TopLoader />
+      <Hero />
+      <Suspense fallback={null}>
+        <Occasion />
       </Suspense>
 
       <Suspense fallback={null}>
@@ -39,34 +39,25 @@ function Home() {
         <Shelves />
       </Suspense>
 
-      <section aria-labelledby="unique" className="mt-16 border-t border-dashed border-ink-blue pt-10">
-        <h2 id="unique" className="text-[1.625rem] font-medium">{t("uniqueTitle")}</h2>
-        <ul className="mt-6 grid gap-5 md:grid-cols-3">
-          {(["1", "2", "3"] as const).map((n) => (
-            <li key={n} className="border border-ink-blue bg-paper p-5 text-sm leading-relaxed text-ink">
-              <h3 className="text-xs uppercase tracking-[0.14em] text-ink-blue">{t(`unique${n}Title`)}</h3>
-              <p className="mt-2">{t(`unique${n}`)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SellBanner />
     </main>
   );
 }
 
-async function TopLoader() {
-  return <Top occasion={(await getHome()).occasion} />;
+async function Occasion() {
+  const { occasion } = await getHome();
+  return occasion && <OccasionPanel occasion={occasion} className="mt-12" />;
 }
 
-/** The headline, next to the occasion's books when a special day is near and to three covers otherwise. */
-function Top({ occasion }: { occasion: HomeData["occasion"] }) {
+/** The headline, next to a reader at work with a lion asleep, and two notes someone left on the picture. */
+function Hero() {
   const t = useTranslations("Home");
-  const es = useLocale() === "es";
+  const note = "hand-note absolute bg-paper px-2.5 pb-1.5 pt-1 font-hand text-[1.1875rem] font-semibold leading-none text-sale md:text-[1.5625rem]";
   return (
-    <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-8", occasion ? "lg:grid-cols-[2fr_3fr] xl:gap-10" : "items-center md:grid-cols-[1.3fr_1fr]")}>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-12">
       <section aria-labelledby="hero" className="self-center">
         <p className="text-xs uppercase tracking-[0.16em] text-stamp">{t("eyebrow")}</p>
-        <h1 id="hero" className="mt-3 text-[2.25rem] font-medium leading-[1.05] text-balance md:text-[3.25rem]">
+        <h1 id="hero" className="mt-3 text-[2.375rem] font-medium leading-[1.04] text-balance lg:text-[3.625rem]">
           {t("title")}
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink md:text-base">{t("lead")}</p>
@@ -77,18 +68,11 @@ function Top({ occasion }: { occasion: HomeData["occasion"] }) {
           </ButtonLink>
         </div>
       </section>
-      {occasion ? (
-        <OccasionPanel occasion={occasion} />
-      ) : (
-        <div aria-hidden="true" className="relative mx-auto flex w-full max-w-sm items-end gap-3">
-          <div className="w-1/3 -rotate-3"><Cover title={es ? "La República" : "The Republic"} publisher="Ed. Maré" author={es ? "Platón" : "Plato"} style="blue" imageUrl={coverFor("the-republic")} /></div>
-          <div className="w-1/3"><Cover title="Frankenstein" publisher="Ed. Maré" author="Mary Shelley" style="red" imageUrl={coverFor("frankenstein")} /></div>
-          <div className="w-1/3 rotate-2"><Cover title="Don Quijote de la Mancha" publisher="La Otra" author="Miguel de Cervantes" style="sky" imageUrl={coverFor("don-quijote-de-la-mancha")} /></div>
-          <Stamp tone="red" rotate={-10} size={86} shape="seal" mark="❦" className="absolute -bottom-10 -left-8">
-            Ex libris
-          </Stamp>
-        </div>
-      )}
+      <div className="relative h-64 overflow-hidden border border-ink-blue md:h-auto md:min-h-[30rem]">
+        <Art name="jerome" alt={t("heroAlt")} position="50% 84%" sizes="(min-width: 768px) 55vw, 100vw" eager />
+        <span aria-hidden="true" className={`${note} left-4 top-4 -rotate-2`}>{t("heroNote1")}</span>
+        <span aria-hidden="true" className={`${note} bottom-5 right-4 rotate-[1.5deg]`}>{t("heroNote2")}</span>
+      </div>
     </div>
   );
 }
@@ -100,27 +84,12 @@ async function Shelves() {
 
 function ShelvesView({ best, newest, withNotes, categories }: Omit<HomeData, "occasion"> & { categories: Awaited<ReturnType<typeof getCategories>> }) {
   const t = useTranslations("Home");
-  const es = useLocale() === "es";
   const parents = new Set(categories.map((c) => c.parentId));
   return (
     <>
       <BestBooks best={best} />
 
-      <nav aria-labelledby="subjects" className="mt-14">
-        <h2 id="subjects" className="text-[1.625rem] font-medium">{t("subjects")}</h2>
-        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
-          {categories.filter((c) => !parents.has(c.id)).map((c) => (
-            <li key={c.id}>
-              <Link
-                href={{ pathname: "/books", query: { cat: c.slug } }}
-                className="flex h-full min-h-14 items-center justify-center border border-hairline bg-paper px-3 py-2 text-center text-sm font-medium text-ink-blue no-underline hover:border-ink-blue hover:text-deep hover:underline"
-              >
-                {es ? c.nameEs : c.nameEn}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SubjectWall categories={categories.filter((c) => !parents.has(c.id))} />
 
       <section aria-labelledby="new" className="mt-14">
         <div className="flex items-baseline justify-between gap-4">
@@ -130,11 +99,14 @@ function ShelvesView({ best, newest, withNotes, categories }: Omit<HomeData, "oc
         <div className="mt-5"><BookShelf books={newest} buy /></div>
       </section>
       <section aria-labelledby="notes" className="mt-14 border border-ink-blue bg-paper p-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="notes" className="text-[1.625rem] font-medium">{t("marginalia")}</h2>
-          <Link href={{ pathname: "/books", query: { notes: "1" } }} className="text-sm">{t("seeAll")}</Link>
+        <div className="-mx-6 -mt-6 grid border-b border-ink-blue sm:grid-cols-[1fr_16rem] md:grid-cols-[1fr_24rem]">
+          <div className="self-center p-6 md:pr-10">
+            <h2 id="notes" className="text-[1.625rem] font-medium">{t("marginalia")}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t("marginaliaLead")}</p>
+            <p className="mt-3 text-sm"><Link href={{ pathname: "/books", query: { notes: "1" } }}>{t("seeAll")}</Link></p>
+          </div>
+          <NotedBook label={t("notesAlt")} className="h-44 w-full max-sm:order-first md:h-52" />
         </div>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t("marginaliaLead")}</p>
         <div className="mt-5"><BookShelf books={withNotes} pick="notes" buy /></div>
       </section>
     </>

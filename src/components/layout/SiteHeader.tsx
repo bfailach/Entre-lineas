@@ -5,6 +5,8 @@ import { getActivePromotions } from "@/lib/catalog/queries";
 import { AccountLink } from "./AccountLink";
 import { CartLink, CartLinkFallback } from "./CartLink";
 import { Countdown } from "./Countdown";
+import { DeliverTo, DeliverToFallback } from "./DeliverTo";
+import { HelpMenu } from "./HelpMenu";
 import { LocaleSwitcherPlain, LocaleSwitcherWithQuery } from "./LocaleSwitcher";
 import { LogoMark } from "./Logo";
 import { PhoneMenu } from "./PhoneMenu";
@@ -35,11 +37,9 @@ export async function SiteHeader() {
           <LogoMark />
           <span className="text-base font-semibold tracking-[0.06em] md:text-lg">ENTRE LÍNEAS</span>
         </Link>
-        <p className="hidden text-[0.6875rem] uppercase leading-snug tracking-[0.1em] lg:block">
-          <span className="text-ink">{t("deliverTo")}</span>
-          <br />
-          Bogotá 110111
-        </p>
+        <Suspense fallback={<DeliverToFallback view="menu" />}>
+          <DeliverTo view="menu" />
+        </Suspense>
         <form role="search" action={`/${locale}/books`} method="get" className="order-last flex min-w-0 flex-[1_1_100%] border border-ink-blue bg-paper md:order-none md:flex-[1_1_200px]">
           <label htmlFor="hdr-type" className="sr-only">
             {t("searchIn")}
@@ -75,8 +75,11 @@ export async function SiteHeader() {
           </Suspense>
         </nav>
       </header>
+      <Suspense fallback={<DeliverToFallback view="bar" />}>
+        <DeliverTo view="bar" />
+      </Suspense>
       {/* On phones these are in the menu. */}
-      <nav aria-label={t("categories")} className="on-dark hidden flex-wrap gap-x-5 gap-y-1.5 bar bg-deep py-2.5 text-xs uppercase tracking-[0.1em] md:flex">
+      <nav aria-label={t("categories")} className="on-dark hidden flex-wrap items-center gap-x-5 bar bg-deep text-xs uppercase tracking-[0.1em] md:flex">
         <Link href="/books" className={navLink}>
           ☰ {t("allBooks")}
         </Link>
@@ -89,7 +92,10 @@ export async function SiteHeader() {
         <Link href={{ pathname: "/books", query: { notes: "1" } }} className={navLink}>
           {t("withNotes")}
         </Link>
-        <Link href="/sell" className="ml-auto hidden bg-butter px-2 py-0.5 text-deep no-underline hover:text-deep hover:underline md:inline">
+        <div className="ml-auto">
+          <HelpMenu />
+        </div>
+        <Link href="/sell" className="bg-butter px-2 py-0.5 text-deep no-underline hover:text-deep hover:underline">
           {t("sell")}
         </Link>
       </nav>

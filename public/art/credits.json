@@ -1,0 +1,82 @@
+{
+  "novels": {
+    "title": "Woman Reading",
+    "artist": "Édouard Manet",
+    "year": "1880–82",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/14591",
+    "width": 1200
+  },
+  "lark": {
+    "title": "The Song of the Lark",
+    "artist": "Jules Breton",
+    "year": "1884",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/94841",
+    "width": 1200
+  },
+  "toledo": {
+    "title": "El Zocodover, Toledo",
+    "artist": "Childe Hassam",
+    "year": "1910",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/118979",
+    "width": 843
+  },
+  "drama": {
+    "title": "Singers on the Stage",
+    "artist": "Edgar Degas",
+    "year": "1877/79",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/94398",
+    "width": 790
+  },
+  "holiday": {
+    "title": "A Holiday",
+    "artist": "Edward Henry Potthast",
+    "year": "c. 1915",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/71573",
+    "width": 1200
+  },
+  "battle": {
+    "title": "The Combat of the Giaour and Hassan",
+    "artist": "Eugène Delacroix",
+    "year": "1826",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/110663",
+    "width": 843
+  },
+  "peach": {
+    "title": "Peach Blossoms",
+    "artist": "Winslow Homer",
+    "year": "1878",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/55494",
+    "width": 843
+  },
+  "jerome": {
+    "title": "Saint Jerome in His Study (recolored in blue)",
+    "artist": "Albrecht Dürer",
+    "year": "1514",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/28279",
+    "width": 795
+  },
+  "whip": {
+    "title": "“Snap-the-Whip” (recolored in blue)",
+    "artist": "After Winslow Homer",
+    "year": "1873",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/158249",
+    "width": 1408
+  },
+  "yale": {
+    "title": "Library, Yale University (recolored in blue)",
+    "artist": "Peck Brothers",
+    "year": "n.d.",
+    "license": "Public domain (CC0), Art Institute of Chicago",
+    "source": "https://www.artic.edu/artworks/33476",
+    "width": 1000
+  }
+}

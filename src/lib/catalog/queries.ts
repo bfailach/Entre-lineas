@@ -9,13 +9,11 @@ import type { CardOffer } from "./offer-pick";
 import { toPrefixTsQuery } from "./search";
 import { PAGE_SIZE, type CatalogParams } from "./params";
 
-/* Shipping days to Bogotá, mirrored from src/lib/eta.ts (transitDays). */
-const BUYER_CITY = "bogota";
+/* Shipping days to the reader's city, mirrored from src/lib/eta.ts (transitDays). */
 const cityKey = (col: SQL) => sql`lower(translate(${col}, 'áéíóúÁÉÍÓÚñÑ', 'aeiouAEIOUnN'))`;
 const MAIN = sql`('bogota','medellin','cali','barranquilla','bucaramanga','cartagena','pereira','manizales')`;
-const transitSql = sql`(CASE WHEN ${cityKey(sql`s.city`)} = ${BUYER_CITY} THEN 1
-  WHEN ${cityKey(sql`s.city`)} IN ${MAIN} THEN 2 ELSE 4 END)`;
-const daysSql = sql`(l.handling_days - 1 + ${transitSql})`;
+const daysTo = (city: string) => sql`(l.handling_days - 1 + CASE WHEN ${cityKey(sql`s.city`)} = ${city} THEN 1
+  WHEN ${cityKey(sql`s.city`)} IN ${MAIN} AND ${city} IN ${MAIN} THEN 2 ELSE 4 END)`;
 
 const inList = (values: readonly string[]) => sql`(${sql.join(values.map((v) => sql`${v}`), sql`, `)})`;
 
@@ -44,11 +42,13 @@ export type CatalogItem = {
 
 export type CatalogResult = { items: CatalogItem[]; total: number; page: number; pageCount: number };
 
-export async function searchCatalog(p: CatalogParams): Promise<CatalogResult> {
+/** `city` is the reader's, through normalizeCity(), so each city's results are cached once. */
+export async function searchCatalog(p: CatalogParams, city = "bogota"): Promise<CatalogResult> {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalog");
 
+  const daysSql = daysTo(city);
   const listingWhere: SQL[] = [
     sql`l.status = 'active'`,
     sql`l.stock > 0`,

@@ -3,12 +3,12 @@ import { sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { currentOccasion } from "@/lib/admin/special-days";
-import { estimateArrival } from "@/lib/eta";
 import { editionCards, type EditionCard } from "./book";
+import type { OccasionOffer } from "./occasion-dates";
 import { fillShelf } from "./shelves";
 
 /** Books the occasion panel has room for; the rest are on its "see all" page. */
-const OCCASION_SHOWN = 4;
+const OCCASION_SHOWN = 6;
 const BEST_SHOWN = 5;
 
 export type HomeOccasion = {
@@ -17,8 +17,8 @@ export type HomeOccasion = {
   nameEs: string;
   date: string;
   books: EditionCard[];
-  /** True when at least one of these books, ordered now, may arrive after the day. */
-  mayArriveLate: boolean;
+  /** What each of these books' copies take to ship, for the "may arrive late" note, which depends on the reader's city. */
+  offers: OccasionOffer[];
 };
 
 export type Home = {
@@ -46,12 +46,14 @@ async function getOccasion(now: Date): Promise<HomeOccasion | null> {
   const offers = await db.execute<{ slug: string; handling_days: number; city: string }>(sql`
     SELECT e.slug, l.handling_days, s.city FROM listings l JOIN editions e ON e.id = l.edition_id JOIN sellers s ON s.id = l.seller_id
     WHERE e.slug IN (${slugs}) AND l.status = 'active' AND l.stock > 0 AND s.verification_status = 'verified'`);
-  const soonest = new Map<string, string>();
-  for (const o of offers) {
-    const { to } = estimateArrival({ handlingDays: o.handling_days, sellerCity: o.city, buyerCity: "Bogotá", now });
-    if (to < (soonest.get(o.slug) ?? "9999")) soonest.set(o.slug, to);
-  }
-  return { slug: day.slug, nameEn: day.name_en, nameEs: day.name_es, date: day.date, books, mayArriveLate: [...soonest.values()].some((to) => to > day.date) };
+  return {
+    slug: day.slug,
+    nameEn: day.name_en,
+    nameEs: day.name_es,
+    date: day.date,
+    books,
+    offers: offers.map((o) => ({ slug: o.slug, handlingDays: o.handling_days, city: o.city })),
+  };
 }
 
 async function getBest(): Promise<Home["best"]> {
