@@ -7,7 +7,6 @@ import { PicksShelf } from "@/components/reader/PicksShelf";
 import { ButtonLink } from "@/components/ui/Button";
 import { BestBooks } from "@/components/home/BestBooks";
 import { Art } from "@/components/home/Art";
-import { NotedBook } from "@/components/home/Illustrations";
 import { OccasionPanel } from "@/components/home/OccasionPanel";
 import { SellBanner } from "@/components/home/SellBanner";
 import { SubjectWall } from "@/components/home/SubjectWall";
@@ -99,14 +98,11 @@ function ShelvesView({ best, newest, withNotes, categories }: Omit<HomeData, "oc
         <div className="mt-5"><BookShelf books={newest} buy /></div>
       </section>
       <section aria-labelledby="notes" className="mt-14 border border-ink-blue bg-paper p-6">
-        <div className="-mx-6 -mt-6 grid border-b border-ink-blue sm:grid-cols-[1fr_16rem] md:grid-cols-[1fr_24rem]">
-          <div className="self-center p-6 md:pr-10">
-            <h2 id="notes" className="text-[1.625rem] font-medium">{t("marginalia")}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t("marginaliaLead")}</p>
-            <p className="mt-3 text-sm"><Link href={{ pathname: "/books", query: { notes: "1" } }}>{t("seeAll")}</Link></p>
-          </div>
-          <NotedBook label={t("notesAlt")} className="h-44 w-full max-sm:order-first md:h-52" />
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="notes" className="text-[1.625rem] font-medium">{t("marginalia")}</h2>
+          <Link href={{ pathname: "/books", query: { notes: "1" } }} className="text-sm">{t("seeAll")}</Link>
         </div>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t("marginaliaLead")}</p>
         <div className="mt-5"><BookShelf books={withNotes} pick="notes" buy /></div>
       </section>
     </>

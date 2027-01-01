@@ -1,30 +1,5 @@
 /* Flat drawings in the store's colors, next to the public-domain paintings. */
 
-/** An open book with a reader's notes in the margins. */
-export function NotedBook({ label, className }: { label: string; className?: string }) {
-  return (
-    <svg viewBox="0 0 440 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label} className={className}>
-      <path d="M0 0h440v300H0z" fill="#bcd0f0"></path>
-      <ellipse cx="220" cy="262" rx="178" ry="14" fill="#8fa9d6"></ellipse>
-      <path d="M40 76c60-22 130-18 180 14 50-32 120-36 180-14v176c-60-20-130-16-180 12-50-28-120-32-180-12z" fill="#1e3a8a"></path>
-      <path d="M52 64c56-20 120-16 168 14v172c-48-28-112-32-168-12z" fill="#fffdf8"></path>
-      <path d="M388 64c-56-20-120-16-168 14v172c48-28 112-32 168-12z" fill="#f4ecda"></path>
-      <path d="M220 78v172" stroke="#1e3a8a" strokeWidth="2"></path>
-      <g stroke="#0f1d48" strokeWidth="4" strokeLinecap="round" opacity="0.5" fill="none">
-      <path d="M98 86c36-6 70-1 100 12M98 108c36-6 70-1 100 12M98 130c36-6 70-1 100 12M98 152c36-6 70-1 100 12M98 174c36-6 70-1 100 12M98 196c36-6 46-5 70 3M242 98c30-13 64-18 100-12M242 120c30-13 64-18 100-12M242 142c30-13 64-18 100-12M242 186c30-13 64-18 100-12M242 208c30-13 40-16 66-16"></path></g>
-      <path d="M98 139c36-6 70-1 100 12" stroke="#b3261e" strokeWidth="4" fill="none" strokeLinecap="round"></path>
-      <path d="M66 124c8-6 12 4 4 7s-4 10 4 7 10 4 2 8" stroke="#b3261e" strokeWidth="3.5" fill="none" strokeLinecap="round"></path>
-      <path d="M240 158c34-14 70-19 106-13" stroke="#f6cf6b" strokeWidth="13" fill="none"></path>
-      <path d="M358 96l8 9 9-16M360 168c6-5 10-5 14 0M360 180c6-5 10-5 14 0" stroke="#b3261e" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round"></path>
-      <g transform="rotate(-38 330 232)">
-      <path d="M262 222h130v20H262z" fill="#f6cf6b"></path>
-      <path d="M262 235h130v7H262z" fill="#dcae3f"></path>
-      <path d="M262 222l-28 10 28 10z" fill="#f3e3c3"></path>
-      <path d="M243 229l-9 3 9 3z" fill="#0f1d48"></path>
-      <path d="M392 222h14v20h-14z" fill="#b3261e"></path></g></svg>
-  );
-}
-
 /** A letter in a red envelope, for Love and Friendship Day. */
 export function LoveLetter({ className }: { className?: string }) {
   return (
