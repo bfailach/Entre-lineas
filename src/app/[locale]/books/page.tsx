@@ -11,6 +11,8 @@ import { Link } from "@/i18n/navigation";
 import { parseCatalogParams, toQuery, type CatalogParams } from "@/lib/catalog/params";
 import { getActivePromotions, getCategories, getSpecialDay, searchCatalog, type ActivePromotion, type CatalogItem, type CatalogResult } from "@/lib/catalog/queries";
 import { didYouMean } from "@/lib/catalog/suggest";
+import { getDeliverTo } from "@/lib/commerce/deliver-to";
+import { normalizeCity } from "@/lib/eta";
 import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/books">): Promise<Metadata> {
@@ -30,14 +32,15 @@ export default function CatalogPage({ searchParams }: PageProps<"/[locale]/books
 
 async function Catalog({ searchParams }: { searchParams: PageProps<"/[locale]/books">["searchParams"] }) {
   const params = parseCatalogParams(await searchParams);
+  const { city } = await getDeliverTo();
   const [result, categories, promotions, suggestion, day] = await Promise.all([
-    searchCatalog(params),
+    searchCatalog(params, normalizeCity(city)),
     getCategories(),
     getActivePromotions(),
     params.q ? didYouMean(params.q) : null,
     params.day ? getSpecialDay(params.day) : null,
   ]);
-  return <CatalogView params={params} result={result} categories={categories} promotions={promotions} suggestion={suggestion} day={day} />;
+  return <CatalogView params={params} city={city} result={result} categories={categories} promotions={promotions} suggestion={suggestion} day={day} />;
 }
 
 function saleFor(promotions: ActivePromotion[]) {
@@ -52,6 +55,7 @@ function saleFor(promotions: ActivePromotion[]) {
 
 function CatalogView({
   params,
+  city,
   result,
   categories,
   promotions,
@@ -59,6 +63,7 @@ function CatalogView({
   day,
 }: {
   params: CatalogParams;
+  city: string;
   result: CatalogResult;
   categories: Awaited<ReturnType<typeof getCategories>>;
   promotions: ActivePromotion[];
@@ -103,7 +108,7 @@ function CatalogView({
 
       <div className="flex flex-col gap-8 md:flex-row md:items-start">
         <FilterPanel summary={<>{t("showFilters")} <span aria-hidden="true" className="group-open:rotate-180">▾</span></>}>
-          <FiltersForm params={params} categories={categories} />
+          <FiltersForm params={params} city={city} categories={categories} />
         </FilterPanel>
 
         <section aria-label={t("results_region")} className="min-w-0 flex-1">

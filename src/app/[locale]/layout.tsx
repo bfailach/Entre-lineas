@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Atkinson_Hyperlegible, Inter, Newsreader } from "next/font/google";
+import { Atkinson_Hyperlegible, Caveat, Inter, Newsreader } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ReaderSettingsScript } from "@/components/layout/ReaderSettingsScript";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -18,6 +18,8 @@ const newsreader = Newsreader({
   display: "swap",
 });
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+/** A reader's handwriting, for the notes on the home page's picture. */
+const caveat = Caveat({ subsets: ["latin"], weight: "600", variable: "--font-caveat", display: "swap" });
 const atkinson = Atkinson_Hyperlegible({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "700"],
@@ -50,7 +52,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("Common");
 
   return (
-    <html lang={locale} className={`${newsreader.variable} ${inter.variable} ${atkinson.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${newsreader.variable} ${inter.variable} ${caveat.variable} ${atkinson.variable}`} suppressHydrationWarning>
       <head>
         <ReaderSettingsScript />
       </head>

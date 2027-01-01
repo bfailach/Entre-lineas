@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { MergeGuestCart } from "@/components/commerce/MergeGuestCart";
 import { getCartQuote, MAX_QTY, readGuestCart } from "@/lib/commerce/cart";
+import { getDeliverTo } from "@/lib/commerce/deliver-to";
 import { inLocale } from "@/lib/catalog/localize";
 import { formatMoney } from "@/lib/money";
 import { removeCartLine, updateCartLine } from "./actions";
@@ -37,7 +38,8 @@ async function Cart() {
   const t = await getTranslations("Cart");
   const tc = await getTranslations("Condition");
   const locale = await getLocale();
-  const quote = await getCartQuote(session?.user.id ?? null, null);
+  const to = await getDeliverTo();
+  const quote = await getCartQuote(session?.user.id ?? null, to.chosen ? to.city : null);
   const m = (n: number) => formatMoney(n, quote.currency, locale);
 
   return (
@@ -113,7 +115,7 @@ async function Cart() {
               </section>
             ))}
           </div>
-          <OrderSummary quote={quote} shippingKnown={false}>
+          <OrderSummary quote={quote} shippingKnown={to.chosen}>
             {quote.hasUnavailable && <p className="mt-4 border-l-[3px] border-stamp pl-2 text-xs text-stamp">{t("fixUnavailable")}</p>}
             <ButtonLink href={session ? "/checkout" : { pathname: "/sign-in", query: { next: "/checkout" } }} variant="buy" className="mt-5 w-full" aria-disabled={quote.hasUnavailable || undefined}>
               {t("checkout")}

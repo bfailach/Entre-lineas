@@ -20,11 +20,10 @@ import { Link } from "@/i18n/navigation";
 import { getBook, type BookDetail } from "@/lib/catalog/book";
 import { localeAlternates } from "@/lib/seo";
 import { getActivePromotions, type ActivePromotion } from "@/lib/catalog/queries";
+import { getDeliverTo } from "@/lib/commerce/deliver-to";
 import { estimateArrival } from "@/lib/eta";
 import { formatMoney } from "@/lib/money";
 import { bestPrice } from "@/lib/pricing";
-
-const BUYER_CITY = "Bogotá"; // until the buyer picks an address (phase 2)
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/books/[slug]">): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -56,6 +55,7 @@ async function BookLoader({ params, searchParams }: { params: PageProps<"/[local
   const search = await searchParams;
   const [book, promotions] = await Promise.all([getBook(slug), getActivePromotions()]);
   if (!book) notFound();
+  const to = await getDeliverTo();
   await connection(); // arrival estimates depend on the current time
   const now = new Date();
   const locale = await getLocale();
@@ -64,7 +64,7 @@ async function BookLoader({ params, searchParams }: { params: PageProps<"/[local
 
   const offers: OfferView[] = book.offers.map((o) => {
     const price = bestPrice({ priceMinor: o.priceMinor, condition: o.condition, sellerId: o.sellerId, editionId: book.id, categorySlugs: book.categories.map((c) => c.slug) }, promotions, now);
-    const eta = estimateArrival({ handlingDays: o.handlingDays, sellerCity: o.sellerCity, buyerCity: BUYER_CITY, now });
+    const eta = estimateArrival({ handlingDays: o.handlingDays, sellerCity: o.sellerCity, buyerCity: to.city, now });
     const promo = price.promotion as ActivePromotion | null;
     const extras = [o.signed && t("Book.signedCopy"), o.firstEdition && t("Book.firstEdition"), o.conditionNotes && inReadersLanguage(locale, o.conditionNotesLanguage, o.conditionNotes, o.conditionNotesTranslated).text].filter(Boolean) as string[];
     return {
@@ -85,10 +85,10 @@ async function BookLoader({ params, searchParams }: { params: PageProps<"/[local
     };
   });
 
-  return <BookView book={book} offers={offers} initial={initialOffer(offers, search)} />;
+  return <BookView book={book} offers={offers} place={[to.city, to.postalCode].filter(Boolean).join(" ")} initial={initialOffer(offers, search)} />;
 }
 
-function BookView({ book, offers, initial }: { book: BookDetail; offers: OfferView[]; initial: number }) {
+function BookView({ book, offers, place, initial }: { book: BookDetail; offers: OfferView[]; place: string; initial: number }) {
   const t = useTranslations("Book");
   const tc = useTranslations("Common");
   const locale = useLocale();
@@ -205,6 +205,7 @@ function BookView({ book, offers, initial }: { book: BookDetail; offers: OfferVi
         <OfferPicker
           key={initial}
           offers={offers}
+          place={place}
           initial={initial}
           header={header}
           footer={footer}

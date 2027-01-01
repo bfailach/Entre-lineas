@@ -43,7 +43,6 @@
     "fr": "French"
   },
   "Header": {
-    "deliverTo": "Deliver to",
     "searchIn": "Search in",
     "all": "All",
     "new": "New",
@@ -95,13 +94,6 @@
     "marginalia": "Copies that carry notes",
     "marginaliaLead": "Used copies with readers' notes in the margins. You receive them with the book, and you can add your own for the next reader.",
     "seeAll": "See all",
-    "uniqueTitle": "What makes Entre líneas different",
-    "unique1Title": "Marginalia that travels",
-    "unique1": "Notes belong to the copy. Read Reader 1 and Reader 2, then leave yours.",
-    "unique2Title": "A reader card with stamps",
-    "unique2": "Authors, genres and fairs stamp your card and unlock rewards.",
-    "unique3Title": "An order slip, not a receipt",
-    "unique3": "Each order prints your reading stats like a library slip.",
     "occasionEyebrow": "For the occasion",
     "occasion": {
       "christmasTitle": "Books to give this Christmas",
@@ -117,7 +109,23 @@
     "bestSellersLead": "The books readers bought most in the last 30 days.",
     "favorites": "Reader favorites",
     "favoritesLead": "Books our readers rate highly.",
-    "subjects": "Browse by subject"
+    "subjects": "Browse by subject",
+    "heroNote1": "read by the window, then again in March",
+    "heroNote2": "the lion never wakes up!",
+    "heroAlt": "Saint Jerome writing in his study with a lion asleep at his feet, engraving by Albrecht Dürer",
+    "notesAlt": "An open book with notes in the margins",
+    "sellTitle": "Pass your books on to the next reader",
+    "sellLead": "List a book you have finished, notes and all.",
+    "paintings": "Paintings, in order: Édouard Manet, Jules Breton, Childe Hassam, Jacques-Louis David, Edgar Degas, Edward Potthast and Eugène Delacroix. All in the public domain.",
+    "subjectLine": {
+      "classic-novels": "Love, monsters and very long voyages",
+      "poetry": "Homer, Dante and the songs between",
+      "spanish-language-classics": "From La Mancha to the Cauca valley",
+      "philosophy": "Arguments that are still open",
+      "drama": "Curtain up",
+      "children": "For reading aloud, and then again",
+      "history": "Power, and what it costs"
+    }
   },
   "Catalog": {
     "title": "Catalog",
@@ -142,7 +150,7 @@
     "marginalia": "Has marginalia",
     "signed": "Signed / first edition",
     "conditionUsed": "Condition (used)",
-    "arrivesBy": "Arrives by (Bogotá)",
+    "arrivesBy": "Arrives by ({city})",
     "arrivesTomorrow": "Tomorrow",
     "arrives3": "Within 3 days",
     "arrivesAny": "Any time",
@@ -193,7 +201,7 @@
     "published": "Published",
     "buyBox": "Buy box",
     "arrives": "Arrives {range}",
-    "deliverTo": "to Bogotá 110111",
+    "deliverTo": "to {place}",
     "orderWithin": "Order within {hours} h {minutes} min",
     "soldBy": "Sold by",
     "promoApplied": "{name} applied",
@@ -332,7 +340,8 @@
     "sellerPanel": "Seller panel",
     "readerCard": "Reader card",
     "copies": "Your used copies",
-    "adminPanel": "Admin panel"
+    "adminPanel": "Admin panel",
+    "addresses": "Your addresses"
   },
   "NotFound": {
     "title": "This page is not on our shelves",
@@ -1071,5 +1080,38 @@
     "fromEn": "Translated from English",
     "fromEs": "Translated from Spanish",
     "showOriginal": "Show original"
+  },
+  "DeliverTo": {
+    "title": "Deliver to",
+    "where": "Where should we deliver?",
+    "signInLead": "Sign in to choose one of your saved addresses.",
+    "signIn": "Sign in",
+    "add": "Add an address",
+    "orCity": "or choose a city",
+    "city": "Delivery city",
+    "mainCities": "Main cities",
+    "use": "Use",
+    "townHint": "Your town isn't listed? Choose the closest one.",
+    "note": "Arrival dates and shipping costs follow this choice, and checkout starts with it.",
+    "noteCity": "Arrival dates and shipping costs follow this choice.",
+    "close": "Close"
+  },
+  "HelpMenu": {
+    "title": "Help",
+    "orders": "Your orders",
+    "ordersHint": "Track a package or see a receipt",
+    "shipping": "Shipping and arrival times",
+    "shippingHint": "Costs, cities and dates",
+    "returns": "Returns",
+    "returnsHint": "How to send a book back",
+    "protection": "Buyer protection",
+    "protectionHint": "What we cover on every order",
+    "assistant": "Ask the assistant",
+    "assistantHint": "Answers about books and orders, day or night"
+  },
+  "Addresses": {
+    "title": "Your addresses",
+    "new": "Add an address",
+    "current": "Delivering here now"
   }
 }

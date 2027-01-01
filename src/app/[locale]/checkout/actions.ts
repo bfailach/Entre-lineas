@@ -8,6 +8,7 @@ import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { afterOrderChange } from "@/lib/commerce/after-commit";
 import { mergeGuestCart } from "@/lib/commerce/cart";
+import { rememberPlace, savedPlaces } from "@/lib/commerce/deliver-to";
 import { abandonOrder, CheckoutError, placeOrder, settlePayment } from "@/lib/commerce/orders";
 import { encryptField } from "@/lib/crypto";
 import { activeProvider, appUrl, startCheckout, testPaymentsAllowed } from "@/lib/payments";
@@ -32,16 +33,18 @@ async function requireUser() {
 export async function saveAddress(form: FormData) {
   const user = await requireUser();
   const locale = await actionLocale();
+  const account = form.get("from") === "account";
+  const pathname = account ? "/account/addresses" : "/checkout";
   const parsed = addressSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const field = String(parsed.error.issues[0]?.path[0] ?? "form");
-    redirect({ href: { pathname: "/checkout", query: { new: "1", error: field } }, locale });
+    redirect({ href: { pathname, query: account ? { error: field } : { new: "1", error: field } }, locale });
     return;
   }
   const a = parsed.data;
   const [{ count }] = await db.execute<{ count: number }>(sql`SELECT count(*)::int AS count FROM addresses WHERE user_id = ${user.id}`);
   if (count >= 10) {
-    redirect({ href: { pathname: "/checkout", query: { error: "tooMany" } }, locale });
+    redirect({ href: { pathname, query: { error: "tooMany" } }, locale });
     return;
   }
   const [row] = await db
@@ -59,7 +62,16 @@ export async function saveAddress(form: FormData) {
     })
     .returning({ id: addresses.id });
   await db.insert(auditLog).values({ actorUserId: user.id, action: "address.create", subjectType: "address", subjectId: row.id });
-  redirect({ href: { pathname: "/checkout", query: { address: row.id } }, locale });
+  await rememberPlace(row.id);
+  redirect({ href: pathname, locale });
+}
+
+/** "Deliver here" at checkout: the same choice as the header's "Deliver to". */
+export async function chooseAddress(form: FormData) {
+  const user = await requireUser();
+  const id = String(form.get("address") ?? "");
+  if ((await savedPlaces(user.id)).some((a) => a.id === id)) await rememberPlace(id);
+  redirect({ href: "/checkout", locale: await actionLocale() });
 }
 
 const METHODS = ["card", "pse", "nequi"] as const;
@@ -71,12 +83,13 @@ export async function placeOrderAction(form: FormData) {
   const addressId = String(form.get("addressId") ?? "");
   const method = METHODS.find((m) => m === form.get("method")) ?? "card";
   const expected = Number(form.get("expectedTotal"));
-  const back = (error: string) => redirect({ href: { pathname: "/checkout", query: { address: addressId, error } }, locale });
+  const back = (error: string) => redirect({ href: { pathname: "/checkout", query: { error } }, locale });
 
   const own = z.uuid().safeParse(addressId).success
     ? await db.query.addresses.findFirst({ where: and(eq(addresses.id, addressId), eq(addresses.userId, user.id)) })
     : undefined;
   if (!own) return back("address");
+  await rememberPlace(addressId); // coming back with an error keeps this address
 
   const provider = activeProvider();
   let placed;
