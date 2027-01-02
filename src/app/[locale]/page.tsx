@@ -27,11 +27,11 @@ function Home() {
     <main className="mx-auto max-w-[1680px] px-4 pb-10 pt-8 md:px-8 md:pt-10">
       <Hero />
       <Suspense fallback={null}>
-        <Occasion />
+        <PicksShelf className="mt-12" buy />
       </Suspense>
 
       <Suspense fallback={null}>
-        <PicksShelf className="mt-14" buy />
+        <Occasion />
       </Suspense>
 
       <Suspense fallback={<ShelfSkeleton />}>
