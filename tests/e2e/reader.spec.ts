@@ -229,9 +229,9 @@ test("buy a copy with notes: card stamps, margins, review, shared receipt", asyn
   // Picks appear on the home page once there's a purchase to learn from.
   await page.goto("/en");
   await expect(page.getByRole("heading", { name: "Picked for you" })).toBeVisible();
-  // The reader's own picks come before the occasion's, when there is one.
+  // Favorites first, then the reader's own picks, then the occasion's when there is one.
   const sections = await page.locator("main section[aria-labelledby]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-labelledby")));
-  expect(sections.slice(0, 2)).toEqual(["hero", "picks"]);
+  expect(sections.slice(0, 3)).toEqual(["hero", "best", "picks"]);
   await expectAccessible(page);
 });
 
