@@ -27,6 +27,10 @@ function Home() {
     <main className="mx-auto max-w-[1680px] px-4 pb-10 pt-8 md:px-8 md:pt-10">
       <Hero />
       <Suspense fallback={null}>
+        <Best />
+      </Suspense>
+
+      <Suspense fallback={null}>
         <PicksShelf className="mt-12" buy />
       </Suspense>
 
@@ -41,6 +45,11 @@ function Home() {
       <SellBanner />
     </main>
   );
+}
+
+/** Best sellers, or reader favorites while too few books sell. */
+async function Best() {
+  return <BestBooks best={(await getHome()).best} />;
 }
 
 async function Occasion() {
@@ -78,16 +87,14 @@ function Hero() {
 
 async function Shelves() {
   const [home, categories] = await Promise.all([getHome(), getCategories()]);
-  return <ShelvesView {...home} categories={categories} />;
+  return <ShelvesView newest={home.newest} withNotes={home.withNotes} categories={categories} />;
 }
 
-function ShelvesView({ best, newest, withNotes, categories }: Omit<HomeData, "occasion"> & { categories: Awaited<ReturnType<typeof getCategories>> }) {
+function ShelvesView({ newest, withNotes, categories }: Pick<HomeData, "newest" | "withNotes"> & { categories: Awaited<ReturnType<typeof getCategories>> }) {
   const t = useTranslations("Home");
   const parents = new Set(categories.map((c) => c.parentId));
   return (
     <>
-      <BestBooks best={best} />
-
       <SubjectWall categories={categories.filter((c) => !parents.has(c.id))} />
 
       <section aria-labelledby="new" className="mt-14">
